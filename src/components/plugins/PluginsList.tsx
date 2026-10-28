@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useMemo } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { Card, CardHeader } from "@/components/ui/card";
@@ -19,6 +20,7 @@ export function PluginsList({
   addDialogOpen: boolean;
   onAddDialogOpenChange: (open: boolean) => void;
 }) {
+  const { t } = useTranslation("home");
   const navigate = useNavigate();
   // Gate on the servers query alone: tool discovery can take seconds,
   // and the cards already render a placeholder count until it lands.
@@ -140,7 +142,7 @@ export function PluginsList({
           })}
           {servers.length === 0 && (
             <div className="col-span-full text-sm text-muted-foreground">
-              No plugins added yet.
+              {t("library.noPlugins")}
             </div>
           )}
         </div>

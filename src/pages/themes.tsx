@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useState } from "react";
 import { useCustomThemes } from "@/hooks/useCustomThemes";
 import { CustomThemeDialog } from "@/components/CustomThemeDialog";
@@ -6,6 +7,7 @@ import { Plus, Palette } from "lucide-react";
 import { LibraryCard } from "@/components/LibraryCard";
 
 export default function ThemesPage() {
+  const { t } = useTranslation("home");
   const { customThemes, isLoading } = useCustomThemes();
   const [createDialogOpen, setCreateDialogOpen] = useState(false);
 
@@ -15,21 +17,21 @@ export default function ThemesPage() {
         <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <h1 className="flex items-center text-2xl font-bold sm:text-3xl">
             <Palette className="mr-2 h-7 w-7 sm:h-8 sm:w-8" />
-            Themes
+            {t("library.themes")}
           </h1>
           <Button
             className="w-full sm:w-auto"
             onClick={() => setCreateDialogOpen(true)}
           >
-            <Plus className="mr-2 h-4 w-4" /> New Theme
+            <Plus className="mr-2 h-4 w-4" /> {t("library.newTheme")}
           </Button>
         </div>
 
         {isLoading ? (
-          <div>Loading...</div>
+          <div>{t("library.loading")}</div>
         ) : customThemes.length === 0 ? (
           <div className="text-muted-foreground">
-            No custom themes yet. Create one to get started.
+            {t("library.noCustomThemes")}
           </div>
         ) : (
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">

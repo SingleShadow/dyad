@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { Skeleton } from "@/components/ui/skeleton";
 import type {
   McpListToolsResult,
@@ -19,6 +20,7 @@ export function PluginsStats({
   consentsMap: Record<string, McpToolConsent["consent"]>;
   isLoading: boolean;
 }) {
+  const { t } = useTranslation("home");
   if (isLoading) {
     return <Skeleton className="h-5 w-56" />;
   }
@@ -44,12 +46,19 @@ export function PluginsStats({
   const disabledCount = servers.length - enabled.length;
   return (
     <div className="text-sm text-muted-foreground" data-testid="plugins-stats">
-      {servers.length} plugin{servers.length === 1 ? "" : "s"}
-      {disabledCount > 0 ? ` (${disabledCount} disabled)` : ""} ·{" "}
+      {servers.length === 1
+        ? t("library.pluginsOne")
+        : t("library.pluginsMany", { count: servers.length })}
+      {disabledCount > 0
+        ? t("library.pluginsDisabledMany", { count: disabledCount })
+        : ""}{" "}
+      ·{" "}
       {discovering
-        ? "— tools"
-        : `${toolCount} tool${toolCount === 1 ? "" : "s"}`}{" "}
-      enabled
+        ? t("library.toolsDiscovering")
+        : toolCount === 1
+          ? t("library.toolsOne")
+          : t("library.toolsMany", { count: toolCount })}{" "}
+      {t("library.toolsEnabled")}
     </div>
   );
 }

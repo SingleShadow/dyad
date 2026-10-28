@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useMemo, useState } from "react";
 import { Star } from "lucide-react";
 import { Input } from "@/components/ui/input";
@@ -9,6 +10,7 @@ import { StdioCatalogConsentDialog } from "./StdioCatalogConsentDialog";
 import { useAddFromCatalog } from "./useAddFromCatalog";
 
 export function CatalogSection() {
+  const { t } = useTranslation("home");
   const [search, setSearch] = useState("");
   const {
     addFromCatalog,
@@ -81,30 +83,30 @@ export function CatalogSection() {
       <div className="mb-4 flex items-center justify-between gap-4">
         <div>
           <h2 className="text-xl font-semibold text-gray-900 dark:text-white">
-            Add from catalog
+            {t("library.addFromCatalog")}
           </h2>
           <p className="text-sm text-gray-600 dark:text-gray-400">
-            Curated plugins that connect with minimal configuration.
+            {t("library.catalogSubtitle")}
           </p>
         </div>
         <Input
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          placeholder="Search catalog"
-          aria-label="Search catalog"
+          placeholder={t("library.searchCatalog")}
+          aria-label={t("library.searchCatalog")}
           className="max-w-xs"
         />
       </div>
       {filtered.length === 0 && (
         <div className="text-sm text-muted-foreground">
-          No catalog entries match your search.
+          {t("library.catalogNoMatch")}
         </div>
       )}
       {featured.length > 0 && (
         <div className="mb-6" data-testid="catalog-featured">
           <h3 className="text-sm font-medium text-muted-foreground mb-2 flex items-center gap-1.5">
             <Star className="w-3.5 h-3.5" />
-            Featured
+            {t("library.featured")}
           </h3>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {featured.map((entry) => (

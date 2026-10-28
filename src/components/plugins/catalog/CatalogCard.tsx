@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { Check, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader, CardTitle } from "@/components/ui/card";
@@ -47,6 +48,7 @@ export function CatalogCard({
   isAdding: boolean;
   onAdd: (entry: McpCatalogEntry) => void;
 }) {
+  const { t } = useTranslation("home");
   return (
     // The grid stretches each card to its row's tallest, so a wrapped
     // description only grows the row; the bottom row stays pinned so the
@@ -85,7 +87,7 @@ export function CatalogCard({
           </span>
           {status === "not-added" ? (
             <Button size="sm" onClick={() => onAdd(entry)} disabled={isAdding}>
-              {isAdding ? "Adding…" : "Add"}
+              {isAdding ? t("library.adding") : t("library.add")}
             </Button>
           ) : (
             // A live region only where the label can still change, so a
@@ -108,10 +110,10 @@ export function CatalogCard({
                 <Check className="w-3.5 h-3.5" aria-hidden />
               )}
               {status === "connecting"
-                ? "Connecting…"
+                ? t("library.connecting")
                 : status === "needs-connect"
-                  ? "Not connected"
-                  : "Added"}
+                  ? t("library.notConnected")
+                  : t("library.added")}
             </span>
           )}
         </div>
