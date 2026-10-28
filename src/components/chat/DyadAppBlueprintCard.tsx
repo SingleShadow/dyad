@@ -28,6 +28,7 @@ import {
 } from "@/shared/app_names";
 import { DyadError, DyadErrorKind } from "@/errors/dyad_error";
 import type {
+  AppBlueprintData,
   AppBlueprintEditableField,
   AppBlueprintVisualEditableField,
   AppBlueprintVisual,
@@ -84,6 +85,50 @@ export const DyadAppBlueprintCard: React.FC<DyadAppBlueprintCardProps> = ({
   const isTimedOut = chatId
     ? appBlueprintState.timedOutChatIds.has(chatId)
     : false;
+
+  // Re-hydrate the blueprint from the main process when this card mounts
+  // without plan data —which is exactly what happens after a renderer
+  // reload/crash. Blueprint state otherwise only arrives via one-shot IPC
+  // events, so a reloaded window could never approve the plan it is showing.
+  const hydratedBlueprintChatIdsRef = useRef<Set<number>>(new Set());
+  useEffect(() => {
+    if (!chatId || planData) return;
+    if (hydratedBlueprintChatIdsRef.current.has(chatId)) return;
+    hydratedBlueprintChatIdsRef.current.add(chatId);
+
+    void ipc.appBlueprint
+      .get({ chatId })
+      .then((snapshot) => {
+        if (!snapshot) return;
+        setAppBlueprintState((prev) => {
+          if (prev.plansByChatId.has(chatId)) return prev;
+          const nextPlans = new Map(prev.plansByChatId);
+          nextPlans.set(chatId, snapshot.data);
+          const nextApproved = new Set(prev.approvedChatIds);
+          if (snapshot.approved) {
+            nextApproved.add(chatId);
+          } else {
+            nextApproved.delete(chatId);
+          }
+          return {
+            ...prev,
+            plansByChatId: nextPlans,
+            approvedChatIds: nextApproved,
+          };
+        });
+      })
+      .catch((error) => {
+        // An older main process without the `get` channel rejects with
+        // "Invalid channel" — that is expected when the renderer is newer than
+        // the running main bundle, and the approve fallback below covers it.
+        const message = error instanceof Error ? error.message : String(error);
+        if (message.includes("Invalid channel")) {
+          console.debug("[app-blueprint] get channel unavailable in main");
+        } else {
+          console.error("Failed to re-hydrate app blueprint:", error);
+        }
+      });
+  }, [chatId, planData, setAppBlueprintState]);
   // Use atom data if available, fall back to XML attributes. Preserve
   // intentionally empty user edits (e.g. cleared app name) by checking for
   // live plan data presence rather than truthiness of individual fields.
@@ -119,7 +164,7 @@ export const DyadAppBlueprintCard: React.FC<DyadAppBlueprintCardProps> = ({
 
   // The XML tag's `complete` attribute is the definitive signal that the
   // agent finished emitting the blueprint. Don't gate readiness on a separate
-  // visuals-update event — if the visuals event never arrives, the card would
+  // visuals-update event —if the visuals event never arrives, the card would
   // otherwise stay permanently disabled.
   const isReady = props.state !== "pending" && props.complete !== "false";
   const inputIdPrefix = chatId ? `app-blueprint-${chatId}` : "app-blueprint";
@@ -139,7 +184,7 @@ export const DyadAppBlueprintCard: React.FC<DyadAppBlueprintCardProps> = ({
   // When non-null, the name-conflict dialog is open and holds the rejected name
   // (the name that was already in use) to pre-fill into the dialog's input.
   const [nameConflictName, setNameConflictName] = useState<string | null>(null);
-  // Synchronous guard against fast double-clicks on Approve — `isApproving`
+  // Synchronous guard against fast double-clicks on Approve —`isApproving`
   // state wouldn't see a second click within the same render tick.
   const approvingRef = useRef(false);
 
@@ -252,7 +297,7 @@ export const DyadAppBlueprintCard: React.FC<DyadAppBlueprintCardProps> = ({
     (visualId: string) => {
       if (!chatId || isApproved) return;
 
-      // Capture for rollback before mutating state — reading inside the
+      // Capture for rollback before mutating state —reading inside the
       // updater is unsafe because React may invoke updaters more than once.
       const removedVisual = appBlueprintState.plansByChatId
         .get(chatId)
@@ -329,10 +374,27 @@ export const DyadAppBlueprintCard: React.FC<DyadAppBlueprintCardProps> = ({
       if (!chatId || isApproved) return;
       if (approvingRef.current) return;
 
-      const plan = appBlueprintState.plansByChatId.get(chatId);
+      // Prefer the live blueprint from the main process (pushed via IPC).
+      // After a renderer reload the in-memory map is empty even though the
+      // main process still holds the plan, so fall back to the values this
+      // card already renders from the persisted message. Approving only needs
+      // `chatId` on the main side; the rest is used to apply settings and to
+      // build the follow-up prompt.
+      let plan = appBlueprintState.plansByChatId.get(chatId);
       if (!plan) {
-        showError("Blueprint data is unavailable. Please regenerate the plan.");
-        return;
+        console.warn(
+          "[app-blueprint] plan state missing; approving with values from the rendered message",
+        );
+        plan = {
+          appName,
+          userPrompt: "",
+          attachments: [],
+          templateId,
+          themeId,
+          designDirection,
+          primaryColor,
+          visuals: [],
+        } as AppBlueprintData;
       }
 
       // When re-approving after a name conflict, the user supplied a new name
@@ -375,7 +437,7 @@ export const DyadAppBlueprintCard: React.FC<DyadAppBlueprintCardProps> = ({
         let templateApplyFailed = false;
         let renameFailed = false;
         let nameConflictDetected = false;
-        // The name the app actually ends up with — the handler may append a
+        // The name the app actually ends up with —the handler may append a
         // collision suffix ("Todo App" -> "Todo App 2").
         let finalAppName = effectiveAppName;
         const recordApplyError = (message: string, error: unknown) => {
@@ -538,7 +600,7 @@ export const DyadAppBlueprintCard: React.FC<DyadAppBlueprintCardProps> = ({
           ]);
         }
 
-        // Template application and rename are critical — if either failed,
+        // Template application and rename are critical —if either failed,
         // don't unblock the agent so the user can fix the plan and re-approve.
         // Otherwise the agent would build for the wrong framework or under the
         // wrong app name/path.
@@ -566,7 +628,7 @@ export const DyadAppBlueprintCard: React.FC<DyadAppBlueprintCardProps> = ({
         // Flip the per-app `needsAppBlueprint` flag and notify the renderer.
         // The agent's previous turn already ended (the write_app_blueprint tool
         // returned immediately and `stopWhen` stopped the generation), so we can
-        // start a fresh chat stream right away — it will rebuild `AgentContext`
+        // start a fresh chat stream right away —it will rebuild `AgentContext`
         // from the renamed app row.
         await ipc.appBlueprint.approve({ chatId });
 
@@ -595,7 +657,7 @@ export const DyadAppBlueprintCard: React.FC<DyadAppBlueprintCardProps> = ({
           `Original Prompt: ${plan.userPrompt}`,
         ].join("\n");
 
-        // Send the follow-up message in its own try/catch — the blueprint is
+        // Send the follow-up message in its own try/catch —the blueprint is
         // already approved and persisted at this point, so a failure here is a
         // separate "follow-up message failed" condition. Rolling back approval
         // would be misleading (the rename, template, theme, and DB flag have
@@ -634,6 +696,11 @@ export const DyadAppBlueprintCard: React.FC<DyadAppBlueprintCardProps> = ({
       appBlueprintState,
       selectedAppId,
       app,
+      appName,
+      templateId,
+      themeId,
+      designDirection,
+      primaryColor,
       refreshApp,
       restartApp,
       queryClient,
@@ -985,7 +1052,7 @@ export const DyadAppBlueprintCard: React.FC<DyadAppBlueprintCardProps> = ({
               }`}
             >
               {isTimedOut
-                ? "Blueprint timed out — start a new chat to try again."
+                ? "Blueprint timed out —start a new chat to try again."
                 : isReady
                   ? "Your app blueprint is ready to review."
                   : "Preparing app blueprint..."}

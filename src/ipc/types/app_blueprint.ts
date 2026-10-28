@@ -186,7 +186,25 @@ export const appBlueprintEvents = {
 // App Blueprint Contracts (Renderer -> Main)
 // =============================================================================
 
+export const AppBlueprintSnapshotSchema = z.object({
+  chatId: z.number(),
+  data: AppBlueprintDataSchema,
+  approved: z.boolean(),
+});
+
+export type AppBlueprintSnapshot = z.infer<typeof AppBlueprintSnapshotSchema>;
+
 export const appBlueprintContracts = {
+  // Lets the renderer re-hydrate blueprint state after a reload/crash.
+  // The blueprint otherwise only reaches the UI through one-shot events, so
+  // a renderer that reloads after the plan was pushed loses it permanently
+  // and its "Approve Plan" button fails with "Blueprint data is unavailable".
+  get: defineContract({
+    channel: "app-blueprint:get",
+    input: AppBlueprintApproveSchema,
+    output: AppBlueprintSnapshotSchema.nullable(),
+  }),
+
   approve: defineContract({
     channel: "app-blueprint:approve",
     input: AppBlueprintApproveSchema,

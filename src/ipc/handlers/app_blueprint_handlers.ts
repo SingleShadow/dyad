@@ -43,6 +43,17 @@ export function updateAppBlueprintVisuals(
 }
 
 export function registerAppBlueprintHandlers() {
+  // Re-hydration path for a renderer that reloaded after the blueprint was
+  // pushed. Without it the UI's in-memory map stays empty and approval fails.
+  createTypedHandler(appBlueprintContracts.get, async (_, params) => {
+    const plan = appBlueprintStore.get(params.chatId);
+    if (!plan) {
+      return null;
+    }
+    const { approved, ...data } = plan;
+    return { chatId: params.chatId, data, approved };
+  });
+
   createTypedHandler(appBlueprintContracts.approve, async (event, params) => {
     const plan = appBlueprintStore.get(params.chatId);
     if (!plan) {
