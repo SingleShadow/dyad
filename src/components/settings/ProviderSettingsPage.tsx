@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useState, useEffect } from "react";
 import { AlertTriangle, CheckCircle2 } from "lucide-react";
 import { useNavigate } from "@tanstack/react-router";
@@ -82,6 +83,7 @@ function getApiKeyValidationDialogTitle(
 }
 
 export function ProviderSettingsPage({ provider }: ProviderSettingsPageProps) {
+  const { t } = useTranslation("settings");
   const navigate = useNavigate();
   const {
     settings,
@@ -410,7 +412,7 @@ export function ProviderSettingsPage({ provider }: ProviderSettingsPageProps) {
           </h1>
           <Alert variant="destructive">
             <AlertTriangle className="h-4 w-4" />
-            <AlertTitle>Error Loading Provider Details</AlertTitle>
+            <AlertTitle>{t("providerPage.errorLoadingProvider")}</AlertTitle>
             <AlertDescription>
               Could not load provider data: {providersError.message}
             </AlertDescription>
@@ -431,7 +433,7 @@ export function ProviderSettingsPage({ provider }: ProviderSettingsPageProps) {
           </h1>
           <Alert variant="destructive">
             <AlertTriangle className="h-4 w-4" />
-            <AlertTitle>Error</AlertTitle>
+            <AlertTitle>{t("providerPage.error")}</AlertTitle>
             <AlertDescription>
               The provider with ID "{provider}" could not be found.
             </AlertDescription>
@@ -533,7 +535,7 @@ export function ProviderSettingsPage({ provider }: ProviderSettingsPageProps) {
             </div>
           ) : settingsError ? (
             <Alert variant="destructive">
-              <AlertTitle>Error Loading Settings</AlertTitle>
+              <AlertTitle>{t("providerPage.errorLoadingSettings")}</AlertTitle>
               <AlertDescription>
                 Could not load configuration data: {settingsError.message}
               </AlertDescription>
@@ -567,13 +569,13 @@ export function ProviderSettingsPage({ provider }: ProviderSettingsPageProps) {
           {isDyad && !settingsLoading && (
             <div className="mt-6 flex items-center justify-between p-4 bg-(--background-lightest) rounded-lg border">
               <div>
-                <h3 className="font-medium">Enable Dyad Pro</h3>
+                <h3 className="font-medium">{t("providerPage.enableDyadPro")}</h3>
                 <p className="text-sm text-gray-600 dark:text-gray-400">
                   Toggle to enable Dyad Pro
                 </p>
               </div>
               <Switch
-                aria-label="Enable Dyad Pro"
+                aria-label={t("providerPage.enableDyadPro")}
                 checked={settings?.enableDyadPro}
                 onCheckedChange={handleToggleDyadPro}
                 disabled={isSaving}

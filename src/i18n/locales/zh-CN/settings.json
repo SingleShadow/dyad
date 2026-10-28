@@ -642,5 +642,13 @@
     "advanced": {
       "description": "面向高级用户的 Git、沙箱、依赖包与 MCP 设置"
     }
+  },
+  "providerPage": {
+    "errorLoadingProvider": "加载服务商详情失败",
+    "errorLoadingSettings": "加载设置失败",
+    "error": "出错了",
+    "providerNotFound": "未找到该服务商",
+    "enableDyadPro": "启用 Dyad Pro",
+    "toggleDyadPro": "切换以启用 Dyad Pro"
   }
 }

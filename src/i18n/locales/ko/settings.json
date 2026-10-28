@@ -642,5 +642,13 @@
     "advanced": {
       "description": "Power-user settings for Git, sandboxing, packages, and MCP"
     }
+  },
+  "providerPage": {
+    "errorLoadingProvider": "Error Loading Provider Details",
+    "errorLoadingSettings": "Error Loading Settings",
+    "error": "Error",
+    "providerNotFound": "Provider Not Found",
+    "enableDyadPro": "Enable Dyad Pro",
+    "toggleDyadPro": "Toggle to enable Dyad Pro"
   }
 }
