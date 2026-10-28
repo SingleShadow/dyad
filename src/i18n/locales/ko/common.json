@@ -96,5 +96,15 @@
     "critical": "메모리 사용량이 위험 수준입니다.",
     "settingLabel": "시스템 리소스 사용량 표시",
     "settingDescription": "도구 모음에 CPU 및 RAM 차트를 표시합니다. 끄면 시스템 지표 수집이 중지됩니다."
-  }
+  },
+  "nav": {
+    "apps": "Apps",
+    "settings": "Settings",
+    "library": "Library",
+    "templates": "Templates",
+    "plugins": "Plugins",
+    "help": "Help"
+  },
+  "toggleMenu": "Toggle Menu",
+  "toggleSidebar": "Toggle Sidebar"
 }

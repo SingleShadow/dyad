@@ -1,5 +1,56 @@
 {
   "title": "설정",
+  "pageSubtitle": "Manage your preferences, providers, and integrations.",
+  "sections": {
+    "general": "General",
+    "workflow": "Workflow",
+    "ai": "AI",
+    "providers": "Model Providers",
+    "telemetry": "Telemetry",
+    "integrations": "Integrations",
+    "agentPermissions": "Build and Agent Permissions",
+    "advanced": "Advanced",
+    "experiments": "Experiments",
+    "dangerZone": "Danger Zone"
+  },
+  "sectionDescriptions": {
+    "general": "Appearance, language, and how Dyad runs on your machine.",
+    "workflow": "How Dyad handles code changes, previews, and notifications.",
+    "ai": "Control conversation context and agent limits.",
+    "providers": "Connect the AI providers Dyad uses to build and run your apps.",
+    "telemetry": "Anonymous usage data that helps improve Dyad.",
+    "integrations": "Link Dyad to the services you deploy and store data with.",
+    "agentPermissions": "Control what Build and Agent tools can do on your behalf.",
+    "advanced": "We recommend keeping the defaults unless something isn't working.",
+    "experiments": "Early features that may not be stable yet. Enable at your own risk.",
+    "dangerZone": "Irreversible actions. Proceed with care."
+  },
+  "workflowDescriptions": {
+    "testingForNewApps": "When creating a new app, opt it into AI E2E testing by default. This only affects apps created while this setting is on; existing apps are unchanged.",
+    "sandboxedE2eTests": "Run each E2E batch in a throwaway copy of your app with its own server, so tests never touch your preview. Neon apps also get a temporary database; Supabase apps still use your real project, isolated by a throwaway test user. Each run installs dependencies from scratch, so turn this off if that makes runs too slow — tests then run against your normal preview, and Neon-only apps won't run at all rather than test against your real data.",
+    "autoExpandPreview": "Automatically expand the preview panel when code changes are made.",
+    "keepPreviewsRunning": "Note: this may take more memory but allows faster preview loads when switching apps.",
+    "chatEventNotification": "Show native notifications when a chat response completes or a questionnaire needs your input while the app is not focused.",
+    "suggestedPrompts": "After a Build or Agent response, show clickable suggestions for what to ask next above the chat input."
+  },
+  "aiDescriptions": {
+    "contextCompaction": "Automatically compact long conversations to stay within context limits. Original messages are preserved in the app data directory."
+  },
+  "advancedSettings": {
+    "sandboxScriptExecution": "Enable sandbox script execution",
+    "sandboxScriptExecutionDescription": "Allow local-agent attachment scripts to inspect files with execute_sandbox_script."
+  },
+  "experimentSettings": {
+    "ownServerDeployment": "Allow deployment to your own server",
+    "ownServerDeploymentDescription": "Integrates with Coolify so you can deploy an app to a server you run yourself. This is in early development: it is undocumented, unstable, and may change or break without notice.",
+    "mcpToolSearch": "Enable MCP tool search",
+    "mcpToolSearchDescription": "When many MCP tools are enabled, let the agent search for the tools on demand instead of listing every tool in its context. Requires sandbox script execution.",
+    "mcpToolSearchDisabledHint": "Cannot be enabled unless sandbox script execution is on.",
+    "pnpmUpgradeWarning": "Enable pnpm upgrade warning",
+    "pnpmUpgradeWarningDescription": "Show the pnpm release-age warning toast and one-click pnpm upgrade action.",
+    "codeExplorer": "Enable code explorer (Pro)",
+    "codeExplorerDescription": "Let the local agent explore configured TypeScript projects with a compiler-backed code graph."
+  },
   "general": {
     "title": "일반 설정",
     "language": "언어",
@@ -82,7 +133,17 @@
     "autoApprove": "변경 사항 자동 승인",
     "autoApproveDescription": "코드 변경 사항을 자동으로 승인하고 실행합니다.",
     "appBlueprint": "앱 청사진",
-    "appBlueprintDescription": "새 앱을 만들 때 빌드 전에 가벼운 앱 청사진(이름, 디자인, 색상, 템플릿)을 생성합니다."
+    "appBlueprintDescription": "새 앱을 만들 때 빌드 전에 가벼운 앱 청사진(이름, 디자인, 색상, 템플릿)을 생성합니다.",
+    "chatModeAgent": "Agent",
+    "chatModeBasicAgent": "Basic Agent",
+    "chatModeAgentHint": "Better at bigger tasks",
+    "chatModeAgentQuotaExceeded": "Daily limit reached; preference applies after reset",
+    "chatModeAgentFreeTier": "Free tier ({{count}} messages/day)",
+    "chatModeBuild": "Build",
+    "chatModeBuildHint": "Generate and edit code",
+    "chatModeBuildFreeModelHint": "Use Agent with Dyad Free",
+    "chatModePlan": "Plan",
+    "chatModeAsk": "Ask"
   },
   "ai": {
     "title": "AI 설정",
@@ -128,7 +189,15 @@
     "apiKeyEmpty": "API 키는 비워둘 수 없습니다.",
     "errorTogglingPro": "Dyad Pro 전환 오류: {{error}}",
     "failedSaveApiKey": "API 키 저장에 실패했습니다.",
-    "failedDeleteApiKey": "API 키 삭제에 실패했습니다."
+    "failedDeleteApiKey": "API 키 삭제에 실패했습니다.",
+    "maxStepsLow": "Low ({{count}})",
+    "maxStepsLowDescription": "Limits tool calls to {{count}}. Good for simple tasks that don't need many steps.",
+    "maxStepsMedium": "Medium ({{count}})",
+    "maxStepsMediumDescription": "Moderate limit for straightforward tasks.",
+    "maxStepsDefault": "Default ({{count}})",
+    "maxStepsDefaultDescription": "Balanced limit for most tasks.",
+    "maxStepsHigh": "High ({{count}})",
+    "maxStepsHighDescription": "Extended limit for complex multi-step tasks (may increase cost and time)."
   },
   "telemetry": {
     "title": "텔레메트리",
@@ -199,7 +268,8 @@
     "resetDescription": "모든 앱, 채팅, 설정이 삭제됩니다. 이 작업은 되돌릴 수 없습니다.",
     "resetConfirmation": "정말로 모두 초기화하시겠습니까? 모든 앱, 채팅, 설정이 삭제됩니다. 이 작업은 되돌릴 수 없습니다.",
     "resetting": "초기화 중...",
-    "resetSuccess": "모두 성공적으로 초기화되었습니다. 애플리케이션을 재시작하세요."
+    "resetSuccess": "모두 성공적으로 초기화되었습니다. 애플리케이션을 재시작하세요.",
+    "resetFailed": "초기화에 실패했습니다. 다시 시도해 주세요."
   },
   "apiKey": {
     "fromSettings": "설정의 API 키",
@@ -312,5 +382,58 @@
     "failedCreate": "사용자 지정 공급자 생성에 실패했습니다"
   },
   "manageDyadPro": "Dyad Pro 구독 관리",
-  "setupDyadPro": "Dyad Pro 구독 설정"
+  "setupDyadPro": "Dyad Pro 구독 설정",
+  "searchPlaceholder": "설정 검색...",
+  "searchAriaLabel": "설정 검색",
+  "clearSearch": "검색 지우기",
+  "noSettingsFound": "설정을 찾을 수 없음",
+  "switches": {
+    "testingForNewApps": "Enable Testing for New Apps",
+    "sandboxedE2eTests": "Run E2E Tests in an Isolated Sandbox",
+    "loadingSettings": "Loading settings…",
+    "couldNotLoadSettings": "Couldn't load settings. Reopen Settings to try again.",
+    "keepPreviewsRunning": "Keep app previews running forever",
+    "enableNotifications": "Enable notifications",
+    "suggestedPrompts": "Suggested follow-up prompts",
+    "contextCompaction": "Context Compaction",
+    "blockUnsafeNpm": "Block unsafe npm packages",
+    "blockUnsafeNpmDescription": "Uses socket.dev to detect unsafe packages and blocks them",
+    "autoApproveSql": "Skip consent for non-schema SQL",
+    "autoApproveSqlDescription": "In Agent mode, skip the consent prompt when running SQL that does not change the database schema. Schema changes still require approval.",
+    "shellTool": "Shell tool (Pro)",
+    "shellToolDescription": "Allow Agent mode to run Bash on macOS/Linux or PowerShell on Windows for app tasks and connected cloud services. Every command is reviewed using Pro credits. Enabling this experiment carries risk: commands run on your machine without filesystem isolation, and an AI safety review can make mistakes. Commands classified as safe run automatically unless you set run_shell consent to Ask. Consequential commands may require your approval; clear safety violations are blocked. Available only with the Host runtime.",
+    "cloudSandbox": "Enable Cloud Sandbox (Pro)",
+    "cloudSandboxDescription": "Run your app on the Cloud (more secure and uses less local system resources. Note: using Cloud resources consumes Pro credits)",
+    "cloudSandboxStillActive": "Cloud Sandbox is still active for the current app. Switch the runtime mode back to Local to fully turn it off.",
+    "multiWindow": "Enable multiple windows",
+    "multiWindowDescription": "Show the experimental \"Open in New Window\" action in app context menus.",
+    "appPreviewDomains": "App-specific localhost domains",
+    "appPreviewDomainsPrefix": "Use",
+    "appPreviewDomainsSuffix": "preview addresses to keep each app's cookies separate. Off by default. Restart running apps to apply changes.",
+    "testRunInPreview": "Run tests in preview panel",
+    "testRunInPreviewDescription1": "Sends the Tests panel's headed runs to a native browser view inside the preview panel instead of a separate window, so you can watch them run in place. The view lasts for the run only: component selection, the visual editor, the annotator, and console capture are unavailable while it is open. Each test gets a fresh page and browser session, so cookies and stored data do not carry over between tests.",
+    "testRunInPreviewDescription2": "Automation uses an authenticated connection opened only for the test run and scoped to its isolated preview page.",
+    "autoApproveMcp": "Skip consent for safe MCP tools (Pro)",
+    "autoApproveMcpDescription": "In Agent mode, use a fast model to judge each MCP tool call and skip the consent prompt for ones that look safe. Risky actions (deleting data, sending messages, changing access) still ask.",
+    "runTypeScriptWholeProject": "Run TypeScript for whole project",
+    "runTypeScriptWholeProjectDescription": "Make the local agent's type-check tool always report diagnostics for the whole project instead of selected paths.",
+    "customizeAppsFolder": "Customize Apps Folder",
+    "selectFolder": "Select A Folder",
+    "selectingFolder": "Selecting...",
+    "resetToDefault": "Reset to Default",
+    "defaultFolderLabel": "Default Folder:",
+    "customFolderLabel": "Custom Folder:",
+    "appsFolderHelp": "This is the top-level folder that Dyad will store new applications in.",
+    "appsFolderInaccessible": "Your apps folder is inaccessible. Make sure that the folder exists and has write permissions, or change it.",
+    "appsFolderUpdated": "Custom apps folder updated successfully",
+    "appsFolderInvalid": "Unable to use selected folder. Please ensure it is a valid directory with write permissions.",
+    "appsFolderSetFailed": "Failed to set custom apps folder: {{message}}",
+    "appsFolderResetSuccess": "Dyad apps folder reset successfully",
+    "appsFolderResetFailed": "Failed to reset Dyad Apps folder path: {{message}}",
+    "appsFolderFetchFailed": "Failed to fetch Dyad apps folder path: {{message}}",
+    "loadingEllipsis": "Loading...",
+    "autoExpandPreview": "Auto-expand preview panel",
+    "claudeCodeSubscription": "Enable Claude Code subscription",
+    "claudeCodeSubscriptionDescription": "Use the official local Claude Code CLI with your Claude subscription. Agent mode with Dyad Pro also uses Dyad credits, like ChatGPT subscription. Build, Ask and Plan do not use Dyad credits. Disabling this experiment prevents new Claude Code turns; existing chats stay unchanged."
+  }
 }

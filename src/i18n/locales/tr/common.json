@@ -110,5 +110,15 @@
     "critical": "Bellek kullanımı kritik.",
     "settingLabel": "Sistem kaynak kullanımını göster",
     "settingDescription": "Araç çubuğunda CPU ve RAM grafiklerini gösterir. Kapatıldığında sistem ölçümleri toplanmaz."
-  }
+  },
+  "nav": {
+    "apps": "Apps",
+    "settings": "Settings",
+    "library": "Library",
+    "templates": "Templates",
+    "plugins": "Plugins",
+    "help": "Help"
+  },
+  "toggleMenu": "Toggle Menu",
+  "toggleSidebar": "Toggle Sidebar"
 }

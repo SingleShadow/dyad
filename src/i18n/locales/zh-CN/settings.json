@@ -1,5 +1,56 @@
 {
   "title": "设置",
+  "pageSubtitle": "管理你的偏好、模型服务商和集成。",
+  "sections": {
+    "general": "通用",
+    "workflow": "工作流",
+    "ai": "AI",
+    "providers": "模型服务商",
+    "telemetry": "遥测数据",
+    "integrations": "集成",
+    "agentPermissions": "构建与 Agent 权限",
+    "advanced": "高级",
+    "experiments": "实验性功能",
+    "dangerZone": "危险操作"
+  },
+  "sectionDescriptions": {
+    "general": "外观、语言，以及 Dyad 在你机器上的运行方式。",
+    "workflow": "Dyad 如何处理代码变更、预览和通知。",
+    "ai": "控制对话上下文与 Agent 的限制。",
+    "providers": "连接 Dyad 用于构建和运行你应用的 AI 服务商。",
+    "telemetry": "有助于改进产品的匿名使用数据。",
+    "integrations": "将 Dyad 与你部署和存储数据所用服务关联。",
+    "agentPermissions": "控制构建与 Agent 工具可以代你执行哪些操作。",
+    "advanced": "除非有功能不工作，否则建议保持默认值。",
+    "experiments": "早期功能，可能尚不稳定，启用风险自负。",
+    "dangerZone": "不可逆的操作，请谨慎。"
+  },
+  "workflowDescriptions": {
+    "testingForNewApps": "创建新应用时，默认启用 AI E2E 测试。仅影响该设置开启期间创建的应用；已有应用不受影响。",
+    "sandboxedE2eTests": "每个 E2E 批次都在你应用的一次性副本中运行，并拥有独立服务器，测试永远不会影响你的预览。Neon 应用还会获得一个临时数据库；Supabase 应用仍使用你的真实项目，通过一次性测试用户隔离。每次运行都会从零安装依赖，如果这会让运行太慢，请关闭此选项——届时测试将针对你的常规预览运行，仅使用 Neon 的应用不会运行，而不是拿真实数据做测试。",
+    "autoExpandPreview": "代码发生变更时自动展开预览面板。",
+    "keepPreviewsRunning": "注意：这可能占用更多内存，但切换应用时预览加载更快。",
+    "chatEventNotification": "当应用未处于焦点时，在聊天回复完成或问卷需要你输入时显示系统原生通知。",
+    "suggestedPrompts": "在构建或 Agent 回复之后，于聊天输入框上方展示可点击的下一步建议。"
+  },
+  "aiDescriptions": {
+    "contextCompaction": "自动压缩长对话以保持在上下文限制之内。原始消息会保留在应用数据目录中。"
+  },
+  "advancedSettings": {
+    "sandboxScriptExecution": "启用沙箱脚本执行",
+    "sandboxScriptExecutionDescription": "允许 local-agent 附件脚本通过 execute_sandbox_script 检查文件。"
+  },
+  "experimentSettings": {
+    "ownServerDeployment": "允许部署到你自己的服务器",
+    "ownServerDeploymentDescription": "与 Coolify 集成，你可以把应用部署到自己运行的服务器。该功能处于早期开发阶段：没有文档、不稳定，可能在不经通知的情况下变更或失效。",
+    "mcpToolSearch": "启用 MCP 工具搜索",
+    "mcpToolSearchDescription": "当启用了大量 MCP 工具时，让 Agent 按需搜索工具，而不是把所有工具都列进上下文。需要启用沙箱脚本执行。",
+    "mcpToolSearchDisabledHint": "未开启沙箱脚本执行时无法启用。",
+    "pnpmUpgradeWarning": "启用 pnpm 升级警告",
+    "pnpmUpgradeWarningDescription": "显示 pnpm 发布时长警告弹窗，以及一键升级 pnpm 的操作。",
+    "codeExplorer": "启用代码浏览器（Pro）",
+    "codeExplorerDescription": "让本地 Agent 通过编译器支撑的代码图谱探索已配置的 TypeScript 项目。"
+  },
   "general": {
     "title": "常规设置",
     "language": "语言",
@@ -80,7 +131,19 @@
     "defaultChatModeDescription": "控制打开新聊天时的默认聊天模式。",
     "selectDefaultChatMode": "选择默认聊天模式",
     "autoApprove": "自动批准更改",
-    "autoApproveDescription": "将自动批准代码更改并运行。"
+    "autoApproveDescription": "将自动批准代码更改并运行。",
+    "appBlueprint": "应用蓝图",
+    "appBlueprintDescription": "创建新应用时，先生成一份轻量级应用蓝图（名称、设计、配色、模板），再开始构建。",
+    "chatModeAgent": "Agent",
+    "chatModeBasicAgent": "基础 Agent",
+    "chatModeAgentHint": "更擅长处理大型任务",
+    "chatModeAgentQuotaExceeded": "今日额度已用完；重置后此偏好才会生效",
+    "chatModeAgentFreeTier": "免费额度（每天 {{count}} 条消息）",
+    "chatModeBuild": "构建",
+    "chatModeBuildHint": "生成和编辑代码",
+    "chatModeBuildFreeModelHint": "Dyad Free 请使用 Agent 模式",
+    "chatModePlan": "规划",
+    "chatModeAsk": "提问"
   },
   "ai": {
     "title": "AI 设置",
@@ -93,6 +156,9 @@
     "maxChatTurns": "上下文中最大聊天轮数",
     "maxChatTurnsDescription": "限制上下文中包含的最近聊天轮数。",
     "selectMaxChatTurns": "选择最大轮数",
+    "maxToolCallSteps": "最大工具调用次数（Agent）",
+    "maxToolCallStepsDescription": "限制 Agent 在暂停前最多可以发起多少次工具调用。",
+    "selectMaxToolCallSteps": "选择最大工具调用次数",
     "unlimited": "无限制",
     "turnCount_one": "{{count}} 轮",
     "turnCount_other": "{{count}} 轮",
@@ -123,7 +189,15 @@
     "apiKeyEmpty": "API 密钥不能为空。",
     "errorTogglingPro": "切换 Dyad Pro 时出错：{{error}}",
     "failedSaveApiKey": "保存 API 密钥失败。",
-    "failedDeleteApiKey": "删除 API 密钥失败。"
+    "failedDeleteApiKey": "删除 API 密钥失败。",
+    "maxStepsLow": "低（{{count}}）",
+    "maxStepsLowDescription": "将工具调用限制为 {{count}} 次，适合步骤不多的简单任务。",
+    "maxStepsMedium": "中（{{count}}）",
+    "maxStepsMediumDescription": "适合直接明了任务的适中限制。",
+    "maxStepsDefault": "默认（{{count}}）",
+    "maxStepsDefaultDescription": "适合大多数任务的均衡限制。",
+    "maxStepsHigh": "高（{{count}}）",
+    "maxStepsHighDescription": "面向复杂多步任务的扩展限制（可能增加费用和耗时）。"
   },
   "telemetry": {
     "title": "遥测",
@@ -194,7 +268,8 @@
     "resetDescription": "这将删除您所有的应用、聊天记录和设置。此操作无法撤销。",
     "resetConfirmation": "您确定要重置所有内容吗？这将删除您所有的应用、聊天记录和设置。此操作无法撤销。",
     "resetting": "正在重置...",
-    "resetSuccess": "已成功重置所有内容。请重新启动应用。"
+    "resetSuccess": "已成功重置所有内容。请重新启动应用。",
+    "resetFailed": "重置失败，请稍后重试。"
   },
   "apiKey": {
     "fromSettings": "来自设置的 API 密钥",
@@ -307,5 +382,58 @@
     "failedCreate": "创建自定义提供商失败"
   },
   "manageDyadPro": "管理 Dyad Pro 订阅",
-  "setupDyadPro": "设置 Dyad Pro 订阅"
+  "setupDyadPro": "设置 Dyad Pro 订阅",
+  "searchPlaceholder": "搜索设置…",
+  "searchAriaLabel": "搜索设置",
+  "clearSearch": "清除搜索",
+  "noSettingsFound": "未找到相关设置",
+  "switches": {
+    "testingForNewApps": "为新应用启用测试",
+    "sandboxedE2eTests": "在隔离沙箱中运行 E2E 测试",
+    "loadingSettings": "正在加载设置…",
+    "couldNotLoadSettings": "无法加载设置。重新打开设置页重试。",
+    "keepPreviewsRunning": "让应用预览一直保持运行",
+    "enableNotifications": "启用通知",
+    "suggestedPrompts": "追问建议",
+    "contextCompaction": "上下文压缩",
+    "blockUnsafeNpm": "拦截不安全的 npm 包",
+    "blockUnsafeNpmDescription": "使用 socket.dev 检测并拦截不安全的包",
+    "autoApproveSql": "跳过非结构变更 SQL 的确认",
+    "autoApproveSqlDescription": "在 Agent 模式下，执行不改变数据库结构的 SQL 时跳过确认提示。结构变更仍需批准。",
+    "shellTool": "Shell 工具（Pro）",
+    "shellToolDescription": "允许 Agent 模式在 macOS/Linux 上运行 Bash、在 Windows 上运行 PowerShell，用于应用任务和已连接的云服务。每条命令都会消耗 Pro 额度做安全审查。启用此实验有风险：命令在你机器上运行时没有文件系统隔离，且 AI 安全审查可能出错。除非你把 run_shell 的确认设为「询问」，否则被判定为安全的命令会自动执行；影响重大的命令可能仍需你批准；明显违反安全规则的命令会被拦截。仅在 Host 运行时下可用。",
+    "cloudSandbox": "启用云沙箱（Pro）",
+    "cloudSandboxDescription": "在云端运行你的应用（更安全，占用更少的本地系统资源。注意：使用云资源会消耗 Pro 额度）",
+    "cloudSandboxStillActive": "当前应用仍在启用云沙箱。请把运行时模式切回本地，才能完全关闭它。",
+    "multiWindow": "启用多窗口",
+    "multiWindowDescription": "在应用右键菜单中显示实验性的「在新窗口中打开」。",
+    "appPreviewDomains": "应用专属 localhost 域名",
+    "appPreviewDomainsPrefix": "使用",
+    "appPreviewDomainsSuffix": "预览地址来隔离各应用的 Cookie。默认关闭。修改后需重启运行中的应用才会生效。",
+    "testRunInPreview": "在预览面板中运行测试",
+    "testRunInPreviewDescription1": "把测试面板的有头运行送进预览面板内的原生浏览器视图，而不是独立窗口，方便就地观看。视图仅在运行期间存在：打开期间无法使用组件选择、可视化编辑器、标注器和控制台捕获。每个测试都会获得全新页面和浏览器会话，Cookie 与存储数据不会跨测试保留。",
+    "testRunInPreviewDescription2": "自动化使用只为本次测试打开、且限定在其隔离预览页上的已认证连接。",
+    "autoApproveMcp": "跳过安全 MCP 工具的确认（Pro）",
+    "autoApproveMcpDescription": "在 Agent 模式下，用一个快速模型判断每次 MCP 工具调用，对看起来安全的调用跳过确认提示。高风险操作（删除数据、发送消息、变更权限）仍会询问。",
+    "runTypeScriptWholeProject": "对整个项目运行 TypeScript",
+    "runTypeScriptWholeProjectDescription": "让本地 Agent 的类型检查工具始终报告整个项目的诊断信息，而不是只查选定路径。",
+    "customizeAppsFolder": "自定义应用文件夹",
+    "selectFolder": "选择文件夹",
+    "selectingFolder": "正在选择…",
+    "resetToDefault": "恢复默认",
+    "defaultFolderLabel": "默认文件夹：",
+    "customFolderLabel": "自定义文件夹：",
+    "appsFolderHelp": "这是 Dyad 存放新建应用的顶层文件夹。",
+    "appsFolderInaccessible": "你的应用文件夹无法访问。请确认该文件夹存在且具有写权限，或更换一个。",
+    "appsFolderUpdated": "应用文件夹更新成功",
+    "appsFolderInvalid": "无法使用所选文件夹。请确保它是有效目录且具有写权限。",
+    "appsFolderSetFailed": "设置应用文件夹失败：{{message}}",
+    "appsFolderResetSuccess": "Dyad 应用文件夹已恢复默认",
+    "appsFolderResetFailed": "重置 Dyad 应用文件夹路径失败：{{message}}",
+    "appsFolderFetchFailed": "获取 Dyad 应用文件夹路径失败：{{message}}",
+    "loadingEllipsis": "加载中…",
+    "autoExpandPreview": "代码变更时自动展开预览面板",
+    "claudeCodeSubscription": "启用 Claude Code 订阅",
+    "claudeCodeSubscriptionDescription": "使用官方本地 Claude Code CLI 搭配你的 Claude 订阅。Dyad Pro 下的 Agent 模式同样会消耗 Dyad 额度，与 ChatGPT 订阅相同。构建、提问和规划不消耗 Dyad 额度。关闭此实验后将不再产生新的 Claude Code 回合；已有对话保持不变。"
+  }
 }

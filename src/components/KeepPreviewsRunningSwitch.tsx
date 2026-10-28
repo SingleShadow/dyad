@@ -1,8 +1,10 @@
 import { useSettings } from "@/hooks/useSettings";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
+import { useTranslation } from "react-i18next";
 
 export function KeepPreviewsRunningSwitch() {
+  const { t } = useTranslation("settings");
   const { settings, updateSettings } = useSettings();
   const isEnabled = settings?.previewIdleTimeoutPolicy === "never";
 
@@ -10,7 +12,7 @@ export function KeepPreviewsRunningSwitch() {
     <div className="flex items-center space-x-2">
       <Switch
         id="keep-previews-running"
-        aria-label="Keep app previews running forever"
+        aria-label={t("switches.keepPreviewsRunning")}
         checked={isEnabled}
         onCheckedChange={(checked) => {
           updateSettings({
@@ -19,7 +21,7 @@ export function KeepPreviewsRunningSwitch() {
         }}
       />
       <Label htmlFor="keep-previews-running">
-        Keep app previews running forever
+        {t("switches.keepPreviewsRunning")}
       </Label>
     </div>
   );

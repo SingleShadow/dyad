@@ -1,9 +1,11 @@
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { useSettings } from "@/hooks/useSettings";
+import { useTranslation } from "react-i18next";
 import { SETTING_IDS } from "@/lib/settingsSearchIndex";
 
 export function RunTypeScriptForWholeProjectSwitch() {
+  const { t } = useTranslation("settings");
   const { settings, updateSettings } = useSettings();
 
   return (
@@ -11,19 +13,18 @@ export function RunTypeScriptForWholeProjectSwitch() {
       <div className="flex items-center gap-2">
         <Switch
           id="run-typescript-for-whole-project"
-          aria-label="Run TypeScript for whole project"
+          aria-label={t("switches.runTypeScriptWholeProject")}
           checked={!!settings?.runTypeScriptForWholeProject}
           onCheckedChange={(checked) => {
             void updateSettings({ runTypeScriptForWholeProject: checked });
           }}
         />
         <Label htmlFor="run-typescript-for-whole-project">
-          Run TypeScript for whole project
+          {t("switches.runTypeScriptWholeProject")}
         </Label>
       </div>
       <p className="text-[13px] leading-relaxed text-muted-foreground">
-        Make the local agent&apos;s type-check tool always report diagnostics
-        for the whole project instead of selected paths.
+        {t("switches.runTypeScriptWholeProjectDescription")}
       </p>
     </div>
   );

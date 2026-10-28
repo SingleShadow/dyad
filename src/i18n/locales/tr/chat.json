@@ -320,7 +320,18 @@
     "ask": "Sor",
     "askDescription": "Uygulama hakkında sorular sor",
     "buildWithMcp": "MCP ile Build",
-    "buildWithMcpDescription": "Build gibi, ancak kod oluşturmak için araçları (MCP) kullanabilir"
+    "buildWithMcpDescription": "Build gibi, ancak kod oluşturmak için araçları (MCP) kullanabilir",
+    "claudeCodeAgent": "Claude Code agent",
+    "planDescription": "Design before you build",
+    "basicAgent": "Basic Agent",
+    "remainingToday": "({{remaining}}/{{limit}} remaining for today)",
+    "dailyLimitReached": "Daily limit reached",
+    "tryAgentFree": "Try our AI agent for free",
+    "buildUnavailableDyadFree": "Use Agent, Ask, or Plan with Dyad Free",
+    "openModeMenuTooltip": "Open mode menu ({{shortcut}} to toggle)",
+    "dyadFreeNotInBuild": "Dyad Free is not available in Build mode.",
+    "plan": "Plan",
+    "agent": "Agent"
   },
   "modelPicker": {
     "modelLabel": "Model:",

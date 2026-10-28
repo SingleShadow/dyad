@@ -322,7 +322,18 @@
     "ask": "질문",
     "askDescription": "앱에 대해 질문하기",
     "buildWithMcp": "MCP로 빌드",
-    "buildWithMcpDescription": "빌드와 유사하지만 코드 생성을 위해 도구(MCP)를 사용할 수 있음"
+    "buildWithMcpDescription": "빌드와 유사하지만 코드 생성을 위해 도구(MCP)를 사용할 수 있음",
+    "claudeCodeAgent": "Claude Code agent",
+    "planDescription": "Design before you build",
+    "basicAgent": "Basic Agent",
+    "remainingToday": "({{remaining}}/{{limit}} remaining for today)",
+    "dailyLimitReached": "Daily limit reached",
+    "tryAgentFree": "Try our AI agent for free",
+    "buildUnavailableDyadFree": "Use Agent, Ask, or Plan with Dyad Free",
+    "openModeMenuTooltip": "Open mode menu ({{shortcut}} to toggle)",
+    "dyadFreeNotInBuild": "Dyad Free is not available in Build mode.",
+    "plan": "Plan",
+    "agent": "Agent"
   },
   "modelPicker": {
     "modelLabel": "모델:",

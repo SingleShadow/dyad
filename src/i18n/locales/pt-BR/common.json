@@ -110,5 +110,15 @@
     "critical": "Uso de memória crítico.",
     "settingLabel": "Mostrar uso de recursos do sistema",
     "settingDescription": "Mostra gráficos de CPU e RAM na barra de ferramentas. Desative para parar de coletar métricas do sistema."
-  }
+  },
+  "nav": {
+    "apps": "Apps",
+    "settings": "Settings",
+    "library": "Library",
+    "templates": "Templates",
+    "plugins": "Plugins",
+    "help": "Help"
+  },
+  "toggleMenu": "Toggle Menu",
+  "toggleSidebar": "Toggle Sidebar"
 }

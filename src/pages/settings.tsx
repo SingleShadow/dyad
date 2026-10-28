@@ -1,5 +1,6 @@
 import { ShellExperimentSwitch } from "@/components/ShellExperimentSwitch";
 import { useEffect, useState, type ReactNode } from "react";
+import { useTranslation } from "react-i18next";
 import { useTheme } from "../contexts/ThemeContext";
 import { ProviderSettingsGrid } from "@/components/ProviderSettings";
 import ConfirmationDialog from "@/components/ConfirmationDialog";
@@ -100,6 +101,7 @@ function SettingsSection({
 }
 
 export default function SettingsPage() {
+  const { t } = useTranslation("settings");
   const [isResetDialogOpen, setIsResetDialogOpen] = useState(false);
   const [isResetting, setIsResetting] = useState(false);
   const appVersion = useAppVersion();
@@ -114,11 +116,11 @@ export default function SettingsPage() {
     setIsResetting(true);
     try {
       await ipc.system.resetAll();
-      showSuccess("Successfully reset everything. Restart the application.");
+      showSuccess(t("dangerZone.resetSuccess"));
     } catch (error) {
       console.error("Error resetting:", error);
       showError(
-        error instanceof Error ? error.message : "An unknown error occurred",
+        error instanceof Error ? error.message : t("dangerZone.resetFailed"),
       );
     } finally {
       setIsResetting(false);
@@ -133,11 +135,9 @@ export default function SettingsPage() {
 
         <header className="mt-1 mb-9">
           <h1 className="text-2xl font-semibold tracking-tight text-foreground">
-            Settings
+            {t("title")}
           </h1>
-          <p className={cn("mt-1", hint)}>
-            Manage your preferences, providers, and integrations.
-          </p>
+          <p className={cn("mt-1", hint)}>{t("pageSubtitle")}</p>
         </header>
 
         <div>
@@ -147,26 +147,24 @@ export default function SettingsPage() {
 
           <SettingsSection
             id={SECTION_IDS.providers}
-            title="Model Providers"
-            description="Connect the AI providers Dyad uses to build and run your apps."
+            title={t("sections.providers")}
+            description={t("sectionDescriptions.providers")}
           >
             <ProviderSettingsGrid />
           </SettingsSection>
 
           <SettingsSection
             id={SECTION_IDS.telemetry}
-            title="Telemetry"
-            description="Anonymous usage data that helps improve Dyad."
+            title={t("sections.telemetry")}
+            description={t("sectionDescriptions.telemetry")}
           >
             <div id={SETTING_IDS.telemetry} className="space-y-1.5">
               <TelemetrySwitch />
-              <p className={hint}>
-                This records anonymous usage data to improve the product.
-              </p>
+              <p className={hint}>{t("telemetry.description")}</p>
             </div>
 
             <div className="flex items-center gap-2 text-[13px] text-muted-foreground">
-              <span className="font-medium">Telemetry ID</span>
+              <span className="font-medium">{t("telemetry.telemetryId")}</span>
               <span className="rounded-md border border-border/60 bg-muted/50 px-2 py-0.5 font-mono text-foreground">
                 {settings ? settings.telemetryUserId : "n/a"}
               </span>
@@ -175,8 +173,8 @@ export default function SettingsPage() {
 
           <SettingsSection
             id={SECTION_IDS.integrations}
-            title="Integrations"
-            description="Link Dyad to the services you deploy and store data with."
+            title={t("sections.integrations")}
+            description={t("sectionDescriptions.integrations")}
           >
             <div id={SETTING_IDS.github}>
               <GitHubIntegration />
@@ -200,16 +198,16 @@ export default function SettingsPage() {
 
           <SettingsSection
             id={SECTION_IDS.agentPermissions}
-            title="Build and Agent Permissions"
-            description="Control what Build and Agent tools can do on your behalf."
+            title={t("sections.agentPermissions")}
+            description={t("sectionDescriptions.agentPermissions")}
           >
             <AgentToolsSettings />
           </SettingsSection>
 
           <SettingsSection
             id={SECTION_IDS.advanced}
-            title="Advanced"
-            description="We recommend keeping the defaults unless something isn't working."
+            title={t("sections.advanced")}
+            description={t("sectionDescriptions.advanced")}
           >
             <div
               id={SETTING_IDS.enableSandboxScriptExecution}
@@ -218,7 +216,7 @@ export default function SettingsPage() {
               <div className="flex items-center gap-2">
                 <Switch
                   id="enable-sandbox-script-execution"
-                  aria-label="Enable sandbox script execution"
+                  aria-label={t("advancedSettings.sandboxScriptExecution")}
                   checked={!!settings?.enableSandboxScriptExecution}
                   onCheckedChange={(checked) => {
                     updateSettings({
@@ -227,12 +225,11 @@ export default function SettingsPage() {
                   }}
                 />
                 <Label htmlFor="enable-sandbox-script-execution">
-                  Enable sandbox script execution
+                  {t("advancedSettings.sandboxScriptExecution")}
                 </Label>
               </div>
               <p className={hint}>
-                Allow local-agent attachment scripts to inspect files with
-                execute_sandbox_script.
+                {t("advancedSettings.sandboxScriptExecutionDescription")}
               </p>
             </div>
 
@@ -247,8 +244,8 @@ export default function SettingsPage() {
 
           <SettingsSection
             id={SECTION_IDS.experiments}
-            title="Experiments"
-            description="Early features that may not be stable yet. Enable at your own risk."
+            title={t("sections.experiments")}
+            description={t("sectionDescriptions.experiments")}
           >
             <div id={SETTING_IDS.enableShellTool}>
               <ShellExperimentSwitch />
@@ -287,20 +284,18 @@ export default function SettingsPage() {
               <div className="flex items-center gap-2">
                 <Switch
                   id="enable-own-server-deployment"
-                  aria-label="Allow deployment to your own server"
+                  aria-label={t("experimentSettings.ownServerDeployment")}
                   checked={!!settings?.enableOwnServerDeployment}
                   onCheckedChange={(checked) => {
                     updateSettings({ enableOwnServerDeployment: checked });
                   }}
                 />
                 <Label htmlFor="enable-own-server-deployment">
-                  Allow deployment to your own server
+                  {t("experimentSettings.ownServerDeployment")}
                 </Label>
               </div>
               <p className={hint}>
-                Integrates with Coolify so you can deploy an app to a server you
-                run yourself. This is in early development: it is undocumented,
-                unstable, and may change or break without notice.
+                {t("experimentSettings.ownServerDeploymentDescription")}
               </p>
             </div>
 
@@ -312,7 +307,7 @@ export default function SettingsPage() {
               <div className="flex items-center gap-2">
                 <Switch
                   id="enable-mcp-tool-search"
-                  aria-label="Enable MCP tool search"
+                  aria-label={t("experimentSettings.mcpToolSearch")}
                   disabled={!settings?.enableSandboxScriptExecution}
                   checked={
                     !!settings?.enableMcpToolSearch &&
@@ -325,17 +320,15 @@ export default function SettingsPage() {
                   }}
                 />
                 <Label htmlFor="enable-mcp-tool-search">
-                  Enable MCP tool search
+                  {t("experimentSettings.mcpToolSearch")}
                 </Label>
               </div>
               <p className={hint}>
-                When many MCP tools are enabled, let the agent search for the
-                tools on demand instead of listing every tool in its context.
-                Requires sandbox script execution.
+                {t("experimentSettings.mcpToolSearchDescription")}
               </p>
               {!settings?.enableSandboxScriptExecution && (
                 <p className="text-xs text-amber-700 dark:text-amber-500">
-                  Cannot be enabled unless sandbox script execution is on.
+                  {t("experimentSettings.mcpToolSearchDisabledHint")}
                 </p>
               )}
             </div>
@@ -347,7 +340,7 @@ export default function SettingsPage() {
               <div className="flex items-center gap-2">
                 <Switch
                   id="enable-pnpm-minimum-release-age-warning"
-                  aria-label="Enable pnpm upgrade warning"
+                  aria-label={t("experimentSettings.pnpmUpgradeWarning")}
                   checked={!!settings?.enablePnpmMinimumReleaseAgeWarning}
                   onCheckedChange={(checked) => {
                     updateSettings({
@@ -356,12 +349,11 @@ export default function SettingsPage() {
                   }}
                 />
                 <Label htmlFor="enable-pnpm-minimum-release-age-warning">
-                  Enable pnpm upgrade warning
+                  {t("experimentSettings.pnpmUpgradeWarning")}
                 </Label>
               </div>
               <p className={hint}>
-                Show the pnpm release-age warning toast and one-click pnpm
-                upgrade action.
+                {t("experimentSettings.pnpmUpgradeWarningDescription")}
               </p>
             </div>
 
@@ -369,7 +361,7 @@ export default function SettingsPage() {
               <div className="flex items-center gap-2">
                 <Switch
                   id="enable-code-explorer"
-                  aria-label="Enable code explorer (Pro)"
+                  aria-label={t("experimentSettings.codeExplorer")}
                   checked={!!settings?.enableCodeExplorer}
                   onCheckedChange={(checked) => {
                     updateSettings({
@@ -378,12 +370,11 @@ export default function SettingsPage() {
                   }}
                 />
                 <Label htmlFor="enable-code-explorer">
-                  Enable code explorer (Pro)
+                  {t("experimentSettings.codeExplorer")}
                 </Label>
               </div>
               <p className={hint}>
-                Let the local agent explore configured TypeScript projects with
-                a compiler-backed code graph.
+                {t("experimentSettings.codeExplorerDescription")}
               </p>
             </div>
 
@@ -394,8 +385,8 @@ export default function SettingsPage() {
 
           <SettingsSection
             id={SECTION_IDS.dangerZone}
-            title="Danger Zone"
-            description="Irreversible actions. Proceed with care."
+            title={t("sections.dangerZone")}
+            description={t("sectionDescriptions.dangerZone")}
             tone="danger"
           >
             <div
@@ -404,11 +395,10 @@ export default function SettingsPage() {
             >
               <div>
                 <h3 className="text-sm font-medium text-foreground">
-                  Reset Everything
+                  {t("dangerZone.resetEverything")}
                 </h3>
                 <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-                  This will delete all your apps, chats, and settings. This
-                  action cannot be undone.
+                  {t("dangerZone.resetDescription")}
                 </p>
               </div>
               <Button
@@ -417,7 +407,9 @@ export default function SettingsPage() {
                 disabled={isResetting}
                 className="shrink-0"
               >
-                {isResetting ? "Resetting..." : "Reset Everything"}
+                {isResetting
+                  ? t("dangerZone.resetting")
+                  : t("dangerZone.resetEverything")}
               </Button>
             </div>
           </SettingsSection>
@@ -426,10 +418,12 @@ export default function SettingsPage() {
 
       <ConfirmationDialog
         isOpen={isResetDialogOpen}
-        title="Reset Everything"
-        message="Are you sure you want to reset everything? This will delete all your apps, chats, and settings. This action cannot be undone."
-        confirmText={isResetting ? "Resetting..." : "Reset Everything"}
-        cancelText="Cancel"
+        title={t("dangerZone.resetEverything")}
+        message={t("dangerZone.resetConfirmation")}
+        confirmText={
+          isResetting ? t("dangerZone.resetting") : t("dangerZone.resetEverything")
+        }
+        cancelText={t("cancel", { ns: "common" })}
         confirmDisabled={isResetting}
         onConfirm={handleResetEverything}
         onCancel={() => setIsResetDialogOpen(false)}
@@ -439,19 +433,28 @@ export default function SettingsPage() {
 }
 
 export function GeneralSettings({ appVersion }: { appVersion: string | null }) {
+  const { t } = useTranslation("settings");
   const { theme, setTheme } = useTheme();
 
   return (
     <SettingsSection
       id={SECTION_IDS.general}
-      title="General"
-      description="Appearance, language, and how Dyad runs on your machine."
+      title={t("sections.general")}
+      description={t("sectionDescriptions.general")}
     >
       <div id={SETTING_IDS.theme} className="flex items-center gap-4">
-        <label className="text-sm font-medium text-foreground">Theme</label>
+        <label className="text-sm font-medium text-foreground">
+          {t("general.theme")}
+        </label>
 
         <div className="inline-flex rounded-lg border border-border/50 bg-muted/60 p-1">
-          {(["system", "light", "dark"] as const).map((option) => (
+          {(
+            [
+              ["system", t("general.themeSystem")],
+              ["light", t("general.themeLight")],
+              ["dark", t("general.themeDark")],
+            ] as const
+          ).map(([option, label]) => (
             <button
               key={option}
               onClick={() => setTheme(option)}
@@ -462,7 +465,7 @@ export function GeneralSettings({ appVersion }: { appVersion: string | null }) {
                   : "border border-transparent text-muted-foreground hover:text-foreground",
               )}
             >
-              {option.charAt(0).toUpperCase() + option.slice(1)}
+              {label}
             </button>
           ))}
         </div>
@@ -479,10 +482,7 @@ export function GeneralSettings({ appVersion }: { appVersion: string | null }) {
 
       <div id={SETTING_IDS.autoUpdate} className="space-y-1.5">
         <AutoUpdateSwitch />
-        <p className={hint}>
-          This will automatically update the app when new versions are
-          available.
-        </p>
+        <p className={hint}>{t("general.autoUpdateDescription")}</p>
       </div>
 
       <div id={SETTING_IDS.releaseChannel}>
@@ -500,7 +500,7 @@ export function GeneralSettings({ appVersion }: { appVersion: string | null }) {
       </div>
 
       <div className="flex items-center gap-2 text-[13px] text-muted-foreground">
-        <span className="font-medium">App Version</span>
+        <span className="font-medium">{t("general.appVersion")}</span>
         <span className="rounded-md border border-border/60 bg-muted/50 px-2 py-0.5 font-mono text-foreground">
           {appVersion ? appVersion : "-"}
         </span>
@@ -510,11 +510,12 @@ export function GeneralSettings({ appVersion }: { appVersion: string | null }) {
 }
 
 export function WorkflowSettings() {
+  const { t } = useTranslation("settings");
   return (
     <SettingsSection
       id={SECTION_IDS.workflow}
-      title="Workflow"
-      description="How Dyad handles code changes, previews, and notifications."
+      title={t("sections.workflow")}
+      description={t("sectionDescriptions.workflow")}
     >
       <div id={SETTING_IDS.defaultChatMode}>
         <DefaultChatModeSelector />
@@ -522,74 +523,49 @@ export function WorkflowSettings() {
 
       <div id={SETTING_IDS.appBlueprint} className="space-y-1.5">
         <AppBlueprintSwitch />
-        <p className={hint}>
-          When creating a new app, generate a lightweight app blueprint (name,
-          design, color, template) before building.
-        </p>
+        <p className={hint}>{t("workflow.appBlueprintDescription")}</p>
       </div>
 
       <div id={SETTING_IDS.testingForNewApps} className="space-y-1.5">
         <TestingForNewAppsSwitch />
-        <p className={hint}>
-          When creating a new app, opt it into AI E2E testing by default. This
-          only affects apps created while this setting is on; existing apps are
-          unchanged.
-        </p>
+        <p className={hint}>{t("workflowDescriptions.testingForNewApps")}</p>
       </div>
 
       <div id={SETTING_IDS.sandboxedE2eTests} className="space-y-1.5">
         <SandboxedE2eTestsSwitch />
-        <p className={hint}>
-          Run each E2E batch in a throwaway copy of your app with its own
-          server, so tests never touch your preview. Neon apps also get a
-          temporary database; Supabase apps still use your real project,
-          isolated by a throwaway test user. Each run installs dependencies from
-          scratch, so turn this off if that makes runs too slow — tests then run
-          against your normal preview, and Neon-only apps won't run at all
-          rather than test against your real data.
-        </p>
+        <p className={hint}>{t("workflowDescriptions.sandboxedE2eTests")}</p>
       </div>
 
       <div id={SETTING_IDS.autoExpandPreview} className="space-y-1.5">
         <AutoExpandPreviewSwitch />
-        <p className={hint}>
-          Automatically expand the preview panel when code changes are made.
-        </p>
+        <p className={hint}>{t("workflowDescriptions.autoExpandPreview")}</p>
       </div>
 
       <div id={SETTING_IDS.keepPreviewsRunning} className="space-y-1.5">
         <KeepPreviewsRunningSwitch />
-        <p className={hint}>
-          Note: this may take more memory but allows faster preview loads when
-          switching apps.
-        </p>
+        <p className={hint}>{t("workflowDescriptions.keepPreviewsRunning")}</p>
       </div>
 
       <div id={SETTING_IDS.chatEventNotification} className="space-y-1.5">
         <ChatEventNotificationSwitch />
-        <p className={hint}>
-          Show native notifications when a chat response completes or a
-          questionnaire needs your input while the app is not focused.
-        </p>
+        <p className={hint}>{t("workflowDescriptions.chatEventNotification")}</p>
       </div>
 
       <div id={SETTING_IDS.suggestedPrompts} className="space-y-1.5">
         <SuggestedPromptsSwitch />
-        <p className={hint}>
-          After a Build or Agent response, show clickable suggestions for what
-          to ask next above the chat input.
-        </p>
+        <p className={hint}>{t("workflowDescriptions.suggestedPrompts")}</p>
       </div>
     </SettingsSection>
   );
 }
 
 export function AISettings() {
+  const { t } = useTranslation("settings");
   return (
     <SettingsSection
       id={SECTION_IDS.ai}
-      title="AI"
-      description="Control conversation context and agent limits."
+      title={t("sections.ai")}
+      description={t("sectionDescriptions.ai")}
     >
       <div id={SETTING_IDS.maxToolCallSteps}>
         <MaxToolCallStepsSelector />
@@ -597,10 +573,7 @@ export function AISettings() {
 
       <div id={SETTING_IDS.contextCompaction} className="space-y-1.5">
         <ContextCompactionSwitch />
-        <p className={hint}>
-          Automatically compact long conversations to stay within context
-          limits. Original messages are preserved in the app data directory.
-        </p>
+        <p className={hint}>{t("aiDescriptions.contextCompaction")}</p>
       </div>
     </SettingsSection>
   );

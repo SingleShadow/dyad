@@ -1,6 +1,7 @@
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { cn } from "@/lib/utils";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useScrollAndNavigateTo } from "@/hooks/useScrollAndNavigateTo";
 import { useAtom } from "jotai";
 import { activeSettingsSectionAtom } from "@/atoms/viewAtoms";
@@ -10,21 +11,21 @@ import { SearchIcon, XIcon } from "lucide-react";
 
 type SettingsSection = {
   id: string;
-  label: string;
+  labelKey: string;
 };
 
-const SETTINGS_SECTIONS: SettingsSection[] = [
-  { id: SECTION_IDS.general, label: "General" },
-  { id: SECTION_IDS.workflow, label: "Workflow" },
-  { id: SECTION_IDS.ai, label: "AI" },
-  { id: SECTION_IDS.providers, label: "Model Providers" },
-  { id: SECTION_IDS.telemetry, label: "Telemetry" },
-  { id: SECTION_IDS.integrations, label: "Integrations" },
-  { id: SECTION_IDS.agentPermissions, label: "Build and Agent Permissions" },
-  { id: SECTION_IDS.advanced, label: "Advanced" },
-  { id: SECTION_IDS.experiments, label: "Experiments" },
-  { id: SECTION_IDS.dangerZone, label: "Danger Zone" },
-];
+const SETTINGS_SECTIONS = [
+  { id: SECTION_IDS.general, labelKey: "sections.general" },
+  { id: SECTION_IDS.workflow, labelKey: "sections.workflow" },
+  { id: SECTION_IDS.ai, labelKey: "sections.ai" },
+  { id: SECTION_IDS.providers, labelKey: "sections.providers" },
+  { id: SECTION_IDS.telemetry, labelKey: "sections.telemetry" },
+  { id: SECTION_IDS.integrations, labelKey: "sections.integrations" },
+  { id: SECTION_IDS.agentPermissions, labelKey: "sections.agentPermissions" },
+  { id: SECTION_IDS.advanced, labelKey: "sections.advanced" },
+  { id: SECTION_IDS.experiments, labelKey: "sections.experiments" },
+  { id: SECTION_IDS.dangerZone, labelKey: "sections.dangerZone" },
+] as const satisfies SettingsSection[];
 
 const fuse = new Fuse(SETTINGS_SEARCH_INDEX, {
   keys: [
@@ -39,6 +40,7 @@ const fuse = new Fuse(SETTINGS_SEARCH_INDEX, {
 });
 
 export function SettingsList({ show }: { show: boolean }) {
+  const { t } = useTranslation("settings");
   const [activeSection, setActiveSection] = useAtom(activeSettingsSectionAtom);
   const [searchQuery, setSearchQuery] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
@@ -93,7 +95,7 @@ export function SettingsList({ show }: { show: boolean }) {
   return (
     <div className="flex flex-col h-full">
       <div className="flex-shrink-0 p-4">
-        <h2 className="text-lg font-semibold tracking-tight">Settings</h2>
+        <h2 className="text-lg font-semibold tracking-tight">{t("title")}</h2>
       </div>
       <div className="flex-shrink-0 px-4 pb-2">
         <div className="relative">
@@ -101,8 +103,8 @@ export function SettingsList({ show }: { show: boolean }) {
           <input
             ref={inputRef}
             type="text"
-            placeholder="Search settings..."
-            aria-label="Search settings"
+            placeholder={t("searchPlaceholder")}
+            aria-label={t("searchAriaLabel")}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             className="w-full rounded-md border border-input bg-transparent pl-8 pr-8 py-1.5 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
@@ -114,7 +116,7 @@ export function SettingsList({ show }: { show: boolean }) {
                 inputRef.current?.focus();
               }}
               className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
-              aria-label="Clear search"
+              aria-label={t("clearSearch")}
             >
               <XIcon className="h-3.5 w-3.5" />
             </button>
@@ -145,7 +147,7 @@ export function SettingsList({ show }: { show: boolean }) {
               ))
             ) : (
               <div className="px-3 py-4 text-sm text-muted-foreground text-center">
-                No settings found
+                {t("noSettingsFound")}
               </div>
             )
           ) : (
@@ -160,7 +162,7 @@ export function SettingsList({ show }: { show: boolean }) {
                     : "hover:bg-sidebar-accent",
                 )}
               >
-                {section.label}
+                {t(section.labelKey)}
               </button>
             ))
           )}

@@ -54,13 +54,15 @@ export function DefaultChatModeSelector() {
   const getModeDisplayName = (mode: ChatMode) => {
     switch (mode) {
       case "build":
-        return "Build";
+        return t("workflow.chatModeBuild");
       case "local-agent":
-        return isProEnabled ? "Agent" : "Basic Agent";
+        return isProEnabled
+          ? t("workflow.chatModeAgent")
+          : t("workflow.chatModeBasicAgent");
       case "ask":
-        return "Ask";
+        return t("workflow.chatModeAsk");
       case "plan":
-        return "Plan";
+        return t("workflow.chatModePlan");
       default:
         throw new Error(`Unknown chat mode: ${mode}`);
     }
@@ -87,24 +89,28 @@ export function DefaultChatModeSelector() {
           <SelectItem value="local-agent">
             <div className="flex flex-col items-start">
               <span className="font-medium">
-                {isProEnabled ? "Agent" : "Basic Agent"}
+                {isProEnabled
+                  ? t("workflow.chatModeAgent")
+                  : t("workflow.chatModeBasicAgent")}
               </span>
               <span className="text-xs text-muted-foreground">
                 {isProEnabled
-                  ? "Better at bigger tasks"
+                  ? t("workflow.chatModeAgentHint")
                   : quotaStatus?.isQuotaExceeded
-                    ? "Daily limit reached; preference applies after reset"
-                    : `Free tier (${FREE_AGENT_QUOTA_LIMIT} messages/day)`}
+                    ? t("workflow.chatModeAgentQuotaExceeded")
+                    : t("workflow.chatModeAgentFreeTier", {
+                        count: FREE_AGENT_QUOTA_LIMIT,
+                      })}
               </span>
             </div>
           </SelectItem>
           <SelectItem value="build" disabled={isDyadFreeSelected}>
             <div className="flex flex-col items-start">
-              <span className="font-medium">Build</span>
+              <span className="font-medium">{t("workflow.chatModeBuild")}</span>
               <span className="text-xs text-muted-foreground">
                 {isDyadFreeSelected
-                  ? "Use Agent with Dyad Free"
-                  : "Generate and edit code"}
+                  ? t("workflow.chatModeBuildFreeModelHint")
+                  : t("workflow.chatModeBuildHint")}
               </span>
             </div>
           </SelectItem>

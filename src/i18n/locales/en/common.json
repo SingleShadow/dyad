@@ -110,5 +110,15 @@
     "critical": "Memory usage critical.",
     "settingLabel": "Show system resource usage",
     "settingDescription": "Show CPU and RAM charts in the toolbar. Turn off to stop collecting system metrics."
-  }
+  },
+  "nav": {
+    "apps": "Apps",
+    "settings": "Settings",
+    "library": "Library",
+    "templates": "Templates",
+    "plugins": "Plugins",
+    "help": "Help"
+  },
+  "toggleMenu": "Toggle Menu",
+  "toggleSidebar": "Toggle Sidebar"
 }

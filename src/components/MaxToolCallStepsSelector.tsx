@@ -13,8 +13,17 @@ import { useTranslation } from "react-i18next";
 
 interface OptionInfo {
   value: string;
-  label: string;
-  description: string;
+  labelKey:
+    | "ai.maxStepsLow"
+    | "ai.maxStepsMedium"
+    | "ai.maxStepsDefault"
+    | "ai.maxStepsHigh";
+  descriptionKey:
+    | "ai.maxStepsLowDescription"
+    | "ai.maxStepsMediumDescription"
+    | "ai.maxStepsDefaultDescription"
+    | "ai.maxStepsHighDescription";
+  count: number;
 }
 
 const defaultValue = "default";
@@ -22,25 +31,27 @@ const defaultValue = "default";
 const options: OptionInfo[] = [
   {
     value: "25",
-    label: "Low (25)",
-    description:
-      "Limits tool calls to 25. Good for simple tasks that don't need many steps.",
+    labelKey: "ai.maxStepsLow",
+    descriptionKey: "ai.maxStepsLowDescription",
+    count: 25,
   },
   {
     value: "50",
-    label: "Medium (50)",
-    description: "Moderate limit for straightforward tasks.",
+    labelKey: "ai.maxStepsMedium",
+    descriptionKey: "ai.maxStepsMediumDescription",
+    count: 50,
   },
   {
     value: defaultValue,
-    label: `Default (${DEFAULT_MAX_TOOL_CALL_STEPS})`,
-    description: "Balanced limit for most tasks.",
+    labelKey: "ai.maxStepsDefault",
+    descriptionKey: "ai.maxStepsDefaultDescription",
+    count: DEFAULT_MAX_TOOL_CALL_STEPS,
   },
   {
     value: "200",
-    label: "High (200)",
-    description:
-      "Extended limit for complex multi-step tasks (may increase cost and time).",
+    labelKey: "ai.maxStepsHigh",
+    descriptionKey: "ai.maxStepsHighDescription",
+    count: 200,
   },
 ];
 
@@ -74,7 +85,9 @@ export const MaxToolCallStepsSelector: React.FC = () => {
     <SettingField
       htmlFor="max-tool-call-steps"
       label={t("ai.maxToolCallSteps")}
-      description={currentOption.description}
+      description={t(currentOption.descriptionKey, {
+        count: currentOption.count,
+      })}
     >
       <Select
         value={currentValue}
@@ -90,7 +103,7 @@ export const MaxToolCallStepsSelector: React.FC = () => {
         <SelectContent>
           {options.map((option) => (
             <SelectItem key={option.value} value={option.value}>
-              {option.label}
+              {t(option.labelKey, { count: option.count })}
             </SelectItem>
           ))}
         </SelectContent>

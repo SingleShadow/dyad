@@ -320,7 +320,18 @@
     "ask": "Preguntar",
     "askDescription": "Hacer preguntas sobre la aplicación",
     "buildWithMcp": "Construir con MCP",
-    "buildWithMcpDescription": "Como Construir, pero puede usar herramientas (MCP) para generar código"
+    "buildWithMcpDescription": "Como Construir, pero puede usar herramientas (MCP) para generar código",
+    "claudeCodeAgent": "Claude Code agent",
+    "planDescription": "Design before you build",
+    "basicAgent": "Basic Agent",
+    "remainingToday": "({{remaining}}/{{limit}} remaining for today)",
+    "dailyLimitReached": "Daily limit reached",
+    "tryAgentFree": "Try our AI agent for free",
+    "buildUnavailableDyadFree": "Use Agent, Ask, or Plan with Dyad Free",
+    "openModeMenuTooltip": "Open mode menu ({{shortcut}} to toggle)",
+    "dyadFreeNotInBuild": "Dyad Free is not available in Build mode.",
+    "plan": "Plan",
+    "agent": "Agent"
   },
   "modelPicker": {
     "modelLabel": "Modelo:",

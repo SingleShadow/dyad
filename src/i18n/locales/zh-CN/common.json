@@ -110,5 +110,15 @@
     "critical": "内存使用率达到临界值。",
     "settingLabel": "显示系统资源使用情况",
     "settingDescription": "在工具栏显示 CPU 和 RAM 图表。关闭后停止采集系统指标。"
-  }
+  },
+  "nav": {
+    "apps": "应用",
+    "settings": "设置",
+    "library": "资源库",
+    "templates": "模板",
+    "plugins": "插件",
+    "help": "帮助"
+  },
+  "toggleMenu": "切换菜单",
+  "toggleSidebar": "切换侧边栏"
 }

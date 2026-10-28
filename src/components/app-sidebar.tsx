@@ -11,6 +11,7 @@ import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useSidebar } from "@/components/ui/sidebar"; // import useSidebar hook
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { ComponentType } from "react";
+import { useTranslation } from "react-i18next";
 import { AnimatePresence, motion } from "framer-motion";
 import { useAtom, useAtomValue, useSetAtom } from "jotai";
 import { dropdownOpenAtom } from "@/atoms/uiAtoms";
@@ -44,35 +45,42 @@ import {
 
 const SIDEBAR_COLLAPSE_DELAY_MS = 300;
 
-// Menu items.
+// Menu items. `title` stays an internal identifier (routing/hover logic keys
+// off it); the visible text comes from the `nav` keys in common.json.
 const items = [
   {
     title: "Apps",
+    labelKey: "nav.apps",
     to: "/",
     icon: Home,
   },
   {
     title: "Settings",
+    labelKey: "nav.settings",
     to: "/settings",
     icon: Settings,
   },
   {
     title: "Library",
+    labelKey: "nav.library",
     to: "/library",
     icon: BookOpen,
   },
   {
     title: "Templates",
+    labelKey: "nav.templates",
     to: "/templates",
     icon: Store,
   },
   {
     title: "Plugins",
+    labelKey: "nav.plugins",
     to: "/plugins",
     icon: Blocks,
   },
-] satisfies Array<{
+] as const satisfies Array<{
   title: AppSidebarItemTitle;
+  labelKey: string;
   to: string;
   icon: ComponentType<{ className?: string }>;
 }>;
@@ -152,6 +160,7 @@ function AppSidebarRailButton({
 }
 
 export function AppSidebar() {
+  const { t } = useTranslation("common");
   const { state, toggleSidebar } = useSidebar(); // retrieve current sidebar state
   const [hoverState, setHoverState] =
     useState<AppSidebarHoverState>("no-hover");
@@ -273,6 +282,7 @@ export function AppSidebar() {
             <AppIcons
               onHoverChange={setHoverState}
               isExpanded={state === "expanded"}
+              itemLabel={(labelKey) => t(labelKey)}
             />
           </div>
           {/* Right Column: Contextual sub-list (only visible when expanded) */}
@@ -323,7 +333,7 @@ export function AppSidebar() {
           <SidebarMenuItem>
             <AppSidebarRailButton
               icon={HelpCircle}
-              label="Help"
+              label={t("nav.help")}
               isExpanded={state === "expanded"}
               onClick={() => setHelpDialog({ open: true })}
             />
@@ -337,9 +347,11 @@ export function AppSidebar() {
 function AppIcons({
   onHoverChange,
   isExpanded,
+  itemLabel,
 }: {
   onHoverChange: (state: AppSidebarHoverState) => void;
   isExpanded: boolean;
+  itemLabel: (labelKey: (typeof items)[number]["labelKey"]) => string;
 }) {
   const routerState = useRouterState();
   const pathname = routerState.location.pathname;
@@ -373,7 +385,7 @@ function AppIcons({
               <SidebarMenuItem key={item.title}>
                 <AppSidebarRailButton
                   icon={item.icon}
-                  label={item.title}
+                  label={itemLabel(item.labelKey)}
                   to={item.to}
                   isActive={isActive}
                   isExpanded={isExpanded}

@@ -1,9 +1,11 @@
 import { useSettings } from "@/hooks/useSettings";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
+import { useTranslation } from "react-i18next";
 import { DEFAULT_ENABLE_SUGGESTED_PROMPTS } from "@/shared/settings_defaults";
 
 export function SuggestedPromptsSwitch() {
+  const { t } = useTranslation("settings");
   const { settings, updateSettings } = useSettings();
   const isEnabled =
     settings?.enableSuggestedPrompts ?? DEFAULT_ENABLE_SUGGESTED_PROMPTS;
@@ -12,7 +14,7 @@ export function SuggestedPromptsSwitch() {
     <div className="flex items-center space-x-2">
       <Switch
         id="suggested-prompts"
-        aria-label="Suggested follow-up prompts"
+        aria-label={t("switches.suggestedPrompts")}
         checked={isEnabled}
         disabled={!settings}
         onCheckedChange={(checked) => {
@@ -22,7 +24,7 @@ export function SuggestedPromptsSwitch() {
           );
         }}
       />
-      <Label htmlFor="suggested-prompts">Suggested follow-up prompts</Label>
+      <Label htmlFor="suggested-prompts">{t("switches.suggestedPrompts")}</Label>
     </div>
   );
 }
