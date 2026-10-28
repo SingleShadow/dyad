@@ -163,3 +163,55 @@ git commit -m "feat: 我的功能"
 5. **重启才能生效的部分**：renderer 有 HMR，改了立刻见；主进程（`src/main*.ts`、`src/ipc/**`）
    要重启应用，而且 `.vite/build` 需要用 `npm start` 重新构建。
 
+## 10. 汉化（i18n）进度与约定
+
+### 10.1 命名空间
+
+| 命名空间 | 文件 | 用途 |
+|---|---|---|
+| `common` | `locales/*/common.json` | 通用按钮、`nav`（侧栏导航）、`toggleMenu` 等 |
+| `settings` | `settings.json` | 设置页、开关、`sections`/`sectionDescriptions`、`searchIndex`（设置搜索） |
+| `chat` | `chat.json` | 聊天区、`queue`/`tokenBar`/`promoMessages`/`questionnaire`/`versionPane`/`chatCards` |
+| `home` | `home.json` | 首页、顶栏、应用列表、灵感提示、连接器（`gitlab`/`cloudflare`）、`editTheme`/`addPlugin` |
+| `errors` | `errors.json` | 主进程错误 |
+| `preview` | `preview.json` | **新增**：预览面板（`annotator`/`visualEditing`/`tests`/`security`/`configure`/`deploy`/`webContents`…） |
+
+zh-CN 为真实翻译；es / ko / pt-BR / tr 结构对齐、值暂用英文（`fallbackLng: en` 时行为一致）。
+
+### 10.2 已完成的批次（`mine` 分支）
+
+1. Settings 页 + 侧栏 + 聊天模式选择器
+2. 首页 / 顶栏 / 聊天输入 / 应用列表 / 模型选择器
+3. 设置搜索索引（50 条，中文关键词可搜）
+4. 预览面板：标注、可视化编辑、工具栏、配置、安全、测试、部署
+5. 聊天区：排队消息、Token 用量、推广条、问卷、附件菜单、辅助操作、图片生成、错误框、版本历史
+6. 连接器：GitLab、Cloudflare
+7. 对话框：编辑主题、自定义服务商、添加插件
+
+### 10.3 批量汉化时的坑（下次接着做会用到）
+
+- **`t()` 的 key 是字面量联合类型**：动态 key 需要 `as const` 或显式联合类型
+  （参考 `PromoMessageId`、`QuestionnaireLabelKey`、`VisualLabelKey`）。
+- **同一文件多个 `useTranslation`**：用别名避免覆盖，例如 `const { t: tTests } = useTranslation("preview")`。
+- **模块级常量里不能调 hook**：`STATE_LABELS` 这类表要么保留英文，要么改成 key 在渲染处翻译。
+- **`(t) => ...` 的 map 回调会与翻译函数 `t` 撞名**，改名参数即可。
+- **表达式体箭头组件**（`const X = () => (<JSX/>)`）插 hook 前要改成块级函数体 + `return`。
+- **错误匹配字符串不能翻译**：`error.includes("...")` 里的字面量必须保持英文。
+
+### 10.4 剩余（约 10 个文件）
+
+`GitHubConnector`、`VercelConnector`、`CoolifyConnector`、`SupabaseIntegration`、
+`AIGeneratorTab`、`AppBlueprintVisuals`、`ChatMessage`、`TestAssertionsInput`、
+`ProviderSettingsPage`、`ImageGeneratorDialog`。
+
+### 10.5 验证方式
+
+```powershell
+# 类型检查（沙箱内可直接跑）
+node node_modules\@typescript\native-preview\bin\tsgo.js -p tsconfig.app.json --noEmit
+
+# 关键单测（需非沙箱环境，vitest 要 spawn worker）
+node node_modules/vitest/vitest.mjs run src/i18n/test_gate_locales.test.ts src/pages/home.test.tsx
+```
+
+
