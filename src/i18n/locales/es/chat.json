@@ -572,5 +572,23 @@
     "descriptionAria": "Assertion description",
     "descriptionPlaceholder": "Describe what this should check…",
     "removeCheck": "Remove this check"
+  },
+  "blueprint": {
+    "logo": "Logo",
+    "photo": "Photo",
+    "illustration": "Illustration",
+    "icon": "Icon",
+    "background": "Background",
+    "other": "Other",
+    "removeVisual": "Remove visual",
+    "confirmRemove": "Confirm remove visual",
+    "showPrompt": "Show prompt",
+    "hidePrompt": "Hide prompt",
+    "visualType": "Visual type",
+    "visualDescription": "Visual description",
+    "planning": "Planning visuals...",
+    "addVisual": "Add visual",
+    "imagePrompt": "Image generation prompt",
+    "imagePromptPlaceholder": "Image generation prompt..."
   }
 }

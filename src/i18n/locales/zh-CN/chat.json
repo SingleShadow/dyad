@@ -574,5 +574,23 @@
     "descriptionAria": "断言描述",
     "descriptionPlaceholder": "描述这一项应该检查什么…",
     "removeCheck": "移除这条检查"
+  },
+  "blueprint": {
+    "logo": "Logo",
+    "photo": "照片",
+    "illustration": "插画",
+    "icon": "图标",
+    "background": "背景",
+    "other": "其他",
+    "removeVisual": "移除视觉素材",
+    "confirmRemove": "确认移除视觉素材",
+    "showPrompt": "显示提示词",
+    "hidePrompt": "隐藏提示词",
+    "visualType": "视觉类型",
+    "visualDescription": "视觉描述",
+    "planning": "正在规划视觉素材…",
+    "addVisual": "添加视觉素材",
+    "imagePrompt": "图片生成提示词",
+    "imagePromptPlaceholder": "图片生成提示词…"
   }
 }

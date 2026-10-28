@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import React, { useState, useCallback, useEffect, useRef } from "react";
 import {
   Image,
@@ -31,32 +32,40 @@ interface AppBlueprintVisualsProps {
   onRemoveVisual?: (visualId: string) => void;
 }
 
-const TYPE_LABELS: Record<string, { label: string; color: string }> = {
+type VisualLabelKey =
+  | "blueprint.logo"
+  | "blueprint.photo"
+  | "blueprint.illustration"
+  | "blueprint.icon"
+  | "blueprint.background"
+  | "blueprint.other";
+
+const TYPE_LABELS: Record<string, { labelKey: VisualLabelKey; color: string }> = {
   logo: {
-    label: "Logo",
+    labelKey: "blueprint.logo",
     color:
       "bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-300",
   },
   photo: {
-    label: "Photo",
+    labelKey: "blueprint.photo",
     color: "bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300",
   },
   illustration: {
-    label: "Illustration",
+    labelKey: "blueprint.illustration",
     color:
       "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300",
   },
   icon: {
-    label: "Icon",
+    labelKey: "blueprint.icon",
     color:
       "bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300",
   },
   background: {
-    label: "Background",
+    labelKey: "blueprint.background",
     color: "bg-sky-100 text-sky-700 dark:bg-sky-900/30 dark:text-sky-300",
   },
   other: {
-    label: "Other",
+    labelKey: "blueprint.other",
     color:
       "bg-slate-100 text-slate-700 dark:bg-slate-900/30 dark:text-slate-300",
   },
@@ -207,6 +216,7 @@ const VisualEntry: React.FC<{
   ) => void;
   onRemove?: (visualId: string) => void;
 }> = ({ visual, isApproved, onEdit, onRemove }) => {
+  const { t } = useTranslation("chat");
   const [showPrompt, setShowPrompt] = useState(false);
   const [confirmingRemove, setConfirmingRemove] = useState(false);
   const confirmResetTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -247,7 +257,7 @@ const VisualEntry: React.FC<{
           <span
             className={`text-[10px] font-medium px-1.5 py-0.5 rounded shrink-0 ${typeInfo.color}`}
           >
-            {typeInfo.label}
+            {t(typeInfo.labelKey)}
           </span>
           <EditableText
             value={visual.description}
@@ -265,7 +275,7 @@ const VisualEntry: React.FC<{
                 type="button"
                 onClick={handleRemoveClick}
                 className="flex items-center gap-1 text-xs font-medium text-destructive hover:text-destructive/80 px-1.5 py-0.5 rounded transition-colors"
-                aria-label="Confirm remove visual"
+                aria-label={t("blueprint.confirmRemove")}
               >
                 <Trash2 size={11} />
                 Confirm?
@@ -275,7 +285,7 @@ const VisualEntry: React.FC<{
                 type="button"
                 onClick={handleRemoveClick}
                 className="opacity-0 group-hover/entry:opacity-100 group-focus-within/entry:opacity-100 transition-opacity text-muted-foreground hover:text-destructive p-0.5 rounded"
-                aria-label="Remove visual"
+                aria-label={t("blueprint.removeVisual")}
               >
                 <Trash2 size={13} />
               </button>
@@ -284,7 +294,7 @@ const VisualEntry: React.FC<{
             type="button"
             onClick={() => setShowPrompt(!showPrompt)}
             className="text-muted-foreground hover:text-foreground"
-            aria-label={showPrompt ? "Hide prompt" : "Show prompt"}
+            aria-label={showPrompt ? t("blueprint.hidePrompt") : t("blueprint.showPrompt")}
           >
             {showPrompt ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
           </button>
@@ -309,6 +319,7 @@ const AddVisualForm: React.FC<{
   onAdd: (visual: Omit<AppBlueprintVisual, "id">) => void;
   onCancel: () => void;
 }> = ({ onAdd, onCancel }) => {
+  const { t } = useTranslation("chat");
   const [type, setType] = useState<VisualType>("other");
   const [description, setDescription] = useState("");
   const [prompt, setPrompt] = useState("");
@@ -327,11 +338,11 @@ const AddVisualForm: React.FC<{
           value={type}
           onChange={(e) => setType(e.target.value as VisualType)}
           className="text-xs bg-background border border-border/50 rounded px-1.5 py-1 text-foreground focus:outline-none focus:ring-1 focus:ring-primary/40"
-          aria-label="Visual type"
+          aria-label={t("blueprint.visualType")}
         >
-          {APP_BLUEPRINT_VISUAL_TYPES.map((t) => (
-            <option key={t} value={t}>
-              {TYPE_LABELS[t].label}
+          {APP_BLUEPRINT_VISUAL_TYPES.map((vt) => (
+            <option key={vt} value={vt}>
+              {t(TYPE_LABELS[vt].labelKey)}
             </option>
           ))}
         </select>
@@ -340,7 +351,7 @@ const AddVisualForm: React.FC<{
           value={description}
           onChange={(e) => setDescription(e.target.value)}
           placeholder="Description"
-          aria-label="Visual description"
+          aria-label={t("blueprint.visualDescription")}
           className="flex-1 text-sm bg-background border border-border/50 rounded px-2 py-1 text-foreground focus:outline-none focus:ring-1 focus:ring-primary/40"
           autoFocus
         />
@@ -352,8 +363,8 @@ const AddVisualForm: React.FC<{
           if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) handleSubmit();
           if (e.key === "Escape") onCancel();
         }}
-        placeholder="Image generation prompt..."
-        aria-label="Image generation prompt"
+        placeholder={t("blueprint.imagePromptPlaceholder")}
+        aria-label={t("blueprint.imagePrompt")}
         className="w-full text-xs font-mono bg-background border border-border/50 rounded p-2 text-foreground focus:outline-none focus:ring-1 focus:ring-primary/40 resize-y min-h-[48px]"
       />
       <div className="flex items-center gap-1.5 justify-end">
@@ -387,6 +398,7 @@ export const AppBlueprintVisuals: React.FC<AppBlueprintVisualsProps> = ({
   onAddVisual,
   onRemoveVisual,
 }) => {
+  const { t } = useTranslation("chat");
   const [showAddForm, setShowAddForm] = useState(false);
   const canAdd = !isApproved && !!onAddVisual;
 
@@ -394,7 +406,7 @@ export const AppBlueprintVisuals: React.FC<AppBlueprintVisualsProps> = ({
     return (
       <div className="flex items-center gap-2 text-sm text-muted-foreground">
         <Image size={14} className="animate-pulse" />
-        <span>Planning visuals...</span>
+        <span>{t("blueprint.planning")}</span>
       </div>
     );
   }
@@ -417,7 +429,7 @@ export const AppBlueprintVisuals: React.FC<AppBlueprintVisualsProps> = ({
             type="button"
             onClick={() => setShowAddForm(true)}
             className="flex items-center gap-1 text-xs text-muted-foreground hover:text-primary transition-colors"
-            aria-label="Add visual"
+            aria-label={t("blueprint.addVisual")}
           >
             <Plus size={13} />
             Add
