@@ -1,0 +1,63 @@
+{
+  "annotator": {
+    "select": "Select",
+    "draw": "Draw",
+    "text": "Text",
+    "deleteSelected": "Delete Selected",
+    "delete": "Delete",
+    "undo": "Undo",
+    "redo": "Redo",
+    "addToChat": "Add to Chat",
+    "closeAnnotator": "Close Annotator",
+    "annotatorOnlyForPro": "Annotating is a Pro feature",
+    "color": "Color"
+  },
+  "visualEditing": {
+    "deselectComponent": "Deselect Component",
+    "dynamicStyledComponent": "This component is styled dynamically",
+    "margin": "Margin",
+    "padding": "Padding",
+    "border": "Border",
+    "horizontal": "Horizontal",
+    "vertical": "Vertical",
+    "top": "Top",
+    "right": "Right",
+    "bottom": "Bottom",
+    "left": "Left",
+    "width": "Width",
+    "height": "Height",
+    "radius": "Radius",
+    "color": "Color",
+    "fontSize": "Font Size",
+    "fontWeight": "Font Weight",
+    "textAlign": "Text Align",
+    "gap": "Gap",
+    "display": "Display",
+    "backgroundColor": "Background Color",
+    "textStyle": "Text Style"
+  },
+  "iframe": {
+    "previewEditingTools": "Preview editing tools",
+    "loadingPreview": "Loading preview…",
+    "previewUnavailable": "Preview unavailable"
+  },
+  "errorBanner": {
+    "dismiss": "Dismiss error banner",
+    "hideDetails": "Hide details",
+    "showDetails": "Show details",
+    "fixWithAi": "Fix error with AI"
+  },
+  "deployButton": {
+    "label": "Deploy"
+  },
+  "deployment": {
+    "title": "Deployment",
+    "ownServer": "Your Own Server"
+  },
+  "packageManager": {
+    "dismiss": "Dismiss pnpm warning"
+  },
+  "annotatorOnlyForPro": {
+    "goBack": "Go back"
+  }
+}

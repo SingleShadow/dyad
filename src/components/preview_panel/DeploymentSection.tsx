@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { Cloud, Server } from "lucide-react";
 import { VercelConnector } from "@/components/VercelConnector";
 import { CoolifyConnector } from "@/components/CoolifyConnector";
@@ -208,6 +209,7 @@ export function DeploymentSection({
   appId: number;
   app: AppSummary;
 }) {
+  const { t } = useTranslation("preview");
   const { settings } = useSettings();
 
   const showOwnServer = !!settings?.enableOwnServerDeployment;
@@ -215,7 +217,7 @@ export function DeploymentSection({
   return (
     <Card>
       <CardHeader className="pb-3">
-        <CardTitle>Deployment</CardTitle>
+        <CardTitle>{t("deployment.title")}</CardTitle>
       </CardHeader>
       <CardContent>
         {/* The default is read once, when the tabs mount, and the tab then
@@ -234,7 +236,7 @@ export function DeploymentSection({
             <TabsTrigger value="vercel">Vercel</TabsTrigger>
             <TabsTrigger value="cloudflare">Cloudflare</TabsTrigger>
             {showOwnServer && (
-              <TabsTrigger value="own-server">Your Own Server</TabsTrigger>
+              <TabsTrigger value="own-server">{t("deployment.ownServer")}</TabsTrigger>
             )}
           </TabsList>
           <TabsContent value="vercel" className="pt-4 space-y-4">

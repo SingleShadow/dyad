@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useState } from "react";
 import {
   CircleAlert,
@@ -22,6 +23,7 @@ export function PreviewErrorBanner({
   onDismiss,
   onAIFix,
 }: PreviewErrorBannerProps) {
+  const { t } = useTranslation("preview");
   const [isBannerCollapsed, setIsBannerCollapsed] = useState(false);
   const [areErrorDetailsVisible, setAreErrorDetailsVisible] = useState(false);
   const { isStreaming } = useStreamChat();
@@ -85,7 +87,7 @@ export function PreviewErrorBanner({
           <button
             type="button"
             onClick={onDismiss}
-            aria-label="Dismiss error banner"
+            aria-label={t("errorBanner.dismiss")}
             className="rounded p-1 text-red-500 transition-colors hover:bg-red-100 hover:text-red-700 dark:text-red-400 dark:hover:bg-red-900 dark:hover:text-red-200"
           >
             <X aria-hidden="true" size={14} />
@@ -103,7 +105,7 @@ export function PreviewErrorBanner({
             }
             aria-expanded={areErrorDetailsVisible}
           >
-            {areErrorDetailsVisible ? "Hide details" : "Show details"}
+            {areErrorDetailsVisible ? t("errorBanner.hideDetails") : t("errorBanner.showDetails")}
           </button>
 
           {areErrorDetailsVisible && (
@@ -139,7 +141,7 @@ export function PreviewErrorBanner({
                 className="flex cursor-pointer items-center gap-1 rounded bg-red-500 px-2 py-1 text-sm text-white transition-colors hover:bg-red-600 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-red-600 dark:hover:bg-red-700"
               >
                 <Sparkles aria-hidden="true" size={14} />
-                <span>Fix error with AI</span>
+                <span>{t("errorBanner.fixWithAi")}</span>
               </button>
             </div>
           )}

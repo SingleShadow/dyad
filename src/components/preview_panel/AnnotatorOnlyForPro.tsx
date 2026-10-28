@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { Lock, ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ipc } from "@/ipc/types";
@@ -7,6 +8,7 @@ interface AnnotatorOnlyForProProps {
 }
 
 export const AnnotatorOnlyForPro = ({ onGoBack }: AnnotatorOnlyForProProps) => {
+  const { t } = useTranslation("preview");
   const handleGetPro = () => {
     ipc.system.openExternalUrl("https://dyad.sh/pro");
   };
@@ -17,7 +19,7 @@ export const AnnotatorOnlyForPro = ({ onGoBack }: AnnotatorOnlyForProProps) => {
       <button
         onClick={onGoBack}
         className="absolute top-4 left-4 p-2 hover:bg-accent rounded-md transition-all z-10 group"
-        aria-label="Go back"
+        aria-label={t("annotatorOnlyForPro.goBack")}
       >
         <ArrowLeft
           size={20}

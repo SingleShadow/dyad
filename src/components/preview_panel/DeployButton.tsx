@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useEffect, useState } from "react";
 import { useAtomValue } from "jotai";
 import { CloudUpload } from "lucide-react";
@@ -22,6 +23,7 @@ export function DeployButton({
   /** Disables the button and shows why in its tooltip. */
   disabledReason?: string | null;
 }) {
+  const { t } = useTranslation("preview");
   const { app } = useLoadApp(appId);
   const isNeonApp = !!app?.neonProjectId;
   const nativeViewAppId = useAtomValue(previewNativeViewAppIdAtom);
@@ -60,7 +62,7 @@ export function DeployButton({
           render={
             <button
               type="button"
-              aria-label="Deploy"
+              aria-label={t("deployButton.label")}
               data-testid="deploy-button"
               disabled={!!disabledReason}
               className={PREVIEW_TOOLBAR_BUTTON_CLASSES}

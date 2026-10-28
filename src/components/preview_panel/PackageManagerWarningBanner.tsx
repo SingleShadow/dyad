@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import type { PackageManagerWarning } from "@/package_manager_warnings/store";
 import { Button } from "@/components/ui/button";
 import {
@@ -40,6 +41,7 @@ function getInstallErrorMessage(error: unknown): string {
 }
 
 export function PackageManagerWarningBanner() {
+  const { t } = useTranslation("preview");
   const selectedAppId = useAtomValue(selectedAppIdAtom);
   const warning = usePackageManagerWarning(selectedAppId);
 
@@ -62,6 +64,7 @@ function PackageManagerWarningBannerContent({
 }: {
   warning: PackageManagerWarning;
 }) {
+  const { t } = useTranslation("preview");
   const warningStore = usePackageManagerWarningStore();
   const rebuildAppAfterPnpmInstall = useRebuildAppAfterPnpmInstall();
   const { loading: appRunLoading, restartApp, stopApp } = useRunApp();
@@ -235,7 +238,7 @@ function PackageManagerWarningBannerContent({
           variant="ghost"
           className="size-7"
           onClick={() => warningStore.dismiss(warning.appId)}
-          aria-label="Dismiss pnpm warning"
+          aria-label={t("packageManager.dismiss")}
         >
           <X className="size-3.5" />
         </Button>

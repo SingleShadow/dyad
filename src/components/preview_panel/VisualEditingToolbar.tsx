@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useState, useEffect } from "react";
 import {
   Tooltip,
@@ -75,6 +76,7 @@ export function VisualEditingToolbar({
   isDynamicImage,
   currentImageSrc,
 }: VisualEditingToolbarProps) {
+  const { t } = useTranslation("preview");
   const coordinates = useAtomValue(currentComponentCoordinatesAtom);
   const [currentMargin, setCurrentMargin] = useState({ x: "", y: "" });
   const [currentPadding, setCurrentPadding] = useState({ x: "", y: "" });
@@ -372,37 +374,37 @@ export function VisualEditingToolbar({
             <button
               onClick={handleDeselectComponent}
               className="p-1 rounded hover:bg-gray-200 dark:hover:bg-gray-700 text-[#7f22fe] dark:text-gray-200"
-              aria-label="Deselect Component"
+              aria-label={t("visualEditing.deselectComponent")}
             />
           }
         >
           <X size={16} />
         </TooltipTrigger>
-        <TooltipContent>Deselect Component</TooltipContent>
+        <TooltipContent>{t("visualEditing.deselectComponent")}</TooltipContent>
       </Tooltip>
 
       {isDynamic ? (
         <div className="flex items-center px-2 py-1 text-yellow-800 dark:text-yellow-200 rounded text-xs font-medium">
-          <span>This component is styled dynamically</span>
+          <span>{t("visualEditing.dynamicStyledComponent")}</span>
         </div>
       ) : (
         <>
           <StylePopover
             icon={<Move size={16} />}
-            title="Margin"
+            title={t("visualEditing.margin")}
             tooltip="Margin"
           >
             <div className="grid grid-cols-1 gap-2">
               <NumberInput
                 id="margin-x"
-                label="Horizontal"
+                label={t("visualEditing.horizontal")}
                 value={currentMargin.x}
                 onChange={(v) => handleSpacingChange("margin", "x", v)}
                 placeholder="10"
               />
               <NumberInput
                 id="margin-y"
-                label="Vertical"
+                label={t("visualEditing.vertical")}
                 value={currentMargin.y}
                 onChange={(v) => handleSpacingChange("margin", "y", v)}
                 placeholder="10"
@@ -426,20 +428,20 @@ export function VisualEditingToolbar({
                 <rect x="7" y="7" width="10" height="10" rx="1" />
               </svg>
             }
-            title="Padding"
+            title={t("visualEditing.padding")}
             tooltip="Padding"
           >
             <div className="grid grid-cols-1 gap-2">
               <NumberInput
                 id="padding-x"
-                label="Horizontal"
+                label={t("visualEditing.horizontal")}
                 value={currentPadding.x}
                 onChange={(v) => handleSpacingChange("padding", "x", v)}
                 placeholder="10"
               />
               <NumberInput
                 id="padding-y"
-                label="Vertical"
+                label={t("visualEditing.vertical")}
                 value={currentPadding.y}
                 onChange={(v) => handleSpacingChange("padding", "y", v)}
                 placeholder="10"
@@ -449,20 +451,20 @@ export function VisualEditingToolbar({
 
           <StylePopover
             icon={<Square size={16} />}
-            title="Border"
+            title={t("visualEditing.border")}
             tooltip="Border"
           >
             <div className="space-y-2">
               <NumberInput
                 id="border-width"
-                label="Width"
+                label={t("visualEditing.width")}
                 value={currentBorder.width}
                 onChange={(v) => handleBorderChange("width", v)}
                 placeholder="1"
               />
               <NumberInput
                 id="border-radius"
-                label="Radius"
+                label={t("visualEditing.radius")}
                 value={currentBorder.radius}
                 onChange={(v) => handleBorderChange("radius", v)}
                 placeholder="4"
@@ -483,7 +485,7 @@ export function VisualEditingToolbar({
 
           <StylePopover
             icon={<Palette size={16} />}
-            title="Background Color"
+            title={t("visualEditing.backgroundColor")}
             tooltip="Background"
           >
             <div>
@@ -505,7 +507,7 @@ export function VisualEditingToolbar({
           {hasStaticText && (
             <StylePopover
               icon={<Type size={16} />}
-              title="Text Style"
+              title={t("visualEditing.textStyle")}
               tooltip="Text Style"
             >
               <div className="space-y-2">

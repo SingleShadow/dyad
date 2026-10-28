@@ -1,0 +1,63 @@
+{
+  "annotator": {
+    "select": "选择",
+    "draw": "绘制",
+    "text": "文字",
+    "deleteSelected": "删除所选",
+    "delete": "删除",
+    "undo": "撤销",
+    "redo": "重做",
+    "addToChat": "添加到对话",
+    "closeAnnotator": "关闭标注",
+    "annotatorOnlyForPro": "标注是 Pro 功能",
+    "color": "颜色"
+  },
+  "visualEditing": {
+    "deselectComponent": "取消选中组件",
+    "dynamicStyledComponent": "该组件的样式是动态设置的",
+    "margin": "外边距",
+    "padding": "内边距",
+    "border": "边框",
+    "horizontal": "水平",
+    "vertical": "垂直",
+    "top": "上",
+    "right": "右",
+    "bottom": "下",
+    "left": "左",
+    "width": "宽度",
+    "height": "高度",
+    "radius": "圆角",
+    "color": "颜色",
+    "fontSize": "字号",
+    "fontWeight": "字重",
+    "textAlign": "文本对齐",
+    "gap": "间距",
+    "display": "显示方式",
+    "backgroundColor": "背景色",
+    "textStyle": "文本样式"
+  },
+  "iframe": {
+    "previewEditingTools": "预览编辑工具",
+    "loadingPreview": "正在加载预览…",
+    "previewUnavailable": "预览不可用"
+  },
+  "errorBanner": {
+    "dismiss": "关闭错误提示条",
+    "hideDetails": "隐藏详情",
+    "showDetails": "显示详情",
+    "fixWithAi": "让 AI 修复错误"
+  },
+  "deployButton": {
+    "label": "部署"
+  },
+  "deployment": {
+    "title": "部署",
+    "ownServer": "你自己的服务器"
+  },
+  "packageManager": {
+    "dismiss": "关闭 pnpm 警告"
+  },
+  "annotatorOnlyForPro": {
+    "goBack": "返回"
+  }
+}
