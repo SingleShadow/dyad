@@ -1104,5 +1104,21 @@
     "connectAnyway": "Connect anyway",
     "couldNotLoad": "Could not load servers and projects",
     "refreshServers": "Refresh servers and projects"
+  },
+  "aiGenerator": {
+    "themeName": "Theme Name",
+    "themeNamePlaceholder": "My AI-Generated Theme",
+    "description": "Description (optional)",
+    "descriptionPlaceholder": "A brief description of your theme",
+    "referenceSource": "Reference Source",
+    "uploadImages": "Upload Images",
+    "websiteUrl": "Website URL",
+    "referenceImages": "Reference Images",
+    "websiteUrlPlaceholder": "https://example.com",
+    "keywords": "Keywords (optional)",
+    "keywordsPlaceholder": "modern, minimal, dark mode, glassmorphism...",
+    "generationMode": "Generation Mode",
+    "inspired": "Inspired",
+    "modelSelection": "Model Selection"
   }
 }

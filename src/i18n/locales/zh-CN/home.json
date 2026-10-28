@@ -1126,5 +1126,21 @@
     "connectAnyway": "仍然连接",
     "couldNotLoad": "无法加载服务器与项目",
     "refreshServers": "刷新服务器与项目"
+  },
+  "aiGenerator": {
+    "themeName": "主题名称",
+    "themeNamePlaceholder": "我的 AI 生成主题",
+    "description": "描述（可选）",
+    "descriptionPlaceholder": "简要描述你的主题",
+    "referenceSource": "参考来源",
+    "uploadImages": "上传图片",
+    "websiteUrl": "网站地址",
+    "referenceImages": "参考图片",
+    "websiteUrlPlaceholder": "https://example.com",
+    "keywords": "关键词（可选）",
+    "keywordsPlaceholder": "现代、极简、深色模式、玻璃拟态…",
+    "generationMode": "生成模式",
+    "inspired": "灵感启发",
+    "modelSelection": "模型选择"
   }
 }

@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useState, useCallback, useRef, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -53,6 +54,7 @@ export function AIGeneratorTab({
   isSaving,
   isDialogOpen,
 }: AIGeneratorTabProps) {
+  const { t } = useTranslation("home");
   const [aiImages, setAiImages] = useState<ThemeImage[]>([]);
   const [aiKeywords, setAiKeywords] = useState("");
   const [aiGenerationMode, setAiGenerationMode] =
@@ -338,20 +340,20 @@ export function AIGeneratorTab({
   return (
     <div className="space-y-4 mt-4">
       <div className="space-y-2">
-        <Label htmlFor="ai-name">Theme Name</Label>
+        <Label htmlFor="ai-name">{t("aiGenerator.themeName")}</Label>
         <Input
           id="ai-name"
-          placeholder="My AI-Generated Theme"
+          placeholder={t("aiGenerator.themeNamePlaceholder")}
           value={aiName}
           onChange={(e) => setAiName(e.target.value)}
         />
       </div>
 
       <div className="space-y-2">
-        <Label htmlFor="ai-description">Description (optional)</Label>
+        <Label htmlFor="ai-description">{t("aiGenerator.description")}</Label>
         <Input
           id="ai-description"
-          placeholder="A brief description of your theme"
+          placeholder={t("aiGenerator.descriptionPlaceholder")}
           value={aiDescription}
           onChange={(e) => setAiDescription(e.target.value)}
         />
@@ -359,7 +361,7 @@ export function AIGeneratorTab({
 
       {/* Input Source Toggle */}
       <div className="space-y-3">
-        <Label>Reference Source</Label>
+        <Label>{t("aiGenerator.referenceSource")}</Label>
         <div className="grid grid-cols-2 gap-4">
           <button
             type="button"
@@ -371,7 +373,7 @@ export function AIGeneratorTab({
             }`}
           >
             <Upload className="h-5 w-5 mb-1" />
-            <span className="font-medium text-sm">Upload Images</span>
+            <span className="font-medium text-sm">{t("aiGenerator.uploadImages")}</span>
             <span className="text-xs text-muted-foreground mt-1">
               Use screenshots from your device
             </span>
@@ -386,7 +388,7 @@ export function AIGeneratorTab({
             }`}
           >
             <Link className="h-5 w-5 mb-1" />
-            <span className="font-medium text-sm">Website URL</span>
+            <span className="font-medium text-sm">{t("aiGenerator.websiteUrl")}</span>
             <span className="text-xs text-muted-foreground mt-1">
               Extract design from a live website
             </span>
@@ -397,7 +399,7 @@ export function AIGeneratorTab({
       {/* Image Upload Section - only shown when inputSource is "images" */}
       {inputSource === "images" && (
         <div className="space-y-2">
-          <Label>Reference Images</Label>
+          <Label>{t("aiGenerator.referenceImages")}</Label>
           <div
             className={`border-2 border-dashed border-muted-foreground/25 rounded-lg p-4 text-center cursor-pointer hover:border-muted-foreground/50 transition-colors ${isUploading ? "opacity-50 pointer-events-none" : ""}`}
             onClick={() => fileInputRef.current?.click()}
@@ -458,11 +460,11 @@ export function AIGeneratorTab({
       {/* URL Input Section - only shown when inputSource is "url" */}
       {inputSource === "url" && (
         <div className="space-y-2">
-          <Label htmlFor="website-url">Website URL</Label>
+          <Label htmlFor="website-url">{t("aiGenerator.websiteUrl")}</Label>
           <Input
             id="website-url"
             type="url"
-            placeholder="https://example.com"
+            placeholder={t("aiGenerator.websiteUrlPlaceholder")}
             value={websiteUrl}
             onChange={(e) => setWebsiteUrl(e.target.value)}
             disabled={isGenerating}
@@ -475,10 +477,10 @@ export function AIGeneratorTab({
 
       {/* Keywords Input */}
       <div className="space-y-2">
-        <Label htmlFor="ai-keywords">Keywords (optional)</Label>
+        <Label htmlFor="ai-keywords">{t("aiGenerator.keywords")}</Label>
         <Input
           id="ai-keywords"
-          placeholder="modern, minimal, dark mode, glassmorphism..."
+          placeholder={t("aiGenerator.keywordsPlaceholder")}
           value={aiKeywords}
           onChange={(e) => setAiKeywords(e.target.value)}
         />
@@ -489,7 +491,7 @@ export function AIGeneratorTab({
 
       {/* Generation Mode Selection */}
       <div className="space-y-3">
-        <Label>Generation Mode</Label>
+        <Label>{t("aiGenerator.generationMode")}</Label>
         <div className="grid grid-cols-2 gap-4">
           <button
             type="button"
@@ -500,7 +502,7 @@ export function AIGeneratorTab({
                 : "hover:bg-muted/50"
             }`}
           >
-            <span className="font-medium">Inspired</span>
+            <span className="font-medium">{t("aiGenerator.inspired")}</span>
             <span className="text-xs text-muted-foreground mt-1">
               Extracts an abstract, reusable design system. Does not replicate
               the original UI.
@@ -525,7 +527,7 @@ export function AIGeneratorTab({
 
       {/* Model Selection */}
       <div className="space-y-3">
-        <Label>Model Selection</Label>
+        <Label>{t("aiGenerator.modelSelection")}</Label>
         <div
           className="grid grid-cols-[repeat(auto-fit,minmax(8rem,1fr))] gap-3"
           role="radiogroup"
