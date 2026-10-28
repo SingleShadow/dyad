@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   useMutation,
@@ -39,9 +40,10 @@ import {
 type DatabaseBranch = "production" | "development";
 
 function FinishDeploymentButton() {
+  const { t } = useTranslation("preview");
   return (
     <DialogFooter>
-      <DialogClose render={<Button type="button" />}>Finish</DialogClose>
+      <DialogClose render={<Button type="button" />}>{t("deploy.finish")}</DialogClose>
     </DialogFooter>
   );
 }
@@ -127,6 +129,7 @@ export function DeployDialog({
   appId: number;
   onClose: () => void;
 }) {
+  const { t } = useTranslation("preview");
   // Only migration and commit work should prevent dismissal. Remote requests
   // can stall, so deployment setup and polling must leave the dialog closable.
   const [busy, setBusy] = useState(false);
@@ -175,7 +178,7 @@ export function DeployDialog({
             {appQuery.error ? (
               <>
                 <ErrorNotice error={appQuery.error} />
-                <Button onClick={() => void appQuery.refetch()}>Retry</Button>
+                <Button onClick={() => void appQuery.refetch()}>{t("deploy.retry")}</Button>
               </>
             ) : (
               <Progress>Checking app…</Progress>
@@ -194,10 +197,11 @@ function DeploymentStepIndicator({
   steps: string[];
   step: number;
 }) {
+  const { t } = useTranslation("preview");
   return (
     <div className="shrink-0 space-y-5">
       <ol
-        aria-label="Deployment steps"
+        aria-label={t("deploy.deploymentSteps")}
         className="flex gap-3 text-xs text-muted-foreground"
       >
         {steps.map((label, index) => (
@@ -229,6 +233,7 @@ function FirstDeploy({
   app: App;
   onBusyChange: (busy: boolean) => void;
 }) {
+  const { t } = useTranslation("preview");
   const [step, setStep] = useState<0 | 1 | 2>(0);
   const [branch, setBranch] = useState<DatabaseBranch>("production");
   return (
@@ -270,6 +275,7 @@ function DatabaseStep({
   onComplete: (branch: DatabaseBranch) => void;
   onBusyChange: (busy: boolean) => void;
 }) {
+  const { t } = useTranslation("preview");
   const { project, ready, isProduction } = useDatabaseContext(app);
   const queryClient = useQueryClient();
   const [choice, setChoice] = useState<DatabaseBranch | null>(null);
@@ -540,10 +546,11 @@ function GithubStep({
 }
 
 function DeploymentStep({ app, branch }: { app: App; branch: DatabaseBranch }) {
+  const { t } = useTranslation("preview");
   const [provider, setProvider] = useState<"vercel" | "cloudflare">("vercel");
   return (
     <div className="space-y-4">
-      <div className="flex gap-2" aria-label="Deployment provider">
+      <div className="flex gap-2" aria-label={t("deploy.deploymentProvider")}>
         <Button
           variant={provider === "vercel" ? "default" : "outline"}
           aria-pressed={provider === "vercel"}
@@ -579,6 +586,7 @@ function VercelDeployStep({
   environmentConfigured?: boolean;
   completion?: React.ReactNode;
 }) {
+  const { t } = useTranslation("preview");
   const { app: current } = useLoadApp(app.id);
   const queryClient = useQueryClient();
   const startedProject = useRef<string | null>(null);
@@ -668,7 +676,7 @@ function VercelDeployStep({
       {sync.isError && (
         <>
           <ErrorNotice error={sync.error} />
-          <Button onClick={() => sync.mutate()}>Retry environment setup</Button>
+          <Button onClick={() => sync.mutate()}>{t("deploy.retryEnvSetup")}</Button>
         </>
       )}
       {sync.data?.warning && (
@@ -690,7 +698,7 @@ function VercelDeployStep({
               )
             }
           />
-          <Button onClick={() => redeploy.mutate()}>Retry deployment</Button>
+          <Button onClick={() => redeploy.mutate()}>{t("deploy.retryDeployment")}</Button>
         </>
       )}
       <ErrorNotice error={deployments.error} />
@@ -788,6 +796,7 @@ function HostedDeploy({
   app: App;
   onBusyChange: (busy: boolean) => void;
 }) {
+  const { t } = useTranslation("preview");
   const { project, ready, isProduction } = useDatabaseContext(app);
   const [confirmed, setConfirmed] = useState(false);
   const [databaseVerified, setDatabaseVerified] = useState(false);
@@ -812,7 +821,7 @@ function HostedDeploy({
       <div className="min-h-0 overflow-y-auto scrollbar-on-hover space-y-4">
         {!confirmed ? (
           <>
-            <p className="text-sm">This app is already hosted. Deploy will:</p>
+            <p className="text-sm">{t("deploy.alreadyHosted")}</p>
             <ol className="list-decimal pl-5 text-sm space-y-2">
               <li>
                 Check whether a database migration is required and ask you to
@@ -888,6 +897,7 @@ function PushDeployment({
   app: App;
   onBusyChange: (busy: boolean) => void;
 }) {
+  const { t } = useTranslation("preview");
   const github = useGithubOps(app.id);
   const { commit, mounted } = useDeploymentCommit(app.id, onBusyChange);
   const started = useRef(false);
@@ -1006,7 +1016,7 @@ function PushDeployment({
           )}
           <ErrorNotice error={push.error ?? verification.error} />
           {push.isError && (
-            <Button onClick={() => push.mutate()}>Retry deployment push</Button>
+            <Button onClick={() => push.mutate()}>{t("deploy.retryPush")}</Button>
           )}
           {verification.isError && (
             <Button onClick={() => verification.mutate()}>
@@ -1032,6 +1042,7 @@ type CoolifyAttempt = {
 
 /** Coolify clones from GitHub but does not build on push, so start its build. */
 function CoolifyRedeploy({ appId }: { appId: number }) {
+  const { t } = useTranslation("preview");
   const { snapshot, deploy } = useCoolifyDeploy(appId);
   const requested = useRef(false);
   const [attempt, setAttempt] = useState<CoolifyAttempt | null>(null);
@@ -1098,7 +1109,7 @@ function CoolifyRedeploy({ appId }: { appId: number }) {
               )
             }
           />
-          <Button onClick={() => request()}>Retry Coolify deployment</Button>
+          <Button onClick={() => request()}>{t("deploy.retryCoolify")}</Button>
         </>
       ) : (
         <Progress>Deploying to Coolify…</Progress>

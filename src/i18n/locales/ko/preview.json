@@ -138,5 +138,16 @@
     "recordTest": "Record a test in the preview",
     "toggleOutput": "Toggle test output",
     "output": "Output"
+  },
+  "deploy": {
+    "finish": "Finish",
+    "retry": "Retry",
+    "deploymentSteps": "Deployment steps",
+    "deploymentProvider": "Deployment provider",
+    "retryEnvSetup": "Retry environment setup",
+    "retryDeployment": "Retry deployment",
+    "retryPush": "Retry deployment push",
+    "retryCoolify": "Retry Coolify deployment",
+    "alreadyHosted": "This app is already hosted. Deploy will:"
   }
 }

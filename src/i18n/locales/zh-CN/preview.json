@@ -138,5 +138,16 @@
     "recordTest": "在预览中录制测试",
     "toggleOutput": "展开/收起测试输出",
     "output": "输出"
+  },
+  "deploy": {
+    "finish": "完成",
+    "retry": "重试",
+    "deploymentSteps": "部署步骤",
+    "deploymentProvider": "部署服务商",
+    "retryEnvSetup": "重试环境配置",
+    "retryDeployment": "重试部署",
+    "retryPush": "重试推送部署",
+    "retryCoolify": "重试 Coolify 部署",
+    "alreadyHosted": "这个应用已经托管。部署将会："
   }
 }
