@@ -112,5 +112,16 @@
     "valueShort": "Value",
     "moreAppSettings": "More app settings",
     "envVariablesHint": "To modify environment variables for Supabase or production,\naccess your hosting provider's console and update them there."
+  },
+  "security": {
+    "openDocs": "Open Security Review docs",
+    "openDocsAria": "Open Security Review documentation",
+    "editRules": "Edit security rules",
+    "selectAllIssues": "Select all issues",
+    "noAppSelected": "No app selected",
+    "rulesSaved": "Security rules saved",
+    "noReviewLoaded": "No security review loaded",
+    "noValidIssues": "No valid issues selected",
+    "editRulesTitle": "Edit Security Rules"
   }
 }

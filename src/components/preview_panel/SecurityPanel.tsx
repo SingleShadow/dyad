@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useAtomValue, useSetAtom } from "jotai";
 import { selectedAppIdAtom } from "@/atoms/appAtoms";
 import { isChatPanelHiddenAtom } from "@/atoms/viewAtoms";
@@ -244,6 +245,7 @@ function SecurityHeader({
   isFixingSelected: boolean;
   selectedFixCount?: number;
 }) {
+  const { t } = useTranslation("preview");
   const hasFindings = Boolean(data?.findings.length);
   const totalFindingCount = data?.findings.length ?? 0;
   const selectedIssueLabel =
@@ -277,7 +279,7 @@ function SecurityHeader({
                   variant="ghost"
                   size="icon"
                   className="size-8 text-muted-foreground"
-                  aria-label="Open Security Review documentation"
+                  aria-label={t("security.openDocsAria")}
                   onClick={() =>
                     ipc.system.openExternalUrl(
                       "https://www.dyad.sh/docs/guides/security-review",
@@ -288,7 +290,7 @@ function SecurityHeader({
             >
               <ExternalLink className="size-4" />
             </TooltipTrigger>
-            <TooltipContent>Open Security Review docs</TooltipContent>
+            <TooltipContent>{t("security.openDocs")}</TooltipContent>
           </Tooltip>
         </div>
         <div className="ml-auto flex flex-wrap items-center justify-end gap-2">
@@ -299,7 +301,7 @@ function SecurityHeader({
                   variant="ghost"
                   size="sm"
                   className="text-muted-foreground"
-                  aria-label="Edit security rules"
+                  aria-label={t("security.editRules")}
                   onClick={onOpenEditRules}
                 />
               }
@@ -307,7 +309,7 @@ function SecurityHeader({
               <Pencil className="size-4" />
               Edit rules
             </TooltipTrigger>
-            <TooltipContent>Edit security rules</TooltipContent>
+            <TooltipContent>{t("security.editRules")}</TooltipContent>
           </Tooltip>
           {showSelectedFixActions && (
             <div className="inline-flex">
@@ -634,6 +636,7 @@ function FindingsTable({
   onToggleSelection: (findingKey: string) => void;
   onToggleSelectAll: () => void;
 }) {
+  const { t } = useTranslation("preview");
   const sortedFindings = [...findings].sort(
     (a, b) => getSeverityOrder(a.level) - getSeverityOrder(b.level),
   );
@@ -656,7 +659,7 @@ function FindingsTable({
               <Checkbox
                 checked={allSelected}
                 onCheckedChange={onToggleSelectAll}
-                aria-label="Select all issues"
+                aria-label={t("security.selectAllIssues")}
               />
             </th>
             <th className="px-4 py-3 text-left text-xs font-semibold text-gray-700 dark:text-gray-300 uppercase tracking-wider w-24">
@@ -769,6 +772,7 @@ function FindingDetailsDialog({
   onRerunFix: (finding: SecurityReviewFinding) => void;
   fixingFindingKey?: string | null;
 }) {
+  const { t } = useTranslation("preview");
   return (
     <Dialog open={open} onOpenChange={onClose}>
       <DialogContent className="sm:max-w-[80vw] md:max-w-4xl max-h-[90vh] overflow-y-auto">
@@ -810,6 +814,7 @@ function FindingDetailsDialog({
 }
 
 export const SecurityPanel = () => {
+  const { t } = useTranslation("preview");
   const selectedAppId = useAtomValue(selectedAppIdAtom);
   const setIsChatPanelHidden = useSetAtom(isChatPanelHiddenAtom);
   const { selectChat } = useSelectChat();
@@ -863,7 +868,7 @@ export const SecurityPanel = () => {
 
   const handleSaveRules = async () => {
     if (!selectedAppId) {
-      showError("No app selected");
+      showError(t("security.noAppSelected"));
       return;
     }
 
@@ -880,7 +885,7 @@ export const SecurityPanel = () => {
       if (warning) {
         showWarning(warning);
       } else {
-        showSuccess("Security rules saved");
+        showSuccess(t("security.rulesSaved"));
       }
       setIsEditRulesOpen(false);
       refetchRules();
@@ -898,7 +903,7 @@ export const SecurityPanel = () => {
 
   const handleRunSecurityReview = async () => {
     if (!selectedAppId) {
-      showError("No app selected");
+      showError(t("security.noAppSelected"));
       return;
     }
 
@@ -931,7 +936,7 @@ export const SecurityPanel = () => {
 
   const showFixChat = (chatId: number) => {
     if (!selectedAppId) {
-      showError("No app selected");
+      showError(t("security.noAppSelected"));
       return;
     }
     setIsChatPanelHidden(false);
@@ -986,15 +991,15 @@ export const SecurityPanel = () => {
     onFixSettled?: () => void;
   }): Promise<{ chatId: number; created: boolean } | null> => {
     if (!selectedAppId) {
-      showError("No app selected");
+      showError(t("security.noAppSelected"));
       return null;
     }
     if (!data) {
-      showError("No security review loaded");
+      showError(t("security.noReviewLoaded"));
       return null;
     }
     if (findingsToFix.length === 0) {
-      showError("No valid issues selected");
+      showError(t("security.noValidIssues"));
       return null;
     }
 
@@ -1097,11 +1102,11 @@ export const SecurityPanel = () => {
 
   const handleFixSelected = async () => {
     if (!selectedAppId) {
-      showError("No app selected");
+      showError(t("security.noAppSelected"));
       return;
     }
     if (!data?.findings) {
-      showError("No security review loaded");
+      showError(t("security.noReviewLoaded"));
       return;
     }
 
@@ -1112,7 +1117,7 @@ export const SecurityPanel = () => {
           )
         : data.findings;
     if (findingsToFix.length === 0) {
-      showError("No valid issues selected");
+      showError(t("security.noValidIssues"));
       return;
     }
 
@@ -1210,7 +1215,7 @@ export const SecurityPanel = () => {
         <Dialog open={isEditRulesOpen} onOpenChange={setIsEditRulesOpen}>
           <DialogContent className="sm:max-w-2xl md:max-w-3xl lg:max-w-4xl">
             <DialogHeader>
-              <DialogTitle>Edit Security Rules</DialogTitle>
+              <DialogTitle>{t("security.editRulesTitle")}</DialogTitle>
             </DialogHeader>
             <div className="text-sm text-gray-600 dark:text-gray-400">
               This allows you to add additional context about your project
