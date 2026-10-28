@@ -348,7 +348,9 @@ export function ConnectedGitHubConnector({
           disabled={!canDisconnect}
           variant="outline"
         >
-          {isDisconnecting ? t("githubConnector.disconnecting") : t("githubConnector.disconnectFromRepo")}
+          {isDisconnecting
+            ? t("githubConnector.disconnecting")
+            : t("githubConnector.disconnectFromRepo")}
         </Button>
       </div>
       {showErrorBanner && (
@@ -533,7 +535,10 @@ export function ConnectedGitHubConnector({
               )}
 
               {conflictRecoveryStage === "conflicted" && (
-                <ul className="mt-2 space-y-1" aria-label={t("githubConnector.conflictedFiles")}>
+                <ul
+                  className="mt-2 space-y-1"
+                  aria-label={t("githubConnector.conflictedFiles")}
+                >
                   {conflicts.map((file) => (
                     <li
                       key={file}
@@ -996,7 +1001,9 @@ export function UnconnectedGitHubConnector({
       <div className="mt-1 w-full" data-testid="github-unconnected-repo">
         {linkedRepo && (
           <div className="mb-3 rounded-md border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-900/50 dark:bg-amber-950/30 dark:text-amber-100">
-            <p className="font-medium">{t("githubConnector.reconnectAccount")}</p>
+            <p className="font-medium">
+              {t("githubConnector.reconnectAccount")}
+            </p>
             <p className="mt-1">
               This app is linked to {linkedRepo.org}/{linkedRepo.repo}, but
               GitHub credentials are missing from settings.
@@ -1010,7 +1017,7 @@ export function UnconnectedGitHubConnector({
           variant="outline"
           disabled={isConnectingToGithub} // Also disable if appId is null
         >
-          Connect to GitHub
+          {t("appDetails.connectToGithub")}
           <Github className="h-5 w-5" />
           {isConnectingToGithub && (
             <svg
@@ -1039,7 +1046,9 @@ export function UnconnectedGitHubConnector({
         {/* GitHub Connection Status/Instructions */}
         {(githubUserCode || githubStatusMessage || githubError) && (
           <div className="mt-6 p-4 border rounded-md bg-gray-50 dark:bg-gray-700/50 border-gray-200 dark:border-gray-600">
-            <h4 className="font-medium mb-2">{t("githubConnector.connectionTitle")}</h4>
+            <h4 className="font-medium mb-2">
+              {t("githubConnector.connectionTitle")}
+            </h4>
             {githubError && (
               <p className="text-red-600 dark:text-red-400 mb-2">
                 Error: {githubError}
@@ -1243,7 +1252,9 @@ export function UnconnectedGitHubConnector({
 
             {/* Branch Selection */}
             <div>
-              <Label className="block text-sm font-medium">{t("githubConnector.branch")}</Label>
+              <Label className="block text-sm font-medium">
+                {t("githubConnector.branch")}
+              </Label>
               {repoSetupMode === "existing" && selectedRepo ? (
                 <div className="space-y-2">
                   <Select

@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { Loader2 } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -7,6 +8,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { queryKeys } from "@/lib/queryKeys";
 
 export function AppUpgrades({ appId }: { appId: number | null }) {
+  const { t } = useTranslation("home");
   const queryClient = useQueryClient();
 
   const {
@@ -68,7 +70,7 @@ export function AppUpgrades({ appId }: { appId: number | null }) {
     return (
       <div className="mt-6">
         <h3 className="text-lg font-semibold mb-3 text-gray-900 dark:text-gray-100">
-          App Upgrades
+          {t("appDetails.appUpgradesTitle")}
         </h3>
         <Loader2 className="h-6 w-6 animate-spin" />
       </div>
@@ -79,10 +81,10 @@ export function AppUpgrades({ appId }: { appId: number | null }) {
     return (
       <div className="mt-6">
         <h3 className="text-lg font-semibold mb-3 text-gray-900 dark:text-gray-100">
-          App Upgrades
+          {t("appDetails.appUpgradesTitle")}
         </h3>
         <Alert variant="destructive">
-          <AlertTitle>Error loading upgrades</AlertTitle>
+          <AlertTitle>{t("appDetails.appUpgradesError")}</AlertTitle>
           <AlertDescription>{queryError.message}</AlertDescription>
         </Alert>
       </div>
@@ -94,14 +96,14 @@ export function AppUpgrades({ appId }: { appId: number | null }) {
   return (
     <div className="mt-6">
       <h3 className="text-lg font-semibold mb-3 text-gray-900 dark:text-gray-100">
-        App Upgrades
+        {t("appDetails.appUpgradesTitle")}
       </h3>
       {currentUpgrades.length === 0 ? (
         <div
           data-testid="no-app-upgrades-needed"
           className="p-4 bg-green-50 border border-green-200 dark:bg-green-900/20 dark:border-green-800/50 rounded-lg text-sm text-green-800 dark:text-green-300"
         >
-          App is up-to-date and has all Dyad capabilities enabled
+          {t("appDetails.appUpgradesAllEnabled")}
         </div>
       ) : (
         <div className="space-y-4">
@@ -124,7 +126,7 @@ export function AppUpgrades({ appId }: { appId: number | null }) {
                   >
                     <Terminal className="h-4 w-4" />
                     <AlertTitle className="dark:text-red-200">
-                      Upgrade Failed
+                      {t("appDetails.upgradeFailed")}
                     </AlertTitle>
                     <AlertDescription className="text-xs text-red-400 dark:text-red-300">
                       {(mutationError as Error).message}{" "}

@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useState } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
@@ -33,6 +34,7 @@ interface CapacitorControlsProps {
 type CapacitorStatus = "idle" | "syncing" | "opening";
 
 export function CapacitorControls({ appId }: CapacitorControlsProps) {
+  const { t } = useTranslation("home");
   const [errorDialogOpen, setErrorDialogOpen] = useState(false);
   const [errorDetails, setErrorDetails] = useState<{
     title: string;
@@ -66,11 +68,11 @@ export function CapacitorControls({ appId }: CapacitorControlsProps) {
     },
     onSuccess: () => {
       setIosStatus("idle");
-      showSuccess("Synced and opened iOS project in Xcode");
+      showSuccess(t("appDetails.capacitorIosDone"));
     },
     onError: (error) => {
       setIosStatus("idle");
-      showErrorDialog("Failed to sync and open iOS project", error);
+      showErrorDialog(t("appDetails.capacitorIosFail"), error);
     },
   });
 
@@ -86,11 +88,11 @@ export function CapacitorControls({ appId }: CapacitorControlsProps) {
     },
     onSuccess: () => {
       setAndroidStatus("idle");
-      showSuccess("Synced and opened Android project in Android Studio");
+      showSuccess(t("appDetails.capacitorAndroidDone"));
     },
     onError: (error) => {
       setAndroidStatus("idle");
-      showErrorDialog("Failed to sync and open Android project", error);
+      showErrorDialog(t("appDetails.capacitorAndroidFail"), error);
     },
   });
 
@@ -98,7 +100,10 @@ export function CapacitorControls({ appId }: CapacitorControlsProps) {
   const getIosButtonText = () => {
     switch (iosStatus) {
       case "syncing":
-        return { main: "Syncing...", sub: "Building app" };
+        return {
+          main: t("appDetails.syncing"),
+          sub: t("appDetails.buildingApp"),
+        };
       case "opening":
         return { main: "Opening...", sub: "Launching Xcode" };
       default:
@@ -109,7 +114,10 @@ export function CapacitorControls({ appId }: CapacitorControlsProps) {
   const getAndroidButtonText = () => {
     switch (androidStatus) {
       case "syncing":
-        return { main: "Syncing...", sub: "Building app" };
+        return {
+          main: t("appDetails.syncing"),
+          sub: t("appDetails.buildingApp"),
+        };
       case "opening":
         return { main: "Opening...", sub: "Launching Android Studio" };
       default:

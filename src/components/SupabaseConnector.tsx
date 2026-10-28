@@ -1016,7 +1016,9 @@ export function SupabaseConnector({ appId }: { appId: number }) {
   return (
     <div className="flex flex-col space-y-4 p-4 border rounded-md">
       <div className="flex flex-col md:flex-row items-center justify-between">
-        <h2 className="text-lg font-medium">Integrations</h2>
+        <h2 className="text-lg font-medium">
+          {t("appDetails.integrationsTitle")}
+        </h2>
         <img
           onClick={isFlowActive ? undefined : handleAddAccount}
           src={isDarkMode ? connectSupabaseDark : connectSupabaseLight}
