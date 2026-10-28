@@ -1041,5 +1041,20 @@
     "connectToProject": "Connect to Project",
     "projectNameUnavailable": "Project name is not available.",
     "failedCheckProject": "Failed to check project availability."
+  },
+  "cloudflare": {
+    "connectTitle": "Connect to Cloudflare",
+    "stepNoAccount": "If you don't have a Cloudflare account, sign up first",
+    "stepCopyToken": "Copy the token and paste it below",
+    "tokenPlaceholder": "Paste your Cloudflare API token",
+    "checkingToken": "Checking Token...",
+    "saveToken": "Save API Token",
+    "noWorkerFound": "No Cloudflare Worker found",
+    "syncToGithubFirst": "Sync to GitHub first",
+    "selectWorker": "Select a Worker",
+    "settingUpDeployment": "Setting Up Deployment...",
+    "connectAndDeploy": "Connect and Deploy",
+    "noDeploymentYet": "No deployment yet",
+    "statusUnavailable": "Deployment status unavailable"
   }
 }

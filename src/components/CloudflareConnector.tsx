@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useAtomValue } from "jotai";
 import { ExternalLink, Loader2, RefreshCw, Sparkles } from "lucide-react";
@@ -75,6 +76,7 @@ function errorMessage(error: unknown): string {
 }
 
 export function CloudflareConnector({ appId }: { appId: number }) {
+  const { t } = useTranslation("home");
   const { settings } = useSettings();
   if (!settings?.cloudflareAccessToken) {
     return <TokenForm />;
@@ -87,6 +89,7 @@ export function CloudflareConnector({ appId }: { appId: number }) {
 // ---------------------------------------------------------------------------
 
 function TokenForm() {
+  const { t } = useTranslation("home");
   const { refreshSettings } = useSettings();
   const [token, setToken] = useState("");
   const saveToken = useSaveCloudflareToken();
@@ -105,19 +108,19 @@ function TokenForm() {
 
   return (
     <div className="space-y-4" data-testid="cloudflare-token-form">
-      <h3 className="font-medium">Connect to Cloudflare</h3>
+      <h3 className="font-medium">{t("cloudflare.connectTitle")}</h3>
       <div className={noticeClass}>
         <p className="mb-2">
           Cloudflare needs an API token to deploy your Workers. This is a
           one-time step:
         </p>
         <ol className="list-decimal list-inside space-y-1">
-          <li>If you don't have a Cloudflare account, sign up first</li>
+          <li>{t("cloudflare.stepNoAccount")}</li>
           <li>
             Create the token. The form opens with the right permissions already
             chosen, so continue to the summary and create it
           </li>
-          <li>Copy the token and paste it below</li>
+          <li>{t("cloudflare.stepCopyToken")}</li>
         </ol>
         <div className="flex gap-2 mt-3">
           <Button
@@ -151,7 +154,7 @@ function TokenForm() {
           <Input
             id="cloudflare-api-token"
             type="password"
-            placeholder="Paste your Cloudflare API token"
+            placeholder={t("cloudflare.tokenPlaceholder")}
             value={token}
             onChange={(event) => setToken(event.target.value)}
             disabled={isSaving}
@@ -164,7 +167,7 @@ function TokenForm() {
           className="w-full"
         >
           {isSaving && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
-          {isSaving ? "Checking Token..." : "Save API Token"}
+          {isSaving ? t("cloudflare.checkingToken") : t("cloudflare.saveToken")}
         </Button>
       </form>
 
@@ -335,6 +338,7 @@ function NitroConversionOffer({
 }
 
 function ConnectedAccount({ appId }: { appId: number }) {
+  const { t } = useTranslation("home");
   const accounts = useCloudflareAccounts();
   const status = useCloudflareAppStatus({ appId });
   const [chosenAccountId, setChosenAccountId] = useState<string | null>(null);
@@ -387,7 +391,7 @@ function ConnectedAccount({ appId }: { appId: number }) {
   if (folders.length === 0) {
     return (
       <div className={noticeClass} data-testid="cloudflare-no-targets">
-        <p className="font-medium mb-1">No Cloudflare Worker found</p>
+        <p className="font-medium mb-1">{t("cloudflare.noWorkerFound")}</p>
         <p>
           Dyad deploys Nitro apps and folders that contain a Wrangler config
           (wrangler.jsonc, wrangler.json or wrangler.toml).
@@ -536,7 +540,7 @@ function ConnectedAccount({ appId }: { appId: number }) {
           )}
           {!status.data.synced ? (
             <div className={warningClass} data-testid="cloudflare-not-synced">
-              <p className="font-medium mb-1">Sync to GitHub first</p>
+              <p className="font-medium mb-1">{t("cloudflare.syncToGithubFirst")}</p>
               <p>
                 Cloudflare deploys what is on GitHub, and the latest commit on{" "}
                 {status.data.branch} has not been pushed yet. Sync the app above
@@ -767,6 +771,7 @@ function WorkerForm({
   inUseWorkerNames: string[];
   toolbar: ReactNode;
 }) {
+  const { t } = useTranslation("home");
   // A Worker holds one script, so one already deployed from another folder is
   // not a choice here. It still counts as a taken name.
   const availableWorkers = workers.filter(
@@ -936,7 +941,7 @@ function WorkerForm({
               className="w-full"
               data-testid="cloudflare-worker-select"
             >
-              <SelectValue placeholder="Select a Worker" />
+              <SelectValue placeholder={t("cloudflare.selectWorker")} />
             </SelectTrigger>
             <SelectContent>
               {availableWorkers.map((worker) => (
@@ -958,7 +963,7 @@ function WorkerForm({
 
       <Button type="submit" disabled={!canSubmit} className="w-full">
         {connect.isPending && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
-        {connect.isPending ? "Setting Up Deployment..." : "Connect and Deploy"}
+        {connect.isPending ? t("cloudflare.settingUpDeployment") : t("cloudflare.connectAndDeploy")}
       </Button>
       <p className="text-xs text-gray-500 dark:text-gray-400">
         {deployTriggerText(target)}
@@ -1016,6 +1021,7 @@ function DeploymentCard({
   /** Null once the folder has stopped being deployable on the branch. */
   target: CloudflareTargetSummary | null;
 }) {
+  const { t } = useTranslation("home");
   const isDeployable = target !== null;
   const status = useCloudflareDeploymentStatus({
     appId,
@@ -1089,7 +1095,7 @@ function DeploymentCard({
           ? "Checking deployment..."
           : state
             ? STATE_LABELS[state]
-            : "Deployment status unavailable"}
+            : t("cloudflare.statusUnavailable")}
       </span>
       {status.data?.commitHash && (
         <span className="text-xs text-gray-500 dark:text-gray-400 font-mono">

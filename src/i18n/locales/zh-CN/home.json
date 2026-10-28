@@ -1041,5 +1041,20 @@
     "connectToProject": "关联项目",
     "projectNameUnavailable": "项目名称不可用。",
     "failedCheckProject": "检查项目可用性失败。"
+  },
+  "cloudflare": {
+    "connectTitle": "连接到 Cloudflare",
+    "stepNoAccount": "如果你还没有 Cloudflare 账号，请先注册",
+    "stepCopyToken": "复制 Token 并粘贴到下方",
+    "tokenPlaceholder": "粘贴你的 Cloudflare API Token",
+    "checkingToken": "正在校验 Token…",
+    "saveToken": "保存 API Token",
+    "noWorkerFound": "没有找到 Cloudflare Worker",
+    "syncToGithubFirst": "请先同步到 GitHub",
+    "selectWorker": "选择 Worker",
+    "settingUpDeployment": "正在配置部署…",
+    "connectAndDeploy": "连接并部署",
+    "noDeploymentYet": "尚未部署",
+    "statusUnavailable": "部署状态不可用"
   }
 }
