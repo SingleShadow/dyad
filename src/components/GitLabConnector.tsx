@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { ChevronRight } from "lucide-react";
@@ -63,6 +64,7 @@ export function GitLabConnector({
   folderName,
   expanded,
 }: GitLabConnectorProps) {
+  const { t } = useTranslation("home");
   const { app } = useLoadApp(appId);
   const { status } = useGitLabStatus();
   const linked = describeLinkedRemote(app);
@@ -77,7 +79,7 @@ export function GitLabConnector({
             className="mb-3 rounded-md border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-900/50 dark:bg-amber-950/30 dark:text-amber-100"
             data-testid="gitlab-host-mismatch"
           >
-            <p className="font-medium">Connected to a different GitLab</p>
+            <p className="font-medium">{t("gitlab.connectedToDifferent")}</p>
             <p className="mt-1">
               This app is linked to {linkedGitLab.displayPath} on{" "}
               {gitLabInstanceLabel(linkedGitLab.host ?? "")}, but Dyad is
@@ -133,6 +135,7 @@ export function UnconnectedGitLabConnector({
   expanded,
   linked,
 }: UnconnectedGitLabConnectorProps) {
+  const { t } = useTranslation("home");
   const { projection, send, connection } = useGithubOps(appId, {
     reconcileOnMount: linked !== null,
   });
@@ -191,13 +194,13 @@ export function UnconnectedGitLabConnector({
         setProjectAvailable(result.available);
         if (!result.available) {
           setProjectCheckError(
-            result.error || "Project name is not available.",
+            result.error || t("gitlab.projectNameUnavailable"),
           );
         }
       } catch (err: any) {
         if (!isCurrent()) return;
         setProjectCheckError(
-          err?.message || "Failed to check project availability.",
+          err?.message || t("gitlab.failedCheckProject"),
         );
       } finally {
         if (isCurrent()) setIsCheckingProject(false);
@@ -299,7 +302,7 @@ export function UnconnectedGitLabConnector({
       <div className="mt-1 w-full" data-testid="gitlab-unconnected-repo">
         {linked && (
           <div className="mb-3 rounded-md border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-900/50 dark:bg-amber-950/30 dark:text-amber-100">
-            <p className="font-medium">Reconnect your GitLab account</p>
+            <p className="font-medium">{t("gitlab.reconnect")}</p>
             <p className="mt-1">
               This app is linked to {linked.displayPath} on{" "}
               {gitLabInstanceLabel(linked.host ?? "")}, but GitLab credentials
@@ -341,7 +344,7 @@ export function UnconnectedGitLabConnector({
         <p className="px-4 pt-2 text-sm text-muted-foreground">
           {connection === "connecting"
             ? "Loading GitLab controls…"
-            : "GitLab controls are temporarily unavailable."}
+            : t("gitlab.controlsUnavailable")}
         </p>
       )}
       <button
@@ -374,15 +377,15 @@ export function UnconnectedGitLabConnector({
       >
         <div className="p-4 pt-0 space-y-4">
           <SegmentedChoice
-            ariaLabel="How to link this app to GitLab"
+            ariaLabel={t("gitlab.linkHelp")}
             value={mode}
             onChange={(next) => {
               setMode(next);
               send({ type: "BANNER_DISMISSED" });
             }}
             options={[
-              { value: "create", label: "Create new project" },
-              { value: "existing", label: "Connect to existing project" },
+              { value: "create", label: t("gitlab.createProject") },
+              { value: "existing", label: t("gitlab.connectExisting") },
             ]}
           />
 
@@ -390,7 +393,7 @@ export function UnconnectedGitLabConnector({
             {mode === "create" ? (
               <>
                 <div>
-                  <Label className="block text-sm font-medium">Namespace</Label>
+                  <Label className="block text-sm font-medium">{t("gitlab.namespace")}</Label>
                   <Select
                     value={namespaceId}
                     onValueChange={(v) => setNamespaceId(v ?? "")}
@@ -404,7 +407,7 @@ export function UnconnectedGitLabConnector({
                         placeholder={
                           namespaces.isLoading
                             ? "Loading namespaces..."
-                            : "Select a group or your own namespace"
+                            : t("gitlab.selectNamespace")
                         }
                       />
                     </SelectTrigger>
@@ -473,7 +476,7 @@ export function UnconnectedGitLabConnector({
                       placeholder={
                         projects.isLoading
                           ? "Loading projects..."
-                          : "Select a project"
+                          : t("gitlab.selectProject")
                       }
                     />
                   </SelectTrigger>
@@ -499,7 +502,7 @@ export function UnconnectedGitLabConnector({
             )}
 
             <div>
-              <Label className="block text-sm font-medium">Branch</Label>
+              <Label className="block text-sm font-medium">{t("gitlab.branch")}</Label>
               {mode === "existing" && projectId !== null ? (
                 <div className="space-y-2">
                   <Select
@@ -525,7 +528,7 @@ export function UnconnectedGitLabConnector({
                         placeholder={
                           branches.isLoading
                             ? "Loading branches..."
-                            : "Select a branch"
+                            : t("gitlab.selectBranch")
                         }
                       />
                     </SelectTrigger>
@@ -550,7 +553,7 @@ export function UnconnectedGitLabConnector({
                       onChange={(event) =>
                         setCustomBranchName(event.target.value)
                       }
-                      placeholder="Enter branch name (e.g., feature/new-feature)"
+                      placeholder={t("gitlab.branchPlaceholder")}
                       disabled={isLinking}
                     />
                   )}
@@ -560,7 +563,7 @@ export function UnconnectedGitLabConnector({
                   className="w-full mt-1"
                   value={newBranch}
                   onChange={(event) => setNewBranch(event.target.value)}
-                  placeholder="main"
+                  placeholder={t("gitlab.mainBranchPlaceholder")}
                   disabled={isLinking}
                   data-testid="gitlab-new-project-branch-input"
                 />
@@ -578,7 +581,7 @@ export function UnconnectedGitLabConnector({
                   : "Connecting..."
                 : mode === "create"
                   ? "Create Project"
-                  : "Connect to Project"}
+                  : t("gitlab.connectToProject")}
             </Button>
           </form>
 

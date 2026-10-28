@@ -1023,5 +1023,23 @@
   "proOff": "Pro（已关闭）",
   "creditsRemaining": "剩余 {{remaining}} / {{total}} 额度",
   "creditsResetsOn": "{{date}} 重置",
-  "creditsNote": "注意：额度状态可能需要稍等才会更新。"
+  "creditsNote": "注意：额度状态可能需要稍等才会更新。",
+  "gitlab": {
+    "connectedToDifferent": "已连接到一个不同的 GitLab",
+    "reconnect": "重新连接你的 GitLab 账号",
+    "controlsUnavailable": "GitLab 控件暂时不可用。",
+    "linkHelp": "如何把这个应用关联到 GitLab",
+    "createProject": "新建项目",
+    "connectExisting": "关联已有项目",
+    "namespace": "命名空间",
+    "selectNamespace": "选择群组或你自己的命名空间",
+    "selectProject": "选择项目",
+    "branch": "分支",
+    "selectBranch": "选择分支",
+    "branchPlaceholder": "输入分支名（例如 feature/new-feature）",
+    "mainBranchPlaceholder": "main",
+    "connectToProject": "关联项目",
+    "projectNameUnavailable": "项目名称不可用。",
+    "failedCheckProject": "检查项目可用性失败。"
+  }
 }

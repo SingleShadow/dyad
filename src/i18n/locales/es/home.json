@@ -959,5 +959,23 @@
   "proOff": "Pro (off)",
   "creditsRemaining": "{{remaining}} of {{total}} credits remaining",
   "creditsResetsOn": "Resets on {{date}}",
-  "creditsNote": "Note: credit status may take a moment to update."
+  "creditsNote": "Note: credit status may take a moment to update.",
+  "gitlab": {
+    "connectedToDifferent": "Connected to a different GitLab",
+    "reconnect": "Reconnect your GitLab account",
+    "controlsUnavailable": "GitLab controls are temporarily unavailable.",
+    "linkHelp": "How to link this app to GitLab",
+    "createProject": "Create new project",
+    "connectExisting": "Connect to existing project",
+    "namespace": "Namespace",
+    "selectNamespace": "Select a group or your own namespace",
+    "selectProject": "Select a project",
+    "branch": "Branch",
+    "selectBranch": "Select a branch",
+    "branchPlaceholder": "Enter branch name (e.g., feature/new-feature)",
+    "mainBranchPlaceholder": "main",
+    "connectToProject": "Connect to Project",
+    "projectNameUnavailable": "Project name is not available.",
+    "failedCheckProject": "Failed to check project availability."
+  }
 }
