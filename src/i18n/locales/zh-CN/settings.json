@@ -435,5 +435,216 @@
     "autoExpandPreview": "代码变更时自动展开预览面板",
     "claudeCodeSubscription": "启用 Claude Code 订阅",
     "claudeCodeSubscriptionDescription": "使用官方本地 Claude Code CLI 搭配你的 Claude 订阅。Dyad Pro 下的 Agent 模式同样会消耗 Dyad 额度，与 ChatGPT 订阅相同。构建、提问和规划不消耗 Dyad 额度。关闭此实验后将不再产生新的 Claude Code 回合；已有对话保持不变。"
+  },
+  "searchIndex": {
+    "showSystemResourceUsage": {
+      "label": "系统资源占用",
+      "description": "在工具栏显示 CPU 和 RAM 图表"
+    },
+    "theme": {
+      "label": "主题",
+      "description": "在跟随系统、浅色和深色模式之间切换"
+    },
+    "zoom": {
+      "label": "缩放级别",
+      "description": "调整缩放级别，让内容更易阅读"
+    },
+    "autoUpdate": {
+      "label": "自动更新",
+      "description": "有新版本时自动更新应用"
+    },
+    "releaseChannel": {
+      "label": "发布通道",
+      "description": "在稳定版和测试版通道之间选择"
+    },
+    "runtimeMode": {
+      "label": "运行时模式",
+      "description": "配置 Node 运行时设置"
+    },
+    "nodePath": {
+      "label": "Node 路径",
+      "description": "设置自定义的 Node.js 安装路径"
+    },
+    "nodeRuntime": {
+      "label": "Node 运行时",
+      "description": "在系统 Node.js 和 Dyad 托管 Node.js 之间选择"
+    },
+    "customAppsFolder": {
+      "label": "自定义应用文件夹",
+      "description": "设置 Dyad 存放新建应用的顶层文件夹"
+    },
+    "defaultChatMode": {
+      "label": "默认聊天模式",
+      "description": "选择新对话的默认模式"
+    },
+    "appBlueprint": {
+      "label": "应用蓝图",
+      "description": "创建新应用前先生成一份轻量级应用蓝图（名称、设计、配色、模板）"
+    },
+    "testingForNewApps": {
+      "label": "为新应用启用测试",
+      "description": "新建应用时默认启用 AI E2E 测试"
+    },
+    "sandboxedE2eTests": {
+      "label": "在隔离沙箱中运行 E2E 测试",
+      "description": "把应用复制到一次性工作区并配独立服务器，测试不会影响预览；Neon 应用还会获得临时数据库"
+    },
+    "autoExpandPreview": {
+      "label": "自动展开预览",
+      "description": "代码发生变更时自动展开预览面板"
+    },
+    "keepPreviewsRunning": {
+      "label": "保持预览常驻",
+      "description": "阻止空闲应用预览在 10 分钟后停止；占用更多内存，但切换应用时预览加载更快"
+    },
+    "chatEventNotification": {
+      "label": "通知",
+      "description": "应用未聚焦时，在聊天回复完成或问卷需要输入时显示系统通知"
+    },
+    "suggestedPrompts": {
+      "label": "追问建议",
+      "description": "在构建或 Agent 回复后，于聊天输入框上方显示可点击的追问建议"
+    },
+    "maxToolCallSteps": {
+      "label": "最大工具调用次数（Agent）",
+      "description": "设置本地 Agent 模式的最大工具调用次数"
+    },
+    "contextCompaction": {
+      "label": "上下文压缩",
+      "description": "自动压缩长对话以保持在上下文限制内"
+    },
+    "telemetry": {
+      "label": "遥测数据",
+      "description": "启用或关闭匿名使用数据收集"
+    },
+    "github": {
+      "label": "GitHub 集成",
+      "description": "连接你的 GitHub 账号"
+    },
+    "gitlab": {
+      "label": "GitLab 集成",
+      "description": "连接 gitlab.com 或你自己的 GitLab 实例"
+    },
+    "vercel": {
+      "label": "Vercel 集成",
+      "description": "连接 Vercel 账号用于部署"
+    },
+    "cloudflare": {
+      "label": "Cloudflare 集成",
+      "description": "管理用于 Worker 部署的 Cloudflare API Token"
+    },
+    "supabase": {
+      "label": "Supabase 集成",
+      "description": "连接你的 Supabase 项目"
+    },
+    "neon": {
+      "label": "Neon 集成",
+      "description": "连接你的 Neon 数据库"
+    },
+    "enableSandboxScriptExecution": {
+      "label": "启用沙箱脚本执行",
+      "description": "允许 local-agent 附件脚本通过 execute_sandbox_script 检查文件"
+    },
+    "blockUnsafeNpmPackages": {
+      "label": "拦截不安全的 npm 包",
+      "description": "使用 socket.dev 检测并拦截不安全的包"
+    },
+    "autoApproveNonSchemaSql": {
+      "label": "跳过非结构变更 SQL 的确认",
+      "description": "在 Agent 模式下，执行不改变数据库结构的 SQL 时跳过确认；结构变更仍需批准"
+    },
+    "enableClaudeCodeSubscription": {
+      "label": "启用 Claude Code 订阅",
+      "description": "使用官方本地 Claude Code CLI 搭配你的 Claude 订阅"
+    },
+    "enableShellTool": {
+      "label": "Shell 工具（Pro）",
+      "description": "允许 Pro Agent 模式在本地主机上运行经审查的 Bash 或 PowerShell 命令"
+    },
+    "autoApproveSafeMcpTools": {
+      "label": "跳过安全 MCP 工具的确认（Pro）",
+      "description": "在 Agent 模式下用快速模型判断每次 MCP 工具调用，对安全的调用跳过确认；高风险操作仍需批准。需要 Dyad Pro"
+    },
+    "enableCloudSandbox": {
+      "label": "启用云沙箱（Pro）",
+      "description": "在云端运行应用，更安全且占用更少本地资源"
+    },
+    "enableMcpToolSearch": {
+      "label": "启用 MCP 工具搜索",
+      "description": "启用大量 MCP 工具时，让 Agent 按需搜索工具而不是全部列出；需要启用沙箱脚本执行"
+    },
+    "enablePnpmMinimumReleaseAgeWarning": {
+      "label": "启用 pnpm 升级警告",
+      "description": "显示 pnpm 发布时长警告弹窗和一键升级操作"
+    },
+    "enableCodeExplorer": {
+      "label": "启用代码浏览器（Pro）",
+      "description": "让本地 Agent 通过编译器支撑的代码图谱探索已配置的 TypeScript 项目"
+    },
+    "runTypeScriptForWholeProject": {
+      "label": "对整个项目运行 TypeScript",
+      "description": "让本地 Agent 的类型检查工具报告整个项目的诊断，而非只查选定路径"
+    },
+    "enableMultiWindow": {
+      "label": "启用多窗口",
+      "description": "在应用右键菜单中显示「在新窗口中打开」"
+    },
+    "enableAppPreviewDomains": {
+      "label": "应用专属 localhost 域名",
+      "description": "使用 app-<id>.localhost 预览地址隔离各应用的 Cookie；修改后需重启运行中的应用"
+    },
+    "enablePreviewCookieIsolation": {
+      "label": "隔离预览登录 Cookie",
+      "description": "在共享 localhost 上隔离各应用的 HttpOnly 登录 Cookie；默认开启；重启 Dyad 后对所有预览生效"
+    },
+    "enableExplorerSubagent": {
+      "label": "使用 Explorer 子代理",
+      "description": "让 Agent 自动委派只读的代码调研工作"
+    },
+    "enableAutoReview": {
+      "label": "自动审查变更",
+      "description": "在会产生代码变更的 Agent 回合结束后运行审查"
+    },
+    "enableReviewButton": {
+      "label": "显示「审查变更」按钮",
+      "description": "在最新 Agent 回复上显示手动审查操作"
+    },
+    "enableImplementerSubagent": {
+      "label": "允许 Implementer 子代理",
+      "description": "让 Agent 把限定范围的代码编辑委派给单一写入者"
+    },
+    "enableAdvancedSubagents": {
+      "label": "高级子代理",
+      "description": "让 Agent 管理和向已有子代理线程发消息"
+    },
+    "autoFixReviewIssues": {
+      "label": "自动修复审查问题",
+      "description": "审查发现问题后启动一个 Agent 修复回合"
+    },
+    "enableOwnServerDeployment": {
+      "label": "允许部署到你自己的服务器",
+      "description": "与 Coolify 集成，可把应用部署到自己运行的服务器"
+    },
+    "enableGitlabPublishing": {
+      "label": "允许发布到 GitLab",
+      "description": "在 GitHub 之外增加 GitLab（gitlab.com 或自建）作为仓库提供方"
+    },
+    "enableTestRunInPreview": {
+      "label": "在预览面板中运行测试",
+      "description": "把测试面板的有头运行送进预览面板内的浏览器视图，方便观看"
+    },
+    "reset": {
+      "label": "重置所有数据",
+      "description": "删除所有应用、对话和设置，此操作不可撤销"
+    },
+    "providers": {
+      "description": "配置 AI 模型服务商与 API 密钥"
+    },
+    "agentPermissions": {
+      "description": "配置构建与 Agent 内置工具的权限"
+    },
+    "advanced": {
+      "description": "面向高级用户的 Git、沙箱、依赖包与 MCP 设置"
+    }
   }
 }

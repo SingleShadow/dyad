@@ -27,20 +27,37 @@ const SETTINGS_SECTIONS = [
   { id: SECTION_IDS.dangerZone, labelKey: "sections.dangerZone" },
 ] as const satisfies SettingsSection[];
 
-const fuse = new Fuse(SETTINGS_SEARCH_INDEX, {
-  keys: [
-    { name: "label", weight: 2 },
-    { name: "description", weight: 1 },
-    { name: "keywords", weight: 1.5 },
-    { name: "sectionLabel", weight: 0.5 },
-  ],
-  threshold: 0.4,
-  includeScore: true,
-  ignoreLocation: true,
-});
-
 export function SettingsList({ show }: { show: boolean }) {
   const { t } = useTranslation("settings");
+  /**
+   * Search runs over the translated strings so a query in the user's language
+   * matches; the static index only stores i18n keys.
+   */
+  const translatedIndex = useMemo(
+    () =>
+      SETTINGS_SEARCH_INDEX.map((item) => ({
+        ...item,
+        label: t(item.labelKey),
+        description: t(item.descriptionKey),
+        sectionLabel: t(item.sectionKey),
+      })),
+    [t],
+  );
+  const searchableFuse = useMemo(
+    () =>
+      new Fuse(translatedIndex, {
+        keys: [
+          { name: "label", weight: 2 },
+          { name: "description", weight: 1 },
+          { name: "keywords", weight: 1.5 },
+          { name: "sectionLabel", weight: 0.5 },
+        ],
+        threshold: 0.4,
+        includeScore: true,
+        ignoreLocation: true,
+      }),
+    [translatedIndex],
+  );
   const [activeSection, setActiveSection] = useAtom(activeSettingsSectionAtom);
   const [searchQuery, setSearchQuery] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
@@ -58,8 +75,8 @@ export function SettingsList({ show }: { show: boolean }) {
 
   const searchResults = useMemo(() => {
     if (!searchQuery.trim()) return null;
-    return fuse.search(searchQuery.trim());
-  }, [searchQuery]);
+    return searchableFuse.search(searchQuery.trim());
+  }, [searchQuery, searchableFuse]);
 
   useEffect(() => {
     if (!show) return;

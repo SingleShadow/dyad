@@ -67,103 +67,103 @@ export const SETTING_IDS = {
 
 type SearchableSettingItem = {
   id: string;
-  label: string;
-  description: string;
+  /** i18n key under the "settings" namespace, e.g. searchIndex.theme.label */
+  labelKey: string;
+  descriptionKey: string;
   keywords: string[];
   sectionId: string;
-  sectionLabel: string;
+  /** i18n key under the "settings" namespace, e.g. sections.general */
+  sectionKey: string;
 };
 
-export const SETTINGS_SEARCH_INDEX: SearchableSettingItem[] = [
+export const SETTINGS_SEARCH_INDEX = [
   {
     id: SETTING_IDS.showSystemResourceUsage,
-    label: "System resource usage",
-    description: "Show CPU and RAM charts in the toolbar",
+    labelKey: "searchIndex.showSystemResourceUsage.label",
+    descriptionKey: "searchIndex.showSystemResourceUsage.description",
     keywords: ["cpu", "ram", "memory", "performance", "monitor"],
     sectionId: SECTION_IDS.general,
-    sectionLabel: "General",
+    sectionKey: "sections.general",
   },
   // General Settings
   {
     id: SETTING_IDS.theme,
-    label: "Theme",
-    description: "Switch between system, light, and dark mode",
+    labelKey: "searchIndex.theme.label",
+    descriptionKey: "searchIndex.theme.description",
     keywords: ["dark mode", "light mode", "appearance", "color", "system"],
     sectionId: SECTION_IDS.general,
-    sectionLabel: "General",
+    sectionKey: "sections.general",
   },
   {
     id: SETTING_IDS.zoom,
-    label: "Zoom Level",
-    description: "Adjust the zoom level to make content easier to read",
+    labelKey: "searchIndex.zoom.label",
+    descriptionKey: "searchIndex.zoom.description",
     keywords: ["font size", "magnify", "scale", "accessibility", "zoom"],
     sectionId: SECTION_IDS.general,
-    sectionLabel: "General",
+    sectionKey: "sections.general",
   },
   {
     id: SETTING_IDS.autoUpdate,
-    label: "Auto Update",
-    description: "Automatically update the app when new versions are available",
+    labelKey: "searchIndex.autoUpdate.label",
+    descriptionKey: "searchIndex.autoUpdate.description",
     keywords: ["update", "automatic", "version", "upgrade"],
     sectionId: SECTION_IDS.general,
-    sectionLabel: "General",
+    sectionKey: "sections.general",
   },
   {
     id: SETTING_IDS.releaseChannel,
-    label: "Release Channel",
-    description: "Choose between stable and beta release channels",
+    labelKey: "searchIndex.releaseChannel.label",
+    descriptionKey: "searchIndex.releaseChannel.description",
     keywords: ["stable", "beta", "channel", "release", "version"],
     sectionId: SECTION_IDS.general,
-    sectionLabel: "General",
+    sectionKey: "sections.general",
   },
   {
     id: SETTING_IDS.runtimeMode,
-    label: "Runtime Mode",
-    description: "Configure Node runtime settings",
+    labelKey: "searchIndex.runtimeMode.label",
+    descriptionKey: "searchIndex.runtimeMode.description",
     keywords: ["node", "runtime", "bun", "environment"],
     sectionId: SECTION_IDS.general,
-    sectionLabel: "General",
+    sectionKey: "sections.general",
   },
   {
     id: SETTING_IDS.nodePath,
-    label: "Node Path",
-    description: "Set a custom Node.js installation path",
+    labelKey: "searchIndex.nodePath.label",
+    descriptionKey: "searchIndex.nodePath.description",
     keywords: ["node", "path", "nodejs", "binary", "executable"],
     sectionId: SECTION_IDS.general,
-    sectionLabel: "General",
+    sectionKey: "sections.general",
   },
   {
     id: SETTING_IDS.nodeRuntime,
-    label: "Node Runtime",
-    description: "Choose between system Node.js and Dyad-managed Node.js",
+    labelKey: "searchIndex.nodeRuntime.label",
+    descriptionKey: "searchIndex.nodeRuntime.description",
     keywords: ["node", "nodejs", "runtime", "managed", "system"],
     sectionId: SECTION_IDS.general,
-    sectionLabel: "General",
+    sectionKey: "sections.general",
   },
   {
     id: SETTING_IDS.customAppsFolder,
-    label: "Customize Apps Folder",
-    description:
-      "Set the top-level folder that Dyad will store new applications in",
+    labelKey: "searchIndex.customAppsFolder.label",
+    descriptionKey: "searchIndex.customAppsFolder.description",
     keywords: ["customize", "apps", "path", "folder", "directory", "dyad-apps"],
     sectionId: SECTION_IDS.general,
-    sectionLabel: "General",
+    sectionKey: "sections.general",
   },
 
   // Workflow Settings
   {
     id: SETTING_IDS.defaultChatMode,
-    label: "Default Chat Mode",
-    description: "Choose the default mode for new chats",
+    labelKey: "searchIndex.defaultChatMode.label",
+    descriptionKey: "searchIndex.defaultChatMode.description",
     keywords: ["chat", "mode", "build", "agent", "mcp", "default"],
     sectionId: SECTION_IDS.workflow,
-    sectionLabel: "Workflow",
+    sectionKey: "sections.workflow",
   },
   {
     id: SETTING_IDS.appBlueprint,
-    label: "App Blueprint",
-    description:
-      "Generate a lightweight app blueprint (name, design, color, template) before building new apps",
+    labelKey: "searchIndex.appBlueprint.label",
+    descriptionKey: "searchIndex.appBlueprint.description",
     keywords: [
       "blueprint",
       "app",
@@ -174,13 +174,12 @@ export const SETTINGS_SEARCH_INDEX: SearchableSettingItem[] = [
       "workflow",
     ],
     sectionId: SECTION_IDS.workflow,
-    sectionLabel: "Workflow",
+    sectionKey: "sections.workflow",
   },
   {
     id: SETTING_IDS.testingForNewApps,
-    label: "Enable Testing for New Apps",
-    description:
-      "Automatically opt newly created apps into AI E2E testing by default",
+    labelKey: "searchIndex.testingForNewApps.label",
+    descriptionKey: "searchIndex.testingForNewApps.description",
     keywords: [
       "testing",
       "tests",
@@ -191,13 +190,12 @@ export const SETTINGS_SEARCH_INDEX: SearchableSettingItem[] = [
       "workflow",
     ],
     sectionId: SECTION_IDS.workflow,
-    sectionLabel: "Workflow",
+    sectionKey: "sections.workflow",
   },
   {
     id: SETTING_IDS.sandboxedE2eTests,
-    label: "Run E2E Tests in an Isolated Sandbox",
-    description:
-      "Copy the app into a throwaway workspace with its own server so test runs never touch your preview; Neon apps also get a temporary database",
+    labelKey: "searchIndex.sandboxedE2eTests.label",
+    descriptionKey: "searchIndex.sandboxedE2eTests.description",
     keywords: [
       "testing",
       "tests",
@@ -210,22 +208,20 @@ export const SETTINGS_SEARCH_INDEX: SearchableSettingItem[] = [
       "workflow",
     ],
     sectionId: SECTION_IDS.workflow,
-    sectionLabel: "Workflow",
+    sectionKey: "sections.workflow",
   },
   {
     id: SETTING_IDS.autoExpandPreview,
-    label: "Auto Expand Preview",
-    description:
-      "Automatically expand the preview panel when code changes are made",
+    labelKey: "searchIndex.autoExpandPreview.label",
+    descriptionKey: "searchIndex.autoExpandPreview.description",
     keywords: ["preview", "expand", "panel", "automatic", "auto"],
     sectionId: SECTION_IDS.workflow,
-    sectionLabel: "Workflow",
+    sectionKey: "sections.workflow",
   },
   {
     id: SETTING_IDS.keepPreviewsRunning,
-    label: "Keep app previews running forever",
-    description:
-      "Prevent idle app previews from being stopped after 10 minutes; uses more memory but enables faster preview loads when switching apps",
+    labelKey: "searchIndex.keepPreviewsRunning.label",
+    descriptionKey: "searchIndex.keepPreviewsRunning.description",
     keywords: [
       "preview",
       "idle",
@@ -238,13 +234,12 @@ export const SETTINGS_SEARCH_INDEX: SearchableSettingItem[] = [
       "running",
     ],
     sectionId: SECTION_IDS.workflow,
-    sectionLabel: "Workflow",
+    sectionKey: "sections.workflow",
   },
   {
     id: SETTING_IDS.chatEventNotification,
-    label: "Notifications",
-    description:
-      "Show native notifications when a chat response completes or a questionnaire needs your input while the app is not focused",
+    labelKey: "searchIndex.chatEventNotification.label",
+    descriptionKey: "searchIndex.chatEventNotification.description",
     keywords: [
       "notification",
       "chat",
@@ -254,13 +249,12 @@ export const SETTINGS_SEARCH_INDEX: SearchableSettingItem[] = [
       "background",
     ],
     sectionId: SECTION_IDS.workflow,
-    sectionLabel: "Workflow",
+    sectionKey: "sections.workflow",
   },
   {
     id: SETTING_IDS.suggestedPrompts,
-    label: "Suggested follow-up prompts",
-    description:
-      "Show clickable follow-up prompt suggestions above the chat input after a Build or Agent response",
+    labelKey: "searchIndex.suggestedPrompts.label",
+    descriptionKey: "searchIndex.suggestedPrompts.description",
     keywords: [
       "suggest",
       "suggestion",
@@ -270,14 +264,14 @@ export const SETTINGS_SEARCH_INDEX: SearchableSettingItem[] = [
       "next step",
     ],
     sectionId: SECTION_IDS.workflow,
-    sectionLabel: "Workflow",
+    sectionKey: "sections.workflow",
   },
 
   // AI Settings
   {
     id: SETTING_IDS.maxToolCallSteps,
-    label: "Max Tool Calls (Agent)",
-    description: "Set the maximum number of tool calls for local agent mode",
+    labelKey: "searchIndex.maxToolCallSteps.label",
+    descriptionKey: "searchIndex.maxToolCallSteps.description",
     keywords: [
       "tool",
       "calls",
@@ -289,13 +283,12 @@ export const SETTINGS_SEARCH_INDEX: SearchableSettingItem[] = [
       "loop",
     ],
     sectionId: SECTION_IDS.ai,
-    sectionLabel: "AI",
+    sectionKey: "sections.ai",
   },
   {
     id: SETTING_IDS.contextCompaction,
-    label: "Context Compaction",
-    description:
-      "Automatically compact long conversations to stay within context limits",
+    labelKey: "searchIndex.contextCompaction.label",
+    descriptionKey: "searchIndex.contextCompaction.description",
     keywords: [
       "context",
       "compaction",
@@ -306,13 +299,13 @@ export const SETTINGS_SEARCH_INDEX: SearchableSettingItem[] = [
       "memory",
     ],
     sectionId: SECTION_IDS.ai,
-    sectionLabel: "AI",
+    sectionKey: "sections.ai",
   },
   // Provider Settings
   {
     id: SECTION_IDS.providers,
-    label: "Model Providers",
-    description: "Configure AI model providers and API keys",
+    labelKey: "sections.providers",
+    descriptionKey: "searchIndex.providers.description",
     keywords: [
       "provider",
       "model",
@@ -325,14 +318,14 @@ export const SETTINGS_SEARCH_INDEX: SearchableSettingItem[] = [
       "llm",
     ],
     sectionId: SECTION_IDS.providers,
-    sectionLabel: "Model Providers",
+    sectionKey: "sections.providers",
   },
 
   // Telemetry
   {
     id: SETTING_IDS.telemetry,
-    label: "Telemetry",
-    description: "Enable or disable anonymous usage data collection",
+    labelKey: "searchIndex.telemetry.label",
+    descriptionKey: "searchIndex.telemetry.description",
     keywords: [
       "telemetry",
       "analytics",
@@ -342,22 +335,22 @@ export const SETTINGS_SEARCH_INDEX: SearchableSettingItem[] = [
       "tracking",
     ],
     sectionId: SECTION_IDS.telemetry,
-    sectionLabel: "Telemetry",
+    sectionKey: "sections.telemetry",
   },
 
   // Integrations
   {
     id: SETTING_IDS.github,
-    label: "GitHub Integration",
-    description: "Connect your GitHub account",
+    labelKey: "searchIndex.github.label",
+    descriptionKey: "searchIndex.github.description",
     keywords: ["github", "git", "integration", "connect", "account"],
     sectionId: SECTION_IDS.integrations,
-    sectionLabel: "Integrations",
+    sectionKey: "sections.integrations",
   },
   {
     id: SETTING_IDS.gitlab,
-    label: "GitLab Integration",
-    description: "Connect gitlab.com or your own GitLab instance",
+    labelKey: "searchIndex.gitlab.label",
+    descriptionKey: "searchIndex.gitlab.description",
     keywords: [
       "gitlab",
       "git",
@@ -367,28 +360,28 @@ export const SETTINGS_SEARCH_INDEX: SearchableSettingItem[] = [
       "token",
     ],
     sectionId: SECTION_IDS.integrations,
-    sectionLabel: "Integrations",
+    sectionKey: "sections.integrations",
   },
   {
     id: SETTING_IDS.vercel,
-    label: "Vercel Integration",
-    description: "Connect your Vercel account for deployments",
+    labelKey: "searchIndex.vercel.label",
+    descriptionKey: "searchIndex.vercel.description",
     keywords: ["vercel", "deploy", "integration", "hosting", "connect"],
     sectionId: SECTION_IDS.integrations,
-    sectionLabel: "Integrations",
+    sectionKey: "sections.integrations",
   },
   {
     id: SETTING_IDS.cloudflare,
-    label: "Cloudflare Integration",
-    description: "Manage the Cloudflare API token used for Worker deployments",
+    labelKey: "searchIndex.cloudflare.label",
+    descriptionKey: "searchIndex.cloudflare.description",
     keywords: ["cloudflare", "workers", "deploy", "integration", "token"],
     sectionId: SECTION_IDS.integrations,
-    sectionLabel: "Integrations",
+    sectionKey: "sections.integrations",
   },
   {
     id: SETTING_IDS.supabase,
-    label: "Supabase Integration",
-    description: "Connect your Supabase project",
+    labelKey: "searchIndex.supabase.label",
+    descriptionKey: "searchIndex.supabase.description",
     keywords: [
       "supabase",
       "database",
@@ -398,12 +391,12 @@ export const SETTINGS_SEARCH_INDEX: SearchableSettingItem[] = [
       "postgres",
     ],
     sectionId: SECTION_IDS.integrations,
-    sectionLabel: "Integrations",
+    sectionKey: "sections.integrations",
   },
   {
     id: SETTING_IDS.neon,
-    label: "Neon Integration",
-    description: "Connect your Neon database",
+    labelKey: "searchIndex.neon.label",
+    descriptionKey: "searchIndex.neon.description",
     keywords: [
       "neon",
       "database",
@@ -413,14 +406,14 @@ export const SETTINGS_SEARCH_INDEX: SearchableSettingItem[] = [
       "serverless",
     ],
     sectionId: SECTION_IDS.integrations,
-    sectionLabel: "Integrations",
+    sectionKey: "sections.integrations",
   },
 
   // Build and Agent Permissions
   {
     id: SECTION_IDS.agentPermissions,
-    label: "Build and Agent Permissions",
-    description: "Configure permissions for Build and Agent built-in tools",
+    labelKey: "sections.agentPermissions",
+    descriptionKey: "searchIndex.agentPermissions.description",
     keywords: [
       "build",
       "agent",
@@ -431,14 +424,14 @@ export const SETTINGS_SEARCH_INDEX: SearchableSettingItem[] = [
       "consent",
     ],
     sectionId: SECTION_IDS.agentPermissions,
-    sectionLabel: "Build and Agent Permissions",
+    sectionKey: "sections.agentPermissions",
   },
 
   // Advanced
   {
     id: SECTION_IDS.advanced,
-    label: "Advanced",
-    description: "Power-user settings for Git, sandboxing, packages, and MCP",
+    labelKey: "sections.advanced",
+    descriptionKey: "searchIndex.advanced.description",
     keywords: [
       "advanced",
       "git",
@@ -449,13 +442,12 @@ export const SETTINGS_SEARCH_INDEX: SearchableSettingItem[] = [
       "native",
     ],
     sectionId: SECTION_IDS.advanced,
-    sectionLabel: "Advanced",
+    sectionKey: "sections.advanced",
   },
   {
     id: SETTING_IDS.enableSandboxScriptExecution,
-    label: "Enable sandbox script execution",
-    description:
-      "Allow local-agent attachment scripts to inspect files with execute_sandbox_script",
+    labelKey: "searchIndex.enableSandboxScriptExecution.label",
+    descriptionKey: "searchIndex.enableSandboxScriptExecution.description",
     keywords: [
       "script",
       "scripts",
@@ -465,21 +457,20 @@ export const SETTINGS_SEARCH_INDEX: SearchableSettingItem[] = [
       "agent",
     ],
     sectionId: SECTION_IDS.advanced,
-    sectionLabel: "Advanced",
+    sectionKey: "sections.advanced",
   },
   {
     id: SETTING_IDS.blockUnsafeNpmPackages,
-    label: "Block unsafe npm packages",
-    description: "Uses socket.dev to detect unsafe packages and blocks them",
+    labelKey: "searchIndex.blockUnsafeNpmPackages.label",
+    descriptionKey: "searchIndex.blockUnsafeNpmPackages.description",
     keywords: ["socket", "npm", "firewall", "package", "unsafe", "security"],
     sectionId: SECTION_IDS.advanced,
-    sectionLabel: "Advanced",
+    sectionKey: "sections.advanced",
   },
   {
     id: SETTING_IDS.autoApproveNonSchemaSql,
-    label: "Skip consent for non-schema SQL",
-    description:
-      "In Agent mode, skip the consent prompt when running SQL that does not change the database schema. Schema changes still require approval",
+    labelKey: "searchIndex.autoApproveNonSchemaSql.label",
+    descriptionKey: "searchIndex.autoApproveNonSchemaSql.description",
     keywords: [
       "sql",
       "database",
@@ -491,24 +482,22 @@ export const SETTINGS_SEARCH_INDEX: SearchableSettingItem[] = [
       "neon",
     ],
     sectionId: SECTION_IDS.advanced,
-    sectionLabel: "Advanced",
+    sectionKey: "sections.advanced",
   },
 
   // Experiments
   {
     id: SETTING_IDS.enableClaudeCodeSubscription,
-    label: "Enable Claude Code subscription",
-    description:
-      "Use the official local Claude Code CLI with your Claude subscription",
+    labelKey: "searchIndex.enableClaudeCodeSubscription.label",
+    descriptionKey: "searchIndex.enableClaudeCodeSubscription.description",
     keywords: ["claude", "anthropic", "subscription", "cli", "experiment"],
     sectionId: SECTION_IDS.experiments,
-    sectionLabel: "Experiments",
+    sectionKey: "sections.experiments",
   },
   {
     id: SETTING_IDS.enableShellTool,
-    label: "Shell tool (Pro)",
-    description:
-      "Allow reviewed Bash or PowerShell commands in Pro Agent mode on the local host",
+    labelKey: "searchIndex.enableShellTool.label",
+    descriptionKey: "searchIndex.enableShellTool.description",
     keywords: [
       "shell",
       "bash",
@@ -519,13 +508,12 @@ export const SETTINGS_SEARCH_INDEX: SearchableSettingItem[] = [
       "experiment",
     ],
     sectionId: SECTION_IDS.experiments,
-    sectionLabel: "Experiments",
+    sectionKey: "sections.experiments",
   },
   {
     id: SETTING_IDS.autoApproveSafeMcpTools,
-    label: "Skip consent for safe MCP tools",
-    description:
-      "In Agent mode, use a fast model to judge each MCP tool call and skip the consent prompt for safe ones. Risky actions still require approval. Requires Dyad Pro",
+    labelKey: "searchIndex.autoApproveSafeMcpTools.label",
+    descriptionKey: "searchIndex.autoApproveSafeMcpTools.description",
     keywords: [
       "mcp",
       "consent",
@@ -538,13 +526,12 @@ export const SETTINGS_SEARCH_INDEX: SearchableSettingItem[] = [
       "experiment",
     ],
     sectionId: SECTION_IDS.experiments,
-    sectionLabel: "Experiments",
+    sectionKey: "sections.experiments",
   },
   {
     id: SETTING_IDS.enableCloudSandbox,
-    label: "Enable Cloud Sandbox (Pro)",
-    description:
-      "Run your app on the Cloud for a more secure runtime that uses fewer local system resources",
+    labelKey: "searchIndex.enableCloudSandbox.label",
+    descriptionKey: "searchIndex.enableCloudSandbox.description",
     keywords: [
       "cloud",
       "sandbox",
@@ -555,22 +542,20 @@ export const SETTINGS_SEARCH_INDEX: SearchableSettingItem[] = [
       "secure",
     ],
     sectionId: SECTION_IDS.experiments,
-    sectionLabel: "Experiments",
+    sectionKey: "sections.experiments",
   },
   {
     id: SETTING_IDS.enableMcpToolSearch,
-    label: "Enable MCP tool search",
-    description:
-      "When many MCP tools are enabled, let the agent search for the tools on demand instead of listing every tool in its context. Requires sandbox script execution",
+    labelKey: "searchIndex.enableMcpToolSearch.label",
+    descriptionKey: "searchIndex.enableMcpToolSearch.description",
     keywords: ["mcp", "search", "tools", "agent", "sandbox", "context"],
     sectionId: SECTION_IDS.experiments,
-    sectionLabel: "Experiments",
+    sectionKey: "sections.experiments",
   },
   {
     id: SETTING_IDS.enablePnpmMinimumReleaseAgeWarning,
-    label: "Enable pnpm upgrade warning",
-    description:
-      "Show the pnpm release-age warning toast and one-click pnpm upgrade action",
+    labelKey: "searchIndex.enablePnpmMinimumReleaseAgeWarning.label",
+    descriptionKey: "searchIndex.enablePnpmMinimumReleaseAgeWarning.description",
     keywords: [
       "pnpm",
       "npm",
@@ -582,13 +567,12 @@ export const SETTINGS_SEARCH_INDEX: SearchableSettingItem[] = [
       "experiment",
     ],
     sectionId: SECTION_IDS.experiments,
-    sectionLabel: "Experiments",
+    sectionKey: "sections.experiments",
   },
   {
     id: SETTING_IDS.enableCodeExplorer,
-    label: "Enable code explorer (Pro)",
-    description:
-      "Let the local agent explore configured TypeScript projects with a compiler-backed code graph",
+    labelKey: "searchIndex.enableCodeExplorer.label",
+    descriptionKey: "searchIndex.enableCodeExplorer.description",
     keywords: [
       "code",
       "explorer",
@@ -600,13 +584,12 @@ export const SETTINGS_SEARCH_INDEX: SearchableSettingItem[] = [
       "experiment",
     ],
     sectionId: SECTION_IDS.experiments,
-    sectionLabel: "Experiments",
+    sectionKey: "sections.experiments",
   },
   {
     id: SETTING_IDS.runTypeScriptForWholeProject,
-    label: "Run TypeScript for whole project",
-    description:
-      "Make the local agent's type-check tool report diagnostics for the whole project instead of selected paths",
+    labelKey: "searchIndex.runTypeScriptForWholeProject.label",
+    descriptionKey: "searchIndex.runTypeScriptForWholeProject.description",
     keywords: [
       "typescript",
       "type check",
@@ -617,13 +600,12 @@ export const SETTINGS_SEARCH_INDEX: SearchableSettingItem[] = [
       "experiment",
     ],
     sectionId: SECTION_IDS.experiments,
-    sectionLabel: "Experiments",
+    sectionKey: "sections.experiments",
   },
   {
     id: SETTING_IDS.enableMultiWindow,
-    label: "Enable multiple windows",
-    description:
-      'Show the experimental "Open in New Window" action in app context menus',
+    labelKey: "searchIndex.enableMultiWindow.label",
+    descriptionKey: "searchIndex.enableMultiWindow.description",
     keywords: [
       "window",
       "multiple",
@@ -633,22 +615,20 @@ export const SETTINGS_SEARCH_INDEX: SearchableSettingItem[] = [
       "experiment",
     ],
     sectionId: SECTION_IDS.experiments,
-    sectionLabel: "Experiments",
+    sectionKey: "sections.experiments",
   },
   {
     id: SETTING_IDS.enableAppPreviewDomains,
-    label: "App-specific localhost domains",
-    description:
-      "Use app-<id>.localhost preview addresses to keep each app's cookies separate. Restart running apps to apply changes",
+    labelKey: "searchIndex.enableAppPreviewDomains.label",
+    descriptionKey: "searchIndex.enableAppPreviewDomains.description",
     keywords: ["preview", "localhost", "domain", "hostname", "cookies", "auth"],
     sectionId: SECTION_IDS.experiments,
-    sectionLabel: "Experiments",
+    sectionKey: "sections.experiments",
   },
   {
     id: SETTING_IDS.enablePreviewCookieIsolation,
-    label: "Isolate preview sign-in cookies",
-    description:
-      "Keep each app's HttpOnly sign-in cookies separate on shared localhost. On by default. Restart Dyad to apply changes to all previews",
+    labelKey: "searchIndex.enablePreviewCookieIsolation.label",
+    descriptionKey: "searchIndex.enablePreviewCookieIsolation.description",
     keywords: [
       "preview",
       "localhost",
@@ -660,44 +640,44 @@ export const SETTINGS_SEARCH_INDEX: SearchableSettingItem[] = [
       "experiment",
     ],
     sectionId: SECTION_IDS.experiments,
-    sectionLabel: "Experiments",
+    sectionKey: "sections.experiments",
   },
   {
     id: SETTING_IDS.enableExplorerSubagent,
-    label: "Use Explorer sub-agent",
-    description: "Let Agent automatically delegate read-only code research",
+    labelKey: "searchIndex.enableExplorerSubagent.label",
+    descriptionKey: "searchIndex.enableExplorerSubagent.description",
     keywords: ["sub-agent", "explorer", "agent", "research", "pro"],
     sectionId: SECTION_IDS.experiments,
-    sectionLabel: "Experiments",
+    sectionKey: "sections.experiments",
   },
   {
     id: SETTING_IDS.enableAutoReview,
-    label: "Automatically review changes",
-    description: "Run Reviewer after completed Agent turns that change code",
+    labelKey: "searchIndex.enableAutoReview.label",
+    descriptionKey: "searchIndex.enableAutoReview.description",
     keywords: ["sub-agent", "review", "automatic", "agent", "pro"],
     sectionId: SECTION_IDS.experiments,
-    sectionLabel: "Experiments",
+    sectionKey: "sections.experiments",
   },
   {
     id: SETTING_IDS.enableReviewButton,
-    label: "Show Review changes button",
-    description: "Show a manual Reviewer action on the latest Agent response",
+    labelKey: "searchIndex.enableReviewButton.label",
+    descriptionKey: "searchIndex.enableReviewButton.description",
     keywords: ["sub-agent", "review", "manual", "button", "agent", "pro"],
     sectionId: SECTION_IDS.experiments,
-    sectionLabel: "Experiments",
+    sectionKey: "sections.experiments",
   },
   {
     id: SETTING_IDS.enableImplementerSubagent,
-    label: "Allow Implementer sub-agent",
-    description: "Let Agent delegate scoped file edits to one writer",
+    labelKey: "searchIndex.enableImplementerSubagent.label",
+    descriptionKey: "searchIndex.enableImplementerSubagent.description",
     keywords: ["sub-agent", "implementer", "write", "agent", "pro"],
     sectionId: SECTION_IDS.experiments,
-    sectionLabel: "Experiments",
+    sectionKey: "sections.experiments",
   },
   {
     id: SETTING_IDS.enableAdvancedSubagents,
-    label: "Advanced sub-agents",
-    description: "Let Agent manage and message existing sub-agent threads",
+    labelKey: "searchIndex.enableAdvancedSubagents.label",
+    descriptionKey: "searchIndex.enableAdvancedSubagents.description",
     keywords: [
       "sub-agent",
       "advanced",
@@ -710,22 +690,21 @@ export const SETTINGS_SEARCH_INDEX: SearchableSettingItem[] = [
       "pro",
     ],
     sectionId: SECTION_IDS.experiments,
-    sectionLabel: "Experiments",
+    sectionKey: "sections.experiments",
   },
   {
     id: SETTING_IDS.autoFixReviewIssues,
-    label: "Automatically fix review findings",
-    description: "Start an Agent remediation turn after Reviewer finds issues",
+    labelKey: "searchIndex.autoFixReviewIssues.label",
+    descriptionKey: "searchIndex.autoFixReviewIssues.description",
     keywords: ["sub-agent", "review", "fix", "automatic", "pro"],
     sectionId: SECTION_IDS.experiments,
-    sectionLabel: "Experiments",
+    sectionKey: "sections.experiments",
   },
 
   {
     id: SETTING_IDS.enableOwnServerDeployment,
-    label: "Allow deployment to your own server",
-    description:
-      "Integrates with Coolify so you can deploy an app to a server you run yourself",
+    labelKey: "searchIndex.enableOwnServerDeployment.label",
+    descriptionKey: "searchIndex.enableOwnServerDeployment.description",
     keywords: [
       "deploy",
       "deployment",
@@ -738,14 +717,13 @@ export const SETTINGS_SEARCH_INDEX: SearchableSettingItem[] = [
       "experiment",
     ],
     sectionId: SECTION_IDS.experiments,
-    sectionLabel: "Experiments",
+    sectionKey: "sections.experiments",
   },
 
   {
     id: SETTING_IDS.enableGitlabPublishing,
-    label: "Allow publishing to GitLab",
-    description:
-      "Adds GitLab (gitlab.com or self-hosted) as a repository provider next to GitHub",
+    labelKey: "searchIndex.enableGitlabPublishing.label",
+    descriptionKey: "searchIndex.enableGitlabPublishing.description",
     keywords: [
       "gitlab",
       "git",
@@ -756,14 +734,13 @@ export const SETTINGS_SEARCH_INDEX: SearchableSettingItem[] = [
       "experiment",
     ],
     sectionId: SECTION_IDS.experiments,
-    sectionLabel: "Experiments",
+    sectionKey: "sections.experiments",
   },
 
   {
     id: SETTING_IDS.enableTestRunInPreview,
-    label: "Run tests in preview panel",
-    description:
-      "Send the Tests panel's headed runs to a native browser view inside the preview panel so you can watch them",
+    labelKey: "searchIndex.enableTestRunInPreview.label",
+    descriptionKey: "searchIndex.enableTestRunInPreview.description",
     keywords: [
       "tests",
       "preview",
@@ -775,16 +752,15 @@ export const SETTINGS_SEARCH_INDEX: SearchableSettingItem[] = [
       "experiment",
     ],
     sectionId: SECTION_IDS.experiments,
-    sectionLabel: "Experiments",
+    sectionKey: "sections.experiments",
   },
   // Danger Zone
   {
     id: SETTING_IDS.reset,
-    label: "Reset Everything",
-    description:
-      "Delete all apps, chats, and settings. This action cannot be undone.",
+    labelKey: "searchIndex.reset.label",
+    descriptionKey: "searchIndex.reset.description",
     keywords: ["reset", "delete", "clear", "wipe", "danger", "destructive"],
     sectionId: SECTION_IDS.dangerZone,
-    sectionLabel: "Danger Zone",
+    sectionKey: "sections.dangerZone",
   },
-];
+] as const satisfies SearchableSettingItem[];
