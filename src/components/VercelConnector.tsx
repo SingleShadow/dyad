@@ -80,6 +80,7 @@ function ConnectedVercelConnector({
   app,
   refreshApp,
 }: ConnectedVercelConnectorProps) {
+  const { t } = useTranslation("home");
   const [isRefreshing, setIsRefreshing] = useState(false);
   const {
     deployments,
@@ -179,7 +180,7 @@ function ConnectedVercelConnector({
               Refreshing...
             </>
           ) : (
-            "Refresh Deployments"
+            t("vercelConnector.refreshDeployments")
           )}
         </Button>
         <Button
@@ -187,7 +188,7 @@ function ConnectedVercelConnector({
           disabled={isDisconnecting}
           variant="outline"
         >
-          {isDisconnecting ? "Disconnecting..." : "Disconnect from project"}
+          {isDisconnecting ? t("vercelConnector.disconnecting") : t("vercelConnector.disconnectFromProject")}
         </Button>
       </div>
       {deploymentsError && (
@@ -395,7 +396,7 @@ function UnconnectedVercelConnector({
       <div className="mt-1 w-full" data-testid="vercel-unconnected-project">
         <div className="w-ful">
           <div className="flex items-center gap-2 mb-4">
-            <h3 className="font-medium">Connect to Vercel</h3>
+            <h3 className="font-medium">{t("vercelConnector.connectTitle")}</h3>
           </div>
 
           <div className="space-y-4">
@@ -405,9 +406,9 @@ function UnconnectedVercelConnector({
                 token:
               </p>
               <ol className="list-decimal list-inside text-sm text-blue-700 dark:text-blue-300 space-y-1">
-                <li>If you don't have a Vercel account, sign up first</li>
-                <li>Go to Vercel settings to create a token</li>
-                <li>Copy the token and paste it below</li>
+                <li>{t("vercelConnector.stepNoAccount")}</li>
+                <li>{t("vercelConnector.stepCreateToken")}</li>
+                <li>{t("vercelConnector.stepCopyToken")}</li>
               </ol>
 
               <div className="flex gap-2 mt-3">
@@ -440,7 +441,7 @@ function UnconnectedVercelConnector({
                 </Label>
                 <Input
                   type="password"
-                  placeholder="Enter your Vercel access token"
+                  placeholder={t("vercelConnector.tokenPlaceholder")}
                   value={accessToken}
                   onChange={(e) => setAccessToken(e.target.value)}
                   disabled={isSavingToken}
@@ -508,7 +509,7 @@ function UnconnectedVercelConnector({
   return (
     <div className="mt-4 w-full rounded-md" data-testid="vercel-setup-project">
       {/* Collapsible Header */}
-      <div className="font-medium mb-2">Set up your Vercel project</div>
+      <div className="font-medium mb-2">{t("vercelConnector.setupProject")}</div>
 
       {/* Collapsible Content */}
       <div

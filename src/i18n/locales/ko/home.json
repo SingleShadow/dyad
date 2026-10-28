@@ -1081,5 +1081,17 @@
     "branch": "Branch",
     "conflictedFiles": "Conflicted files",
     "overwriteHistory": "Overwrite the remote repository history"
+  },
+  "vercelConnector": {
+    "connectTitle": "Connect to Vercel",
+    "stepNoAccount": "If you don't have a Vercel account, sign up first",
+    "stepCreateToken": "Go to Vercel settings to create a token",
+    "stepCopyToken": "Copy the token and paste it below",
+    "tokenPlaceholder": "Enter your Vercel access token",
+    "setupProject": "Set up your Vercel project",
+    "disconnectFromProject": "Disconnect from project",
+    "disconnecting": "Disconnecting...",
+    "refreshDeployments": "Refresh Deployments",
+    "refreshing": "Refreshing..."
   }
 }
