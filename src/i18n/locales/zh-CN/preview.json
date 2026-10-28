@@ -123,5 +123,20 @@
     "noReviewLoaded": "尚未加载安全审查结果",
     "noValidIssues": "没有选中有效问题",
     "editRulesTitle": "编辑安全规则"
+  },
+  "tests": {
+    "running": "运行中",
+    "openInEditor": "在代码编辑器中打开",
+    "toggleDetails": "展开/收起详情",
+    "selectApp": "请选择一个应用以查看测试。",
+    "title": "测试",
+    "openOptions": "打开测试选项",
+    "optionsTitle": "测试选项",
+    "showBrowser": "显示浏览器",
+    "slowMotion": "慢动作",
+    "disableTesting": "为这个应用禁用测试",
+    "recordTest": "在预览中录制测试",
+    "toggleOutput": "展开/收起测试输出",
+    "output": "输出"
   }
 }

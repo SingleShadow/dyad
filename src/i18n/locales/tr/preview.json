@@ -123,5 +123,20 @@
     "noReviewLoaded": "No security review loaded",
     "noValidIssues": "No valid issues selected",
     "editRulesTitle": "Edit Security Rules"
+  },
+  "tests": {
+    "running": "Running",
+    "openInEditor": "Open in the code editor",
+    "toggleDetails": "Toggle details",
+    "selectApp": "Select an app to view tests.",
+    "title": "Tests",
+    "openOptions": "Open test options",
+    "optionsTitle": "Test options",
+    "showBrowser": "Show the browser",
+    "slowMotion": "Slow motion",
+    "disableTesting": "Disable testing for this app",
+    "recordTest": "Record a test in the preview",
+    "toggleOutput": "Toggle test output",
+    "output": "Output"
   }
 }

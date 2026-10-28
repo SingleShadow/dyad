@@ -101,6 +101,7 @@ import { usePreviewIframeController } from "@/preview_iframe/usePreviewIframe";
 import { sameOriginStartPath } from "./previewAddressPath";
 
 function StatusIcon({ status }: { status: TestStatus }) {
+  const { t: tTests } = useTranslation("preview");
   switch (status) {
     case "passed":
       return (
@@ -130,7 +131,7 @@ function StatusIcon({ status }: { status: TestStatus }) {
         <Loader2
           size={16}
           role="img"
-          aria-label="Running"
+          aria-label={tTests("tests.running")}
           className="animate-spin text-blue-500 dark:text-blue-400 shrink-0"
         />
       );
@@ -308,11 +309,12 @@ function OpenInEditorButton({
   onClick: () => void;
   label: string;
 }) {
+  const { t: tTests } = useTranslation("preview");
   return (
     <IconRowButton
       onClick={onClick}
       label={label}
-      title="Open in the code editor"
+      title={tTests("tests.openInEditor")}
     >
       {/* Same icon as the toolbar's code-view button, so the row action reads
           as "switch to code" rather than "open elsewhere". */}
@@ -399,6 +401,7 @@ function TestCaseRow({
   onOpenInEditor,
   onAskAiToFix,
 }: TestCaseRowProps) {
+  const { t: tTests } = useTranslation("preview");
   const [expanded, setExpanded] = useState(false);
   const isFailing = status === "failed" || status === "inconclusive";
   // Expandable when there's error text OR a failure screenshot — some failures
@@ -451,7 +454,7 @@ function TestCaseRow({
           <button
             onClick={() => setExpanded((v) => !v)}
             className="text-muted-foreground hover:text-foreground"
-            aria-label="Toggle details"
+            aria-label={tTests("tests.toggleDetails")}
           >
             {expanded ? <ChevronDown size={16} /> : <ChevronRight size={16} />}
           </button>
@@ -668,6 +671,7 @@ function FileRow({
 }
 
 export function TestsPanel() {
+  const { t: tTests } = useTranslation("preview");
   const { t } = useTranslation("home");
   const navigate = useNavigate();
   const selectedAppId = useAtomValue(selectedAppIdAtom);
@@ -1404,7 +1408,7 @@ export function TestsPanel() {
     return (
       <div className="flex flex-col items-center justify-center h-full p-8 text-center text-muted-foreground">
         <FlaskConical size={32} className="mb-3 opacity-50" />
-        <p>Select an app to view tests.</p>
+        <p>{tTests("tests.selectApp")}</p>
       </div>
     );
   }
@@ -1417,7 +1421,7 @@ export function TestsPanel() {
         data-testid="tests-panel-header"
       >
         <FlaskConical size={18} className="text-teal-600 dark:text-teal-400" />
-        <h2 className="text-base font-semibold text-foreground">Tests</h2>
+        <h2 className="text-base font-semibold text-foreground">{tTests("tests.title")}</h2>
         <span className="px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wide bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300 rounded">
           Experimental
         </span>
@@ -1425,7 +1429,7 @@ export function TestsPanel() {
         {testingEnabled && (
           <Dialog open={optionsOpen} onOpenChange={setOptionsOpen}>
             <DialogTrigger
-              aria-label="Open test options"
+              aria-label={tTests("tests.openOptions")}
               data-testid="tests-options-button"
               className="flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm text-muted-foreground transition-colors hover:bg-gray-200 hover:text-foreground dark:hover:bg-gray-700"
             >
@@ -1434,7 +1438,7 @@ export function TestsPanel() {
             </DialogTrigger>
             <DialogContent className="sm:max-w-md">
               <DialogHeader>
-                <DialogTitle>Test options</DialogTitle>
+                <DialogTitle>{tTests("tests.optionsTitle")}</DialogTitle>
                 <DialogDescription>
                   Choose how your tests run. These settings also apply when the
                   agent runs tests for you.
@@ -1476,7 +1480,7 @@ export function TestsPanel() {
 
                 <div className="flex items-center justify-between gap-4 p-3">
                   <div className="space-y-0.5">
-                    <Label htmlFor="test-option-headed">Show the browser</Label>
+                    <Label htmlFor="test-option-headed">{tTests("tests.showBrowser")}</Label>
                     <p className="text-xs leading-relaxed text-muted-foreground">
                       {previewRunEnabled
                         ? "Watch tests run in the preview panel."
@@ -1500,7 +1504,7 @@ export function TestsPanel() {
 
                 <div className="flex items-center justify-between gap-4 p-3">
                   <div className="space-y-0.5">
-                    <Label htmlFor="test-option-slow-motion">Slow motion</Label>
+                    <Label htmlFor="test-option-slow-motion">{tTests("tests.slowMotion")}</Label>
                     <p className="text-xs leading-relaxed text-muted-foreground">
                       {headed
                         ? "Pause between actions so a visible run is easier to follow."
@@ -1538,7 +1542,7 @@ export function TestsPanel() {
                 <button
                   onClick={disableTesting}
                   disabled={isRunning || isTogglingTesting}
-                  aria-label="Disable testing for this app"
+                  aria-label={tTests("tests.disableTesting")}
                   className="shrink-0 rounded-md px-3 py-1.5 text-sm text-destructive transition-colors hover:bg-destructive/10 disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   Disable testing
@@ -1559,7 +1563,7 @@ export function TestsPanel() {
             <button
               onClick={startRecording}
               disabled={!canStartRecording}
-              aria-label="Record a test in the preview"
+              aria-label={tTests("tests.recordTest")}
               data-testid="tests-record-button"
               className={cn(
                 "flex items-center gap-1.5 text-sm px-3 py-1.5 rounded-md cursor-pointer transition-colors",
@@ -2203,6 +2207,7 @@ const OutputDrawer = memo(function OutputDrawer({
   open: boolean;
   onToggle: () => void;
 }) {
+  const { t: tTests } = useTranslation("preview");
   const output = useAtomValue(currentTestRunOutputAtom);
   const outputRef = useRef<HTMLPreElement>(null);
 
@@ -2220,11 +2225,11 @@ const OutputDrawer = memo(function OutputDrawer({
       <button
         onClick={onToggle}
         aria-expanded={open}
-        aria-label="Toggle test output"
+        aria-label={tTests("tests.toggleOutput")}
         className="flex items-center gap-2 w-full px-4 py-1.5 text-xs font-medium text-muted-foreground hover:bg-(--background-darkest) cursor-pointer"
       >
         {open ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
-        Output
+        {tTests("tests.output")}
       </button>
       {open && (
         <pre
