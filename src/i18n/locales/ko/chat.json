@@ -376,16 +376,11 @@
     "versionCount": "버전 {{count}}"
   },
   "errorBox": {
-    "accessWithDyadPro": "Dyad Pro로 이용하기",
-    "orSwitchModel": "또는 다른 모델로 전환하세요.",
-    "upgradeToDyadPro": "Dyad Pro로 업그레이드",
-    "troubleshootingGuide": "문제 해결 가이드",
-    "invalidProKey": "유효한 Dyad Pro 키가 없는 것 같습니다.",
-    "today": "오늘.",
-    "creditsUsed": "이번 달 Dyad AI 크레딧을 모두 사용했습니다.",
-    "reloadOrUpgrade": "다시 불러오거나 구독을 업그레이드하고",
-    "getMoreCredits": "더 많은 AI 크레딧을 받으세요",
-    "readDocs": "문서 읽기"
+    "upgradePro": "Upgrade to Dyad Pro",
+    "startNewChat": "Start new chat",
+    "startNewChatHint": "Starting a new chat can fix some issues",
+    "readDocs": "Read docs",
+    "addCredits": "Add credits to continue."
   },
   "promo": {
     "proTrialText": "Build more with Dyad Pro — free for 7 days.",
@@ -537,5 +532,12 @@
     "attachAsContextHint": "Example use case: screenshot of the app to point out a UI issue",
     "uploadToCodebase": "Upload file to codebase",
     "uploadToCodebaseHint": "Example use case: add an image to use for your app"
+  },
+  "imageGen": {
+    "cancelGeneration": "Cancel generation",
+    "retryGeneration": "Retry generation",
+    "retry": "Retry",
+    "dismiss": "Dismiss",
+    "generateAnother": "Generate another image"
   }
 }

@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useEffect, useRef, useState } from "react";
 import { useAtom, useAtomValue } from "jotai";
 import { X, Loader2, Plus, AlertCircle, RotateCcw } from "lucide-react";
@@ -16,6 +17,7 @@ interface ChatImageGenerationStripProps {
 export function ChatImageGenerationStrip({
   onGenerateImage,
 }: ChatImageGenerationStripProps) {
+  const { t } = useTranslation("chat");
   const jobs = useChatImageGenerationJobs();
   const selectedAppId = useAtomValue(selectedAppIdAtom);
   const { start, cancel } = useGenerateImage();
@@ -112,7 +114,7 @@ export function ChatImageGenerationStrip({
                 <button
                   onClick={() => handleCancel(job.id)}
                   className="hover:bg-muted-foreground/20 rounded-full p-1.5 shrink-0"
-                  aria-label="Cancel generation"
+                  aria-label={t("imageGen.cancelGeneration")}
                 >
                   <X size={12} />
                 </button>
@@ -137,8 +139,8 @@ export function ChatImageGenerationStrip({
                   onClick={() => void handleRetry(job)}
                   disabled={retryingJobIds.has(job.id)}
                   className="hover:bg-muted-foreground/20 rounded-full p-1.5 shrink-0"
-                  aria-label="Retry generation"
-                  title="Retry"
+                  aria-label={t("imageGen.retryGeneration")}
+                  title={t("imageGen.retry")}
                 >
                   {retryingJobIds.has(job.id) ? (
                     <Loader2 size={12} className="animate-spin" />
@@ -149,7 +151,7 @@ export function ChatImageGenerationStrip({
                 <button
                   onClick={() => handleDismiss(job.id)}
                   className="hover:bg-muted-foreground/20 rounded-full p-1.5 shrink-0"
-                  aria-label="Dismiss"
+                  aria-label={t("imageGen.dismiss")}
                 >
                   <X size={12} />
                 </button>
@@ -175,7 +177,7 @@ export function ChatImageGenerationStrip({
                 <button
                   onClick={() => handleDismiss(job.id)}
                   className="hover:bg-muted-foreground/20 rounded-full p-1.5 shrink-0"
-                  aria-label="Dismiss"
+                  aria-label={t("imageGen.dismiss")}
                 >
                   <X size={12} />
                 </button>
@@ -186,8 +188,8 @@ export function ChatImageGenerationStrip({
         <button
           onClick={onGenerateImage}
           className="group flex items-center justify-center w-12 h-12 shrink-0 cursor-pointer"
-          aria-label="Generate another image"
-          title="Generate another image"
+          aria-label={t("imageGen.generateAnother")}
+          title={t("imageGen.generateAnother")}
         >
           <Plus
             size={18}

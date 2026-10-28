@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import {
   parseSubscriptionBillingError,
   SUBSCRIPTION_BILLING_ERRORS,
@@ -36,6 +37,7 @@ export function ChatErrorBox({
   onStartNewChat?: () => void;
   onSwitchToBuildMode?: () => void;
 }) {
+  const { t } = useTranslation("chat");
   const fallbackPrefix = "Fallbacks=[{";
   const normalizedError = error.includes(fallbackPrefix)
     ? error.split(fallbackPrefix)[0]
@@ -110,7 +112,7 @@ export function ChatErrorBox({
             href="https://dyad.sh/pro?utm_source=dyad-app&utm_medium=app&utm_campaign=rate-limit-error"
             variant="primary"
           >
-            Upgrade to Dyad Pro
+            {t("errorBox.upgradePro")}
           </ExternalLink>
 
           <ExternalLink href="https://dyad.sh/docs/help/ai-rate-limit">
@@ -129,7 +131,7 @@ export function ChatErrorBox({
         message={
           canSuggestFreeModel
             ? `Switch to the Free model for ${freeModelMessagesLimit} free messages per day, or add credits to continue.`
-            : "Add credits to continue."
+            : t("errorBox.addCredits")
         }
         action={SUBSCRIPTION_BILLING_ERRORS.OUT_OF_CREDITS.action}
         href={SUBSCRIPTION_BILLING_ERRORS.OUT_OF_CREDITS.url}
@@ -168,7 +170,7 @@ export function ChatErrorBox({
             href="https://dyad.sh/pro?utm_source=dyad-app&utm_medium=app&utm_campaign=free-agent-quota-exceeded"
             variant="primary"
           >
-            Upgrade to Dyad Pro
+            {t("errorBox.upgradePro")}
           </ExternalLink>
           {onSwitchToBuildMode && (
             <Button
@@ -226,7 +228,7 @@ export function ChatErrorBox({
               href="https://dyad.sh/pro?utm_source=dyad-app&utm_medium=app&utm_campaign=general-error"
               variant="primary"
             >
-              Upgrade to Dyad Pro
+              {t("errorBox.upgradePro")}
             </ExternalLink>
           )}
         {isDyadProEnabled && onStartNewChat && (
@@ -235,16 +237,16 @@ export function ChatErrorBox({
               onClick={onStartNewChat}
               className="cursor-pointer inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium shadow-sm focus:outline-none focus:ring-2 bg-blue-600 text-white hover:bg-blue-700 focus:ring-blue-500"
             >
-              <span>Start new chat</span>
+              <span>{t("errorBox.startNewChat")}</span>
               <MessageSquarePlus size={18} />
             </TooltipTrigger>
             <TooltipContent>
-              Starting a new chat can fix some issues
+              {t("errorBox.startNewChatHint")}
             </TooltipContent>
           </Tooltip>
         )}
         <ExternalLink href="https://www.dyad.sh/docs/faq">
-          Read docs
+          {t("errorBox.readDocs")}
         </ExternalLink>
       </div>
     </ChatErrorContainer>

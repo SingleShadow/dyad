@@ -376,16 +376,11 @@
     "versionCount": "版本 {{count}}"
   },
   "errorBox": {
-    "accessWithDyadPro": "使用 Dyad Pro 访问",
-    "orSwitchModel": "或切换到其他模型。",
-    "upgradeToDyadPro": "升级到 Dyad Pro",
-    "troubleshootingGuide": "故障排除指南",
-    "invalidProKey": "您似乎没有有效的 Dyad Pro 密钥。",
-    "today": "今天。",
-    "creditsUsed": "您本月的 Dyad AI 额度已用完。",
-    "reloadOrUpgrade": "重新加载或升级您的订阅",
-    "getMoreCredits": "获取更多 AI 额度",
-    "readDocs": "阅读文档"
+    "upgradePro": "升级到 Dyad Pro",
+    "startNewChat": "开始新对话",
+    "startNewChatHint": "新建对话有时能解决这些问题",
+    "readDocs": "阅读文档",
+    "addCredits": "充值额度以继续。"
   },
   "promo": {
     "proTrialText": "用 Dyad Pro 构建更多 —— 免费试用 7 天。",
@@ -537,5 +532,12 @@
     "attachAsContextHint": "使用场景示例：截取应用界面截图，指出 UI 问题",
     "uploadToCodebase": "上传文件到代码库",
     "uploadToCodebaseHint": "使用场景示例：添加一张图片用于你的应用"
+  },
+  "imageGen": {
+    "cancelGeneration": "取消生成",
+    "retryGeneration": "重试生成",
+    "retry": "重试",
+    "dismiss": "关闭",
+    "generateAnother": "再生成一张"
   }
 }

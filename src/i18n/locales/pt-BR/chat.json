@@ -373,16 +373,11 @@
     "versionCount": "Versão {{count}}"
   },
   "errorBox": {
-    "accessWithDyadPro": "Acessar com Dyad Pro",
-    "orSwitchModel": "ou mudar para outro modelo.",
-    "upgradeToDyadPro": "Atualizar para Dyad Pro",
-    "troubleshootingGuide": "Guia de solução de problemas",
-    "invalidProKey": "Parece que você não tem uma chave válida do Dyad Pro.",
-    "today": "hoje.",
-    "creditsUsed": "Você utilizou todos os seus créditos de IA do Dyad neste mês.",
-    "reloadOrUpgrade": "Recarregue ou atualize sua assinatura",
-    "getMoreCredits": "e obtenha mais créditos de IA",
-    "readDocs": "Ler documentação"
+    "upgradePro": "Upgrade to Dyad Pro",
+    "startNewChat": "Start new chat",
+    "startNewChatHint": "Starting a new chat can fix some issues",
+    "readDocs": "Read docs",
+    "addCredits": "Add credits to continue."
   },
   "promo": {
     "proTrialText": "Build more with Dyad Pro — free for 7 days.",
@@ -534,5 +529,12 @@
     "attachAsContextHint": "Example use case: screenshot of the app to point out a UI issue",
     "uploadToCodebase": "Upload file to codebase",
     "uploadToCodebaseHint": "Example use case: add an image to use for your app"
+  },
+  "imageGen": {
+    "cancelGeneration": "Cancel generation",
+    "retryGeneration": "Retry generation",
+    "retry": "Retry",
+    "dismiss": "Dismiss",
+    "generateAnother": "Generate another image"
   }
 }
