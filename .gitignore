@@ -122,3 +122,12 @@ storybook-static/
 eval-results/
 benchmark-results/
 benchmarks/code-explorer/repos/
+
+# --- local dev on this machine (see SETUP-LOCAL.md) ---
+.npm-cache/
+.electron-cache/
+.tmp-logs/
+.tmp-temp/
+.tmp-dl/
+.tmp-bootstrap/
+.tmp-check/
