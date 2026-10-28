@@ -291,24 +291,13 @@
     "envVarHelpText": "此密钥在应用外部设置。如果存在，仅在上方设置部分未配置密钥时使用。需要重启应用才能检测到更改。"
   },
   "azure": {
-    "configured": "Azure OpenAI 已配置",
-    "configuredDescription": "Dyad 将使用设置中保存的凭据来访问 Azure OpenAI 模型。",
-    "usingEnvVars": "使用环境变量",
-    "usingEnvVarsDescription": "AZURE_API_KEY 和 AZURE_RESOURCE_NAME 已设置。下方保存的值将覆盖它们。",
-    "configRequired": "需要配置 Azure OpenAI",
-    "configRequiredDescription": "请在下方提供您的 Azure 资源名称和 API 密钥，或配置 AZURE_API_KEY 和 AZURE_RESOURCE_NAME 环境变量。",
-    "resourceName": "资源名称",
-    "resourceNamePlaceholder": "your-azure-openai-resource",
-    "apiKey": "API 密钥",
-    "apiKeyPlaceholder": "输入您的 Azure OpenAI API 密钥",
-    "saveSettings": "保存设置",
-    "saved": "已保存",
-    "configNeeded": "需要配置",
-    "configNeededDescription": "Azure OpenAI 请求需要资源名称和 API 密钥。请在上方输入，或提供环境变量。",
-    "saveError": "保存错误",
-    "envVarsOptional": "环境变量（可选）",
-    "envVarsHelpText": "您可以继续通过环境变量配置 Azure。如果两个变量都存在且未保存设置，Dyad 将自动使用它们。",
-    "envVarsPrecedence": "设置中保存的值优先于环境变量。更改环境变量后请重启 Dyad。"
+    "saveFailed": "保存 Azure 设置失败",
+    "configuredTitle": "Azure OpenAI 已配置",
+    "configuredDesc": "Dyad 将使用设置中保存的凭据访问 Azure OpenAI 模型。",
+    "envTitle": "正在使用环境变量",
+    "envDesc": "已设置 AZURE_API_KEY 与 AZURE_RESOURCE_NAME。下方保存的值会覆盖它们。",
+    "requiredTitle": "需要配置 Azure OpenAI",
+    "requiredDesc": "请在下方填写 Azure 资源名与 API Key，或配置 AZURE_API_KEY 与 AZURE_RESOURCE_NAME 环境变量。"
   },
   "vertex": {
     "projectId": "项目 ID",

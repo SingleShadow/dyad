@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useEffect, useMemo, useState } from "react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -30,6 +31,7 @@ export function AzureConfiguration({
   envVars,
   updateSettings,
 }: AzureConfigurationProps) {
+  const { t } = useTranslation("settings");
   const existing =
     (settings?.providerSettings?.azure as AzureProviderSetting | undefined) ??
     {};
@@ -107,7 +109,7 @@ export function AzureConfiguration({
 
       setSaved(true);
     } catch (e: any) {
-      setError(e?.message || "Failed to save Azure settings");
+      setError(e?.message || t("azure.saveFailed"));
     } finally {
       setSaving(false);
     }
@@ -117,9 +119,9 @@ export function AzureConfiguration({
     if (hasSavedSettings) {
       return {
         variant: "default" as const,
-        title: "Azure OpenAI Configured",
+        title: t("azure.configuredTitle"),
         description:
-          "Dyad will use the credentials saved in Settings for Azure OpenAI models.",
+          t("azure.configuredDesc"),
         icon: KeyRound,
         titleClassName: "",
         descriptionClassName: "",
@@ -129,9 +131,9 @@ export function AzureConfiguration({
     if (usingEnvironmentOnly) {
       return {
         variant: "default" as const,
-        title: "Using Environment Variables",
+        title: t("azure.envTitle"),
         description:
-          "AZURE_API_KEY and AZURE_RESOURCE_NAME are set. Values saved below will override them.",
+          t("azure.envDesc"),
         icon: Info,
         titleClassName: "",
         descriptionClassName: "",
@@ -140,9 +142,9 @@ export function AzureConfiguration({
     }
     return {
       variant: "destructive" as const,
-      title: "Azure OpenAI Configuration Required",
+      title: t("azure.requiredTitle"),
       description:
-        "Provide your Azure resource name and API key below, or configure the AZURE_API_KEY and AZURE_RESOURCE_NAME environment variables.",
+        t("azure.requiredDesc"),
       icon: Info,
       titleClassName: "text-red-800 dark:text-red-400",
       descriptionClassName: "text-red-800 dark:text-red-400",

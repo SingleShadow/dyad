@@ -291,24 +291,13 @@
     "envVarHelpText": "이 키는 애플리케이션 외부에서 설정됩니다. 존재하는 경우, 위의 설정 섹션에 키가 설정되어 있지 않을 때만 사용됩니다. 변경 사항을 감지하려면 앱을 재시작해야 합니다."
   },
   "azure": {
-    "configured": "Azure OpenAI 설정 완료",
-    "configuredDescription": "Dyad는 Azure OpenAI 모델에 설정에 저장된 자격 증명을 사용합니다.",
-    "usingEnvVars": "환경 변수 사용 중",
-    "usingEnvVarsDescription": "AZURE_API_KEY와 AZURE_RESOURCE_NAME이 설정되어 있습니다. 아래에 저장된 값이 이를 재정의합니다.",
-    "configRequired": "Azure OpenAI 설정 필요",
-    "configRequiredDescription": "아래에 Azure 리소스 이름과 API 키를 제공하거나 AZURE_API_KEY와 AZURE_RESOURCE_NAME 환경 변수를 설정하세요.",
-    "resourceName": "리소스 이름",
-    "resourceNamePlaceholder": "your-azure-openai-resource",
-    "apiKey": "API 키",
-    "apiKeyPlaceholder": "Azure OpenAI API 키를 입력하세요",
-    "saveSettings": "설정 저장",
-    "saved": "저장됨",
-    "configNeeded": "설정 필요",
-    "configNeededDescription": "Azure OpenAI 요청에는 리소스 이름과 API 키가 모두 필요합니다. 위에 입력하거나 대신 환경 변수를 제공하세요.",
-    "saveError": "저장 오류",
-    "envVarsOptional": "환경 변수 (선택)",
-    "envVarsHelpText": "환경 변수를 통해 Azure를 계속 설정할 수 있습니다. 두 변수가 모두 있고 설정에 저장된 값이 없으면 Dyad가 자동으로 이를 사용합니다.",
-    "envVarsPrecedence": "설정에 저장된 값이 환경 변수보다 우선합니다. 환경 변수를 변경한 후에는 Dyad를 재시작하세요."
+    "saveFailed": "Failed to save Azure settings",
+    "configuredTitle": "Azure OpenAI Configured",
+    "configuredDesc": "Dyad will use the credentials saved in Settings for Azure OpenAI models.",
+    "envTitle": "Using Environment Variables",
+    "envDesc": "AZURE_API_KEY and AZURE_RESOURCE_NAME are set. Values saved below will override them.",
+    "requiredTitle": "Azure OpenAI Configuration Required",
+    "requiredDesc": "Provide your Azure resource name and API key below, or configure the AZURE_API_KEY and AZURE_RESOURCE_NAME environment variables."
   },
   "vertex": {
     "projectId": "프로젝트 ID",

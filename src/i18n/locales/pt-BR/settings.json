@@ -286,24 +286,13 @@
     "envVarHelpText": "Esta chave é definida fora do aplicativo. Se presente, ela será usada apenas se nenhuma chave estiver configurada na seção de Configurações acima. Requer reinicialização do app para detectar alterações."
   },
   "azure": {
-    "configured": "Azure OpenAI Configurado",
-    "configuredDescription": "O Dyad usará as credenciais salvas nas Configurações para os modelos Azure OpenAI.",
-    "usingEnvVars": "Usando Variáveis de Ambiente",
-    "usingEnvVarsDescription": "AZURE_API_KEY e AZURE_RESOURCE_NAME estão definidas. Os valores salvos abaixo as substituirão.",
-    "configRequired": "Configuração do Azure OpenAI Necessária",
-    "configRequiredDescription": "Forneça o nome do recurso Azure e a chave de API abaixo, ou configure as variáveis de ambiente AZURE_API_KEY e AZURE_RESOURCE_NAME.",
-    "resourceName": "Nome do Recurso",
-    "resourceNamePlaceholder": "seu-recurso-azure-openai",
-    "apiKey": "Chave de API",
-    "apiKeyPlaceholder": "Insira sua chave de API do Azure OpenAI",
-    "saveSettings": "Salvar Configurações",
-    "saved": "Salvo",
-    "configNeeded": "Configuração Necessária",
-    "configNeededDescription": "As requisições do Azure OpenAI exigem um nome de recurso e uma chave de API. Insira-os acima ou forneça as variáveis de ambiente.",
-    "saveError": "Erro ao Salvar",
-    "envVarsOptional": "Variáveis de Ambiente (opcional)",
-    "envVarsHelpText": "Você pode continuar configurando o Azure via variáveis de ambiente. Se ambas as variáveis estiverem presentes e nenhuma configuração estiver salva, o Dyad as usará automaticamente.",
-    "envVarsPrecedence": "Os valores salvos nas Configurações têm prioridade sobre as variáveis de ambiente. Reinicie o Dyad após alterar as variáveis de ambiente."
+    "saveFailed": "Failed to save Azure settings",
+    "configuredTitle": "Azure OpenAI Configured",
+    "configuredDesc": "Dyad will use the credentials saved in Settings for Azure OpenAI models.",
+    "envTitle": "Using Environment Variables",
+    "envDesc": "AZURE_API_KEY and AZURE_RESOURCE_NAME are set. Values saved below will override them.",
+    "requiredTitle": "Azure OpenAI Configuration Required",
+    "requiredDesc": "Provide your Azure resource name and API key below, or configure the AZURE_API_KEY and AZURE_RESOURCE_NAME environment variables."
   },
   "vertex": {
     "projectId": "ID do Projeto",
