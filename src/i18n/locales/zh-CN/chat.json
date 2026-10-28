@@ -539,5 +539,16 @@
     "retry": "重试",
     "dismiss": "关闭",
     "generateAnother": "再生成一张"
+  },
+  "versionPane": {
+    "addNote": "添加备注",
+    "restoreToVersion": "恢复到此版本",
+    "versionHistory": "版本历史",
+    "closePane": "关闭版本面板",
+    "searchVersions": "搜索版本",
+    "clearSearch": "清除搜索",
+    "noVersions": "暂无版本",
+    "restoring": "正在恢复…",
+    "restore": "恢复"
   }
 }

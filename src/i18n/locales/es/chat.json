@@ -537,5 +537,16 @@
     "retry": "Retry",
     "dismiss": "Dismiss",
     "generateAnother": "Generate another image"
+  },
+  "versionPane": {
+    "addNote": "Add note",
+    "restoreToVersion": "Restore to this version",
+    "versionHistory": "Version History",
+    "closePane": "Close version pane",
+    "searchVersions": "Search versions",
+    "clearSearch": "Clear search",
+    "noVersions": "No versions available",
+    "restoring": "Restoring...",
+    "restore": "Restore"
   }
 }

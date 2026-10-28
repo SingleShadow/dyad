@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useAtomValue } from "jotai";
 import { selectedAppIdAtom } from "@/atoms/appAtoms";
 import { useVersions } from "@/hooks/useVersions";
@@ -120,6 +121,7 @@ function VersionRow({
   onExpandNote,
   onRestoreVersion,
 }: VersionRowProps) {
+  const { t } = useTranslation("chat");
   const isRestoreDisabled =
     isRevertingVersion ||
     isCheckingOutVersion ||
@@ -300,7 +302,7 @@ function VersionRow({
                   className="mt-1 inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground"
                 >
                   <Pencil className="h-3 w-3" />
-                  <span>Add note</span>
+                  <span>{t("versionPane.addNote")}</span>
                 </button>
               )}
             </div>
@@ -317,7 +319,7 @@ function VersionRow({
                   selectedVersionId === version.oid && "visible",
                   isRestoreDisabled && "opacity-50 cursor-not-allowed",
                 )}
-                aria-label="Restore to this version"
+                aria-label={t("versionPane.restoreToVersion")}
                 title={
                   isRevertingVersion
                     ? "Restoring to this version..."
@@ -331,7 +333,7 @@ function VersionRow({
                 ) : (
                   <RotateCcw size={12} />
                 )}
-                <span>{isRevertingVersion ? "Restoring..." : "Restore"}</span>
+                <span>{isRevertingVersion ? t("versionPane.restoring") : t("versionPane.restore")}</span>
               </button>
             </div>
           </div>
@@ -342,6 +344,7 @@ function VersionRow({
 }
 
 export function VersionPane() {
+  const { t } = useTranslation("chat");
   const appId = useAtomValue(selectedAppIdAtom);
   const currentAppIdRef = useRef(appId);
   const previousAppIdRef = useRef(appId);
@@ -543,11 +546,11 @@ export function VersionPane() {
     return (
       <div className="h-full border-t border-2 border-border w-full flex flex-col">
         <div className="p-2 border-b border-border flex items-center justify-between">
-          <h2 className="text-base font-medium pl-2">Version History</h2>
+          <h2 className="text-base font-medium pl-2">{t("versionPane.versionHistory")}</h2>
           <button
             onClick={() => send({ type: "CLOSE" })}
             className="p-1 hover:bg-(--background-lightest) rounded-md"
-            aria-label="Close version pane"
+            aria-label={t("versionPane.closePane")}
           >
             <X size={20} />
           </button>
@@ -726,12 +729,12 @@ export function VersionPane() {
   return (
     <div className="h-full border-t border-2 border-border w-full flex flex-col">
       <div className="p-2 border-b border-border flex items-center justify-between">
-        <h2 className="text-base font-medium pl-2">Version History</h2>
+        <h2 className="text-base font-medium pl-2">{t("versionPane.versionHistory")}</h2>
         <div className="flex items-center gap-2">
           <button
             onClick={() => send({ type: "CLOSE" })}
             className="p-1 hover:bg-(--background-lightest) rounded-md  "
-            aria-label="Close version pane"
+            aria-label={t("versionPane.closePane")}
           >
             <X size={20} />
           </button>
@@ -745,7 +748,7 @@ export function VersionPane() {
               ref={searchInputRef}
               type="text"
               placeholder="Search versions..."
-              aria-label="Search versions"
+              aria-label={t("versionPane.searchVersions")}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="w-full rounded-md border border-input bg-transparent pl-8 pr-8 py-1.5 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
@@ -757,7 +760,7 @@ export function VersionPane() {
                   searchInputRef.current?.focus();
                 }}
                 className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
-                aria-label="Clear search"
+                aria-label={t("versionPane.clearSearch")}
               >
                 <X className="h-3.5 w-3.5" />
               </button>
@@ -792,7 +795,7 @@ export function VersionPane() {
       </div>
       <div className="flex-1 min-h-0">
         {versions.length === 0 ? (
-          <div className="p-4">No versions available</div>
+          <div className="p-4">{t("versionPane.noVersions")}</div>
         ) : filteredVersions.length === 0 ? (
           <div className="p-4 text-sm text-muted-foreground">
             {showFavoritesOnly && !searchQuery.trim()
