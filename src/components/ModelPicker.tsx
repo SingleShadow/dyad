@@ -26,6 +26,7 @@ import {
   DropdownMenuSubContent,
 } from "@/components/ui/dropdown-menu";
 import { useEffect, useState, type ReactNode } from "react";
+import { useTranslation } from "react-i18next";
 import { useNavigate } from "@tanstack/react-router";
 import { usePostHog } from "posthog-js/react";
 import { useLocalModels } from "@/hooks/useLocalModels";
@@ -182,6 +183,7 @@ function tierFor(dollarSigns: number | undefined): Tier {
 }
 
 export function ModelPicker() {
+  const { t } = useTranslation("chat");
   const { settings, updateSettings, loading: settingsLoading } = useSettings();
   const routerState = useRouterState();
   const isChatRoute = routerState.location.pathname === "/chat";
@@ -1584,7 +1586,7 @@ export function ModelPicker() {
             {getModelDisplayName() === "Auto" && (
               <>
                 <span className="text-xs text-muted-foreground/70">
-                  Model:
+                  {t("modelPicker.modelLabel")}
                 </span>{" "}
               </>
             )}

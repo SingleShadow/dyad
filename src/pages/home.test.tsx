@@ -138,7 +138,7 @@ describe("HomePage first-prompt projection", () => {
   it("opens the Pro page with home upgrade tracking from the upgrade button", () => {
     render(<HomePage />);
 
-    fireEvent.click(screen.getByRole("button", { name: "Upgrade to Pro" }));
+    fireEvent.click(screen.getByRole("button", { name: "upgradeToPro" }));
 
     expect(mocks.openExternalUrl).toHaveBeenCalledWith(
       "https://www.dyad.sh/pro?utm_source=dyad-app&utm_medium=app&utm_campaign=home-upgrade-to-pro",
@@ -150,7 +150,7 @@ describe("HomePage first-prompt projection", () => {
 
     render(<HomePage />);
 
-    expect(screen.queryByRole("button", { name: "Upgrade to Pro" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "upgradeToPro" })).toBeNull();
   });
 
   it("submits a captured payload to the machine", () => {
@@ -178,7 +178,7 @@ describe("HomePage first-prompt projection", () => {
   it("arms the setup detour with the same captured payload", () => {
     render(<HomePage />);
     fireEvent.click(
-      screen.getByRole("button", { name: /Connect AI to build/ }),
+      screen.getByRole("button", { name: "connectAiToBuild" }),
     );
 
     expect(mocks.send).toHaveBeenCalledWith({

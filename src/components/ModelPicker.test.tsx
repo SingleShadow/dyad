@@ -9,6 +9,14 @@ import {
 } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ModelPicker } from "./ModelPicker";
+
+vi.mock("react-i18next", () => ({
+  useTranslation: () => ({
+    t: (key: string) =>
+      ({ "modelPicker.modelLabel": "Model:" })[key] ?? key,
+  }),
+}));
+
 vi.mock("./SubscriptionModelMenu", () => ({
   SubscriptionModelMenu: ({ children }: { children: React.ReactNode }) =>
     children,

@@ -182,10 +182,10 @@ export default function HomePage() {
         <div className="w-full">
           <div className="mb-6 text-center">
             <h1 className="text-4xl font-semibold tracking-tight text-foreground">
-              What do you want to build?
+              {t("heroTitle")}
             </h1>
             <p className="mx-auto mt-3 max-w-2xl text-base leading-7 text-muted-foreground">
-              Describe your idea. Dyad will turn it into a working app.
+              {t("heroSubtitle")}
             </p>
             <div className="mt-4 flex justify-center gap-3">
               <ImportAppButton
@@ -203,7 +203,7 @@ export default function HomePage() {
                   }
                 >
                   <Sparkles aria-hidden="true" />
-                  Upgrade to Pro
+                  {t("upgradeToPro")}
                 </Button>
               )}
             </div>
@@ -240,8 +240,8 @@ export default function HomePage() {
                 >
                   <Zap aria-hidden="true" className="size-3.5" />
                   {hasConfiguredAiProvider
-                    ? "Manage AI setup"
-                    : "Connect AI to build — takes a minute"}
+                    ? t("manageAiSetup")
+                    : t("connectAiToBuild")}
                 </button>
               </div>
             )}
@@ -250,7 +250,7 @@ export default function HomePage() {
             {randomPrompts.map((item) => (
               <button
                 type="button"
-                key={item.label}
+                key={item.labelKey}
                 disabled={isCheckingProviders}
                 onClick={() => setInputValue(item.prompt)}
                 className="flex cursor-pointer items-center gap-2 rounded-full border border-border bg-background px-3.5 py-1.5 text-sm text-muted-foreground transition-colors hover:border-primary/30 hover:bg-accent hover:text-foreground disabled:cursor-default disabled:opacity-50"
@@ -258,7 +258,7 @@ export default function HomePage() {
                 <span aria-hidden="true" className="[&_svg]:size-4">
                   {item.icon}
                 </span>
-                {item.label}
+                {t(item.labelKey)}
               </button>
             ))}
             <button

@@ -13,6 +13,7 @@ import { providerSettingsRoute } from "@/routes/settings/providers/$provider";
 import { cn } from "@/lib/utils";
 import { useDeepLink } from "@/contexts/DeepLinkContext";
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { DyadProSuccessDialog } from "@/components/DyadProSuccessDialog";
 import { useTheme } from "@/contexts/ThemeContext";
 import { ipc } from "@/ipc/types";
@@ -35,6 +36,7 @@ import {
 import type { UserSettings } from "@/lib/schemas";
 
 export const TitleBar = () => {
+  const { t } = useTranslation("home");
   const [selectedAppId] = useAtom(selectedAppIdAtom);
   const selectedChatId = useAtomValue(selectedChatIdAtom);
   const { hasArmedPayload } = useFirstPromptSaga();
@@ -76,7 +78,7 @@ export const TitleBar = () => {
   ]);
 
   const selectedApp = apps.find((app) => app.id === selectedAppId);
-  const displayText = selectedApp ? selectedApp.name : "No app selected";
+  const displayText = selectedApp ? selectedApp.name : t("noAppSelected");
 
   const handleAppClick = () => {
     if (selectedApp) {
@@ -110,8 +112,8 @@ export const TitleBar = () => {
                   data-app-path={selectedApp?.path ?? ""}
                   aria-label={
                     selectedApp
-                      ? `Manage ${selectedApp.name}`
-                      : "No app selected"
+                      ? t("manageApp", { name: selectedApp.name })
+                      : t("noAppSelected")
                   }
                   variant="outline"
                   size="sm"
@@ -160,6 +162,7 @@ export const TitleBar = () => {
 };
 
 function WindowsControls() {
+  const { t } = useTranslation("home");
   const { isDarkMode } = useTheme();
 
   const minimizeWindow = () => {
@@ -179,7 +182,7 @@ function WindowsControls() {
       <button
         className="w-12 h-full flex items-center justify-center hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors"
         onClick={minimizeWindow}
-        aria-label="Minimize"
+        aria-label={t("minimize")}
       >
         <svg
           width="12"
@@ -198,7 +201,7 @@ function WindowsControls() {
       <button
         className="w-12 h-full flex items-center justify-center hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors"
         onClick={maximizeWindow}
-        aria-label="Maximize"
+        aria-label={t("maximize")}
       >
         <svg
           width="12"
@@ -219,7 +222,7 @@ function WindowsControls() {
       <button
         className="w-12 h-full flex items-center justify-center hover:bg-red-500 transition-colors"
         onClick={closeWindow}
-        aria-label="Close"
+        aria-label={t("closeWindow")}
       >
         <svg
           width="12"
@@ -244,6 +247,7 @@ export function DyadProButton({
 }: {
   isDyadProEnabled: boolean;
 }) {
+  const { t } = useTranslation("home");
   const { navigate } = useRouter();
   const { userBudget } = useUserBudgetInfo();
   return (
@@ -265,9 +269,9 @@ export function DyadProButton({
     >
       {isDyadProEnabled
         ? userBudget?.isTrial
-          ? "Pro Trial"
+          ? t("proTrial")
           : "Pro"
-        : "Pro (off)"}
+        : t("proOff")}
       {userBudget && isDyadProEnabled && (
         <AICreditStatus userBudget={userBudget} />
       )}
@@ -280,6 +284,7 @@ export function AICreditStatus({
 }: {
   userBudget: NonNullable<UserBudgetInfo>;
 }) {
+  const { t } = useTranslation("home");
   const total = Math.round(userBudget.totalCredits);
   const used = Math.round(userBudget.usedCredits);
   const remaining = Math.max(0, total - used);
@@ -297,13 +302,15 @@ export function AICreditStatus({
       <TooltipContent>
         <div className="flex flex-col gap-0.5 text-xs">
           <p className="font-medium">
-            {remaining.toLocaleString()} of {total.toLocaleString()} credits
-            remaining
+            {t("creditsRemaining", {
+              remaining: remaining.toLocaleString(),
+              total: total.toLocaleString(),
+            })}
           </p>
-          {resetDate && <p className="opacity-80">Resets on {resetDate}</p>}
-          <p className="opacity-60">
-            Note: credit status may take a moment to update.
-          </p>
+          {resetDate && (
+            <p className="opacity-80">{t("creditsResetsOn", { date: resetDate })}</p>
+          )}
+          <p className="opacity-60">{t("creditsNote")}</p>
         </div>
       </TooltipContent>
     </Tooltip>
