@@ -1056,5 +1056,22 @@
     "connectAndDeploy": "连接并部署",
     "noDeploymentYet": "尚未部署",
     "statusUnavailable": "部署状态不可用"
+  },
+  "addPlugin": {
+    "title": "添加插件",
+    "name": "名称",
+    "namePlaceholder": "我的 MCP 服务",
+    "transport": "传输方式",
+    "command": "命令",
+    "commandPlaceholder": "node",
+    "args": "参数",
+    "argsPlaceholder": "path/to/mcp-server.js --flag",
+    "url": "URL",
+    "urlPlaceholder": "http://localhost:3000",
+    "useOauth": "使用 OAuth",
+    "oauthClientId": "OAuth Client ID",
+    "oauthClientSecret": "OAuth Client Secret",
+    "adding": "正在添加…",
+    "addPlugin": "添加插件"
   }
 }

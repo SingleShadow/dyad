@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
@@ -75,6 +76,7 @@ export function AddPluginDialog({
     opts: { wantsOAuth: boolean },
   ) => Promise<void>;
 }) {
+  const { t } = useTranslation("home");
   const navigate = useNavigate();
   const { createServer } = useMcp();
   const [name, setName] = useState("");
@@ -219,7 +221,7 @@ export function AddPluginDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[85vh] w-[calc(100vw-2rem)] overflow-y-auto sm:max-w-3xl">
         <DialogHeader>
-          <DialogTitle>Add Plugin</DialogTitle>
+          <DialogTitle>{t("addPlugin.title")}</DialogTitle>
           <DialogDescription>
             Connect an MCP server to give the AI new tools.
           </DialogDescription>
@@ -228,15 +230,15 @@ export function AddPluginDialog({
         <div className="space-y-2">
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-2">
-              <Label>Name</Label>
+              <Label>{t("addPlugin.name")}</Label>
               <Input
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                placeholder="My MCP Server"
+                placeholder={t("addPlugin.namePlaceholder")}
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="mcp-transport-select">Transport</Label>
+              <Label htmlFor="mcp-transport-select">{t("addPlugin.transport")}</Label>
               <select
                 id="mcp-transport-select"
                 data-testid="mcp-transport-select"
@@ -251,19 +253,19 @@ export function AddPluginDialog({
             {transport === "stdio" && (
               <>
                 <div className="space-y-2">
-                  <Label>Command</Label>
+                  <Label>{t("addPlugin.command")}</Label>
                   <Input
                     value={command}
                     onChange={(e) => setCommand(e.target.value)}
-                    placeholder="node"
+                    placeholder={t("addPlugin.commandPlaceholder")}
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label>Args</Label>
+                  <Label>{t("addPlugin.args")}</Label>
                   <Input
                     value={args}
                     onChange={(e) => setArgs(e.target.value)}
-                    placeholder="path/to/mcp-server.js --flag"
+                    placeholder={t("addPlugin.argsPlaceholder")}
                   />
                 </div>
               </>
@@ -271,21 +273,21 @@ export function AddPluginDialog({
             {transport === "http" && (
               <>
                 <div className="col-span-2 space-y-2">
-                  <Label>URL</Label>
+                  <Label>{t("addPlugin.url")}</Label>
                   <Input
                     value={url}
                     onChange={(e) => setUrl(e.target.value)}
-                    placeholder="http://localhost:3000"
+                    placeholder={t("addPlugin.urlPlaceholder")}
                   />
                 </div>
                 <div className="col-span-2">
                   <div className="flex items-center gap-2">
                     <Switch
-                      aria-label="Use OAuth"
+                      aria-label={t("addPlugin.useOauth")}
                       checked={oauthEnabled}
                       onCheckedChange={setOauthEnabled}
                     />
-                    <Label>Use OAuth</Label>
+                    <Label>{t("addPlugin.useOauth")}</Label>
                   </div>
                   <div className="ml-10 mt-1 text-xs text-muted-foreground">
                     Required for most remote servers.
@@ -310,7 +312,7 @@ export function AddPluginDialog({
                         </AccordionTrigger>
                         <AccordionContent className="space-y-3 px-1">
                           <div className="space-y-2">
-                            <Label>OAuth Client ID</Label>
+                            <Label>{t("addPlugin.oauthClientId")}</Label>
                             <div className="text-xs text-muted-foreground">
                               If the MCP server's setup requires you to register
                               an app, paste the Client ID of your app here.
@@ -323,7 +325,7 @@ export function AddPluginDialog({
                             />
                           </div>
                           <div className="space-y-2">
-                            <Label>OAuth Client Secret</Label>
+                            <Label>{t("addPlugin.oauthClientSecret")}</Label>
                             <div className="text-xs text-muted-foreground">
                               Include this only if the MCP server gave you a
                               secret alongside the Client ID.
@@ -379,7 +381,7 @@ export function AddPluginDialog({
           </div>
           <div>
             <Button onClick={onCreate} disabled={!name.trim() || isAdding}>
-              {isAdding ? "Adding…" : "Add Plugin"}
+              {isAdding ? t("addPlugin.adding") : t("addPlugin.addPlugin")}
             </Button>
           </div>
         </div>

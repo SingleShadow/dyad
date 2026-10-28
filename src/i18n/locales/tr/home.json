@@ -1056,5 +1056,22 @@
     "connectAndDeploy": "Connect and Deploy",
     "noDeploymentYet": "No deployment yet",
     "statusUnavailable": "Deployment status unavailable"
+  },
+  "addPlugin": {
+    "title": "Add Plugin",
+    "name": "Name",
+    "namePlaceholder": "My MCP Server",
+    "transport": "Transport",
+    "command": "Command",
+    "commandPlaceholder": "node",
+    "args": "Args",
+    "argsPlaceholder": "path/to/mcp-server.js --flag",
+    "url": "URL",
+    "urlPlaceholder": "http://localhost:3000",
+    "useOauth": "Use OAuth",
+    "oauthClientId": "OAuth Client ID",
+    "oauthClientSecret": "OAuth Client Secret",
+    "adding": "Adding…",
+    "addPlugin": "Add Plugin"
   }
 }
