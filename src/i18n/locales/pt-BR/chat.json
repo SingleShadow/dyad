@@ -507,5 +507,15 @@
       "text": "Follow Dyad on X for build tips and release updates.",
       "cta": "Follow @dyad_sh"
     }
+  },
+  "questionnaire": {
+    "freeText": "Free text",
+    "singleChoice": "Single choice",
+    "multipleChoice": "Multiple choice",
+    "answered": "{{count}} answered",
+    "questions": "Questions",
+    "answer": "Answer",
+    "collapse": "Collapse questionnaire",
+    "expand": "Expand questionnaire"
   }
 }

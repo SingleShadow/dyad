@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import React, { useMemo, useState } from "react";
 import {
   ChevronLeft,
@@ -34,22 +35,31 @@ function parseQAEntries(content: string): QAEntry[] {
   return entries;
 }
 
-const TYPE_META: Record<string, { icon: React.ReactNode; label: string }> = {
+type QuestionnaireLabelKey =
+  | "questionnaire.freeText"
+  | "questionnaire.singleChoice"
+  | "questionnaire.multipleChoice";
+
+const TYPE_META: Record<
+  string,
+  { icon: React.ReactNode; labelKey: QuestionnaireLabelKey }
+> = {
   text: {
     icon: <MessageSquareText size={12} />,
-    label: "Free text",
+    labelKey: "questionnaire.freeText",
   },
   radio: {
     icon: <CircleDot size={12} />,
-    label: "Single choice",
+    labelKey: "questionnaire.singleChoice",
   },
   checkbox: {
     icon: <ListChecks size={12} />,
-    label: "Multiple choice",
+    labelKey: "questionnaire.multipleChoice",
   },
 };
 
 export function DyadQuestionnaire({ children }: DyadQuestionnaireProps) {
+  const { t } = useTranslation("chat");
   const [currentIndex, setCurrentIndex] = useState(0);
 
   const entries = useMemo(
@@ -74,7 +84,7 @@ export function DyadQuestionnaire({ children }: DyadQuestionnaireProps) {
             Questionnaire Responses
           </span>
           <span className="flex items-center text-xs text-primary px-2 py-0.5 bg-primary/10 rounded-md font-medium">
-            {entries.length} answered
+            {t("questionnaire.answered", { count: entries.length })}
           </span>
         </div>
         <CheckCircle2 className="size-4 text-green-600 dark:text-green-500 shrink-0" />
@@ -89,7 +99,7 @@ export function DyadQuestionnaire({ children }: DyadQuestionnaireProps) {
               {meta && (
                 <span className="inline-flex items-center gap-1 text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
                   {meta.icon}
-                  {meta.label}
+                  {t(meta.labelKey)}
                 </span>
               )}
             </div>

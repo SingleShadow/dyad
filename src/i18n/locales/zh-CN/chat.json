@@ -510,5 +510,15 @@
       "text": "在 X 上关注 Dyad，获取构建技巧与版本动态。",
       "cta": "关注 @dyad_sh"
     }
+  },
+  "questionnaire": {
+    "freeText": "自由文本",
+    "singleChoice": "单选",
+    "multipleChoice": "多选",
+    "answered": "已回答 {{count}} 题",
+    "questions": "问题",
+    "answer": "回答",
+    "collapse": "收起问卷",
+    "expand": "展开问卷"
   }
 }
