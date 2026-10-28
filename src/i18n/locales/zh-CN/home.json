@@ -1142,5 +1142,18 @@
     "generationMode": "生成模式",
     "inspired": "灵感启发",
     "modelSelection": "模型选择"
+  },
+  "proTrialDialog": {
+    "creditsTitle": "50 个 AI 额度",
+    "creditsDesc": "立即开始构建",
+    "agentTitle": "Agent 模式",
+    "agentDesc": "用 AI 自动调试错误",
+    "featuresTitle": "Pro 功能",
+    "featuresDesc": "AI 主题、可视化编辑等",
+    "title": "解锁 Dyad Pro",
+    "subtitle": "立即开始 7 天免费试用",
+    "startTrial": "开始免费试用",
+    "learnMore": "了解 Pro 的更多信息",
+    "finePrint": "随时可取消。免费试用仅限首次使用的用户。"
   }
 }

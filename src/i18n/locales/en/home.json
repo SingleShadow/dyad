@@ -1142,5 +1142,18 @@
     "generationMode": "Generation Mode",
     "inspired": "Inspired",
     "modelSelection": "Model Selection"
+  },
+  "proTrialDialog": {
+    "creditsTitle": "50 AI Credits",
+    "creditsDesc": "Start building right away",
+    "agentTitle": "Agent Mode",
+    "agentDesc": "Automatically debug errors with AI",
+    "featuresTitle": "Pro Features",
+    "featuresDesc": "AI themes, visual editing & more",
+    "title": "Unlock Dyad Pro",
+    "subtitle": "Start your free 7-day trial today",
+    "startTrial": "Start Free Trial",
+    "learnMore": "Learn more about Pro",
+    "finePrint": "Cancel anytime. Free trial for first-time customers only."
   }
 }
