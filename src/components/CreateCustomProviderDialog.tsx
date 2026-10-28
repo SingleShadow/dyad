@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import React, { useState, useEffect } from "react";
 import {
   Dialog,
@@ -26,6 +27,7 @@ export function CreateCustomProviderDialog({
   onSuccess,
   editingProvider = null,
 }: CreateCustomProviderDialogProps) {
+  const { t } = useTranslation("settings");
   const [id, setId] = useState("");
   const [name, setName] = useState("");
   const [apiBaseUrl, setApiBaseUrl] = useState("");
@@ -108,23 +110,23 @@ export function CreateCustomProviderDialog({
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>
-            {isEditMode ? "Edit Custom Provider" : "Add Custom Provider"}
+            {isEditMode ? t("customProvider.editTitle") : t("customProvider.addTitle")}
           </DialogTitle>
           <DialogDescription>
             {isEditMode
-              ? "Update your custom language model provider configuration."
-              : "Connect to a custom language model provider API."}
+              ? t("customProvider.editDescription")
+              : t("customProvider.addDescription")}
           </DialogDescription>
         </DialogHeader>
 
         <form onSubmit={handleSubmit} className="space-y-4 pt-4">
           <div className="space-y-2">
-            <Label htmlFor="id">Provider ID</Label>
+            <Label htmlFor="id">{t("customProvider.providerId")}</Label>
             <Input
               id="id"
               value={id}
               onChange={(e) => setId(e.target.value)}
-              placeholder="E.g., my-provider"
+              placeholder={t("customProvider.providerIdPlaceholder")}
               required
               disabled={isLoading || isEditMode}
             />
@@ -134,12 +136,12 @@ export function CreateCustomProviderDialog({
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="name">Display Name</Label>
+            <Label htmlFor="name">{t("customProvider.displayName")}</Label>
             <Input
               id="name"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="E.g., My Provider"
+              placeholder={t("customProvider.displayNamePlaceholder")}
               required
               disabled={isLoading}
             />
@@ -149,12 +151,12 @@ export function CreateCustomProviderDialog({
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="apiBaseUrl">API Base URL</Label>
+            <Label htmlFor="apiBaseUrl">{t("customProvider.apiBaseUrl")}</Label>
             <Input
               id="apiBaseUrl"
               value={apiBaseUrl}
               onChange={(e) => setApiBaseUrl(e.target.value)}
-              placeholder="E.g., https://api.example.com/v1"
+              placeholder={t("customProvider.apiBaseUrlPlaceholder")}
               required
               disabled={isLoading}
             />
@@ -164,12 +166,12 @@ export function CreateCustomProviderDialog({
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="envVarName">Environment Variable (Optional)</Label>
+            <Label htmlFor="envVarName">{t("customProvider.envVar")}</Label>
             <Input
               id="envVarName"
               value={envVarName}
               onChange={(e) => setEnvVarName(e.target.value)}
-              placeholder="E.g., MY_PROVIDER_API_KEY"
+              placeholder={t("customProvider.envVarPlaceholder")}
               disabled={isLoading}
             />
             <p className="text-xs text-muted-foreground">
@@ -193,7 +195,7 @@ export function CreateCustomProviderDialog({
               onClick={handleClose}
               disabled={isLoading}
             >
-              Cancel
+              {t("customProvider.cancel")}
             </Button>
             <Button type="submit" disabled={isLoading}>
               {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
@@ -202,8 +204,8 @@ export function CreateCustomProviderDialog({
                   ? "Updating..."
                   : "Adding..."
                 : isEditMode
-                  ? "Update Provider"
-                  : "Add Provider"}
+                  ? t("customProvider.updateProvider")
+                  : t("customProvider.addProvider")}
             </Button>
           </div>
         </form>
