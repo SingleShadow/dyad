@@ -124,16 +124,16 @@
     "failedCreateTheme": "테마 생성 실패: {{error}}"
   },
   "editTheme": {
-    "title": "테마 편집",
-    "description": "사용자 지정 테마 설정과 프롬프트를 수정합니다.",
-    "themeName": "테마 이름",
-    "themeNamePlaceholder": "테마 이름",
-    "descriptionOptional": "설명 (선택)",
-    "descriptionPlaceholder": "테마에 대한 간단한 설명",
-    "themePrompt": "테마 프롬프트",
-    "themePromptPlaceholder": "테마 시스템 프롬프트 입력...",
-    "themeUpdated": "테마가 업데이트되었습니다",
-    "failedUpdateTheme": "테마 업데이트 실패: {{error}}"
+    "title": "Edit Theme",
+    "description": "Modify your custom theme settings and prompt.",
+    "nameLabel": "Theme Name",
+    "namePlaceholder": "Theme name",
+    "descriptionLabel": "Description (optional)",
+    "descriptionPlaceholder": "A brief description of your theme",
+    "promptLabel": "System Prompt",
+    "promptPlaceholder": "Enter your theme system prompt...",
+    "cancel": "Cancel",
+    "save": "Save"
   },
   "prompt": {
     "newPrompt": "새 프롬프트",

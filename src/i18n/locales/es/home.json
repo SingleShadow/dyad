@@ -128,16 +128,16 @@
     "failedCreateTheme": "Error al crear el tema: {{error}}"
   },
   "editTheme": {
-    "title": "Editar Tema",
-    "description": "Modifica la configuración y el prompt de tu tema personalizado.",
-    "themeName": "Nombre del Tema",
-    "themeNamePlaceholder": "Nombre del tema",
-    "descriptionOptional": "Descripción (opcional)",
-    "descriptionPlaceholder": "Una breve descripción de tu tema",
-    "themePrompt": "Prompt del Tema",
-    "themePromptPlaceholder": "Introduce el prompt del sistema de tu tema...",
-    "themeUpdated": "Tema actualizado con éxito",
-    "failedUpdateTheme": "Error al actualizar el tema: {{error}}"
+    "title": "Edit Theme",
+    "description": "Modify your custom theme settings and prompt.",
+    "nameLabel": "Theme Name",
+    "namePlaceholder": "Theme name",
+    "descriptionLabel": "Description (optional)",
+    "descriptionPlaceholder": "A brief description of your theme",
+    "promptLabel": "System Prompt",
+    "promptPlaceholder": "Enter your theme system prompt...",
+    "cancel": "Cancel",
+    "save": "Save"
   },
   "prompt": {
     "newPrompt": "Nuevo Prompt",

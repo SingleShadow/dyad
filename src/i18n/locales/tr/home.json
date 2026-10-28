@@ -128,16 +128,16 @@
     "failedCreateTheme": "Tema oluşturulamadı: {{error}}"
   },
   "editTheme": {
-    "title": "Temayı Düzenle",
-    "description": "Özel tema ayarlarınızı ve isteminizi değiştirin.",
-    "themeName": "Tema Adı",
-    "themeNamePlaceholder": "Tema adı",
-    "descriptionOptional": "Açıklama (isteğe bağlı)",
-    "descriptionPlaceholder": "Temanızın kısa açıklaması",
-    "themePrompt": "Tema İstemi",
-    "themePromptPlaceholder": "Tema sistem isteminizi girin...",
-    "themeUpdated": "Tema başarıyla güncellendi",
-    "failedUpdateTheme": "Tema güncellenemedi: {{error}}"
+    "title": "Edit Theme",
+    "description": "Modify your custom theme settings and prompt.",
+    "nameLabel": "Theme Name",
+    "namePlaceholder": "Theme name",
+    "descriptionLabel": "Description (optional)",
+    "descriptionPlaceholder": "A brief description of your theme",
+    "promptLabel": "System Prompt",
+    "promptPlaceholder": "Enter your theme system prompt...",
+    "cancel": "Cancel",
+    "save": "Save"
   },
   "prompt": {
     "newPrompt": "Yeni İstem",

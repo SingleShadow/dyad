@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useState, useEffect, useRef } from "react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -33,6 +34,7 @@ export function EditThemeDialog({
   onUpdateTheme,
   trigger,
 }: EditThemeDialogProps) {
+  const { t } = useTranslation("home");
   const [open, setOpen] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [draft, setDraft] = useState({
@@ -128,19 +130,19 @@ export function EditThemeDialog({
       )}
       <DialogContent className="max-w-2xl max-h-[85vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>Edit Theme</DialogTitle>
+          <DialogTitle>{t("editTheme.title")}</DialogTitle>
           <DialogDescription>
-            Modify your custom theme settings and prompt.
+            {t("editTheme.description")}
           </DialogDescription>
         </DialogHeader>
         <div className="space-y-4 mt-4">
           <div className="space-y-2">
             <label htmlFor="edit-theme-name" className="text-sm font-medium">
-              Theme Name
+              {t("editTheme.nameLabel")}
             </label>
             <Input
               id="edit-theme-name"
-              placeholder="Theme name"
+              placeholder={t("editTheme.namePlaceholder")}
               value={draft.name}
               onChange={(e) =>
                 setDraft((d) => ({ ...d, name: e.target.value }))
@@ -152,11 +154,11 @@ export function EditThemeDialog({
               htmlFor="edit-theme-description"
               className="text-sm font-medium"
             >
-              Description (optional)
+              {t("editTheme.descriptionLabel")}
             </label>
             <Input
               id="edit-theme-description"
-              placeholder="A brief description of your theme"
+              placeholder={t("editTheme.descriptionPlaceholder")}
               value={draft.description}
               onChange={(e) =>
                 setDraft((d) => ({ ...d, description: e.target.value }))
@@ -170,7 +172,7 @@ export function EditThemeDialog({
             <Textarea
               id="edit-theme-prompt"
               ref={textareaRef}
-              placeholder="Enter your theme system prompt..."
+              placeholder={t("editTheme.promptPlaceholder")}
               value={draft.prompt}
               onChange={(e) => {
                 setDraft((d) => ({ ...d, prompt: e.target.value }));
@@ -183,7 +185,7 @@ export function EditThemeDialog({
         </div>
         <DialogFooter className="mt-4">
           <Button variant="outline" onClick={handleCancel} disabled={isSaving}>
-            Cancel
+            {t("editTheme.cancel")}
           </Button>
           <Button
             onClick={handleSave}
@@ -196,7 +198,7 @@ export function EditThemeDialog({
               </>
             ) : (
               <>
-                <Save className="mr-2 h-4 w-4" /> Save
+                <Save className="mr-2 h-4 w-4" /> {t("editTheme.save")}
               </>
             )}
           </Button>

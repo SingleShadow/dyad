@@ -129,15 +129,15 @@
   },
   "editTheme": {
     "title": "编辑主题",
-    "description": "修改您的自定义主题设置和提示词。",
-    "themeName": "主题名称",
-    "themeNamePlaceholder": "主题名称",
-    "descriptionOptional": "描述（可选）",
-    "descriptionPlaceholder": "您的主题的简要描述",
-    "themePrompt": "主题提示词",
-    "themePromptPlaceholder": "输入您的主题系统提示词...",
-    "themeUpdated": "主题更新成功",
-    "failedUpdateTheme": "更新主题失败：{{error}}"
+    "description": "修改自定义主题的设置与提示词。",
+    "nameLabel": "主题名称",
+    "namePlaceholder": "主题名称",
+    "descriptionLabel": "描述（可选）",
+    "descriptionPlaceholder": "简要描述你的主题",
+    "promptLabel": "系统提示词",
+    "promptPlaceholder": "输入你的主题系统提示词…",
+    "cancel": "取消",
+    "save": "保存"
   },
   "prompt": {
     "newPrompt": "新建提示词",

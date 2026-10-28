@@ -130,14 +130,14 @@
   "editTheme": {
     "title": "Edit Theme",
     "description": "Modify your custom theme settings and prompt.",
-    "themeName": "Theme Name",
-    "themeNamePlaceholder": "Theme name",
-    "descriptionOptional": "Description (optional)",
+    "nameLabel": "Theme Name",
+    "namePlaceholder": "Theme name",
+    "descriptionLabel": "Description (optional)",
     "descriptionPlaceholder": "A brief description of your theme",
-    "themePrompt": "Theme Prompt",
-    "themePromptPlaceholder": "Enter your theme system prompt...",
-    "themeUpdated": "Theme updated successfully",
-    "failedUpdateTheme": "Failed to update theme: {{error}}"
+    "promptLabel": "System Prompt",
+    "promptPlaceholder": "Enter your theme system prompt...",
+    "cancel": "Cancel",
+    "save": "Save"
   },
   "prompt": {
     "newPrompt": "New Prompt",
