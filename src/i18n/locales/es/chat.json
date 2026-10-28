@@ -386,26 +386,11 @@
     "readDocs": "Leer documentación"
   },
   "promo": {
-    "tiredOfWaiting": "¿Cansado de esperar a la IA?",
-    "getDyadPro": "Consigue Dyad Pro",
-    "fasterEdits": "para ediciones más rápidas con Turbo Edits.",
-    "saveOnCosts": "Ahorra hasta 3 veces en costos de IA con",
-    "debuggingLoop": "¿Atrapado en un bucle de depuración? Prueba un modelo diferente.",
-    "joinBuilders": "Únete a más de 600 desarrolladores en el",
-    "dyadSubreddit": "Subreddit de Dyad",
-    "foundBug": "¿Encontraste un error? Haz clic en Ayuda > Informar de un error",
-    "reportBadResponse": "¿Quieres reportar una mala respuesta de la IA? Sube el chat haciendo clic en Ayuda",
-    "watch": "Ver",
-    "creatorBuildApp": "al creador de Dyad construir una app bíblica paso a paso",
-    "gettingStuck": "¿Te estás atascando? Lee nuestros",
-    "debuggingTips": "consejos de depuración",
-    "advancedTip": "Consejo avanzado: Personaliza tus",
-    "aiRules": "reglas de IA",
-    "keepFocused": "¿Quieres mantener enfocada a la IA? Inicia un nuevo chat.",
-    "whatsNext": "¿Quieres saber qué sigue? Echa un vistazo a nuestra",
-    "roadmap": "hoja de ruta",
-    "likeDyad": "¿Te gusta Dyad? Dale una estrella en",
-    "gitHub": "GitHub"
+    "proTrialText": "Build more with Dyad Pro — free for 7 days.",
+    "startFreeTrial": "Start Free Trial",
+    "agentModeText": "Let Dyad Pro fix bugs with Agent mode.",
+    "getDyadPro": "Get Dyad Pro",
+    "cycle": "Cycle promo message"
   },
   "consent": {
     "toolWantsToRun": "La herramienta quiere ejecutarse",
@@ -453,5 +438,75 @@
     "sending": "Enviando...",
     "send": "Enviar {{count}}"
   },
-  "safetyReviewUnavailable": "Revisión de seguridad no disponible"
+  "safetyReviewUnavailable": "Revisión de seguridad no disponible",
+  "queue": {
+    "edit": "Edit",
+    "moveUp": "Move up",
+    "moveDown": "Move down",
+    "delete": "Delete",
+    "rejectAndDelete": "Reject and delete",
+    "collapse": "Collapse",
+    "expand": "Expand",
+    "paused": "Paused",
+    "queued": "{{count}} Queued",
+    "willSendAfterError": "will send after a successful response",
+    "willSendAfterResponse": "will send after current response",
+    "readyToSend": "ready to send",
+    "resumeQueue": "Resume queue",
+    "pauseQueue": "Pause queue"
+  },
+  "tokenBar": {
+    "title": "Token Usage Breakdown",
+    "messageHistory": "Message History",
+    "codebase": "Codebase",
+    "mentionedApps": "Mentioned Apps",
+    "systemPrompt": "System Prompt",
+    "tools": "Tools",
+    "attachments": "Attachments",
+    "total": "Total",
+    "currentInput": "Current Input",
+    "failedToCount": "Failed to count tokens"
+  },
+  "promoMessages": {
+    "pro-trial": {
+      "text": "Build more with Dyad Pro — free for 7 days.",
+      "cta": "Start Free Trial"
+    },
+    "agent-mode": {
+      "text": "Let Dyad Pro fix bugs with Agent mode.",
+      "cta": "Get Dyad Pro"
+    },
+    "custom-theme": {
+      "text": "Give your app a unique look with AI theme generator.",
+      "cta": "Get Dyad Pro"
+    },
+    "speech-to-text": {
+      "text": "Tired of typing? Talk to Dyad with your voice.",
+      "cta": "Get Dyad Pro"
+    },
+    "web-search": {
+      "text": "Let Dyad use the web for fresh information and better builds.",
+      "cta": "Get Dyad Pro"
+    },
+    "pro-tools": {
+      "text": "Recreate a website with Dyad Pro.",
+      "cta": "Unlock Dyad Pro"
+    },
+    "all-models": {
+      "text": "Access all the leading AI models in one subscription.",
+      "cta": "Get Dyad Pro"
+    },
+    "github-star": {
+      "text": "Enjoying Dyad? Star us on GitHub.",
+      "cta": "Star on GitHub"
+    },
+    "reddit": {
+      "text": "Join 4000+ builders in the Dyad subreddit.",
+      "cta": "Join r/dyadbuilders"
+    },
+    "follow-x": {
+      "text": "Follow Dyad on X for build tips and release updates.",
+      "cta": "Follow @dyad_sh"
+    }
+  }
 }

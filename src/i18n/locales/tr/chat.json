@@ -386,26 +386,11 @@
     "readDocs": "Belgeleri okuyun"
   },
   "promo": {
-    "tiredOfWaiting": "AI'yı beklemekten yoruldunuz mu?",
-    "getDyadPro": "Dyad Pro'yu Edinin",
-    "fasterEdits": "Turbo Edits ile daha hızlı düzenlemeler için.",
-    "saveOnCosts": "AI maliyetlerinden 3 kata kadar tasarruf edin:",
-    "debuggingLoop": "Hata ayıklama döngüsünde mi takıldınız? Farklı bir model deneyin.",
-    "joinBuilders": "600'den fazla geliştiriciye katılın:",
-    "dyadSubreddit": "Dyad subreddit",
-    "foundBug": "Bir hata mı buldunuz? Yardım > Hata Bildir'e tıklayın",
-    "reportBadResponse": "Kötü bir AI yanıtı mı bildirmek istiyorsunuz? Yardım'a tıklayarak sohbeti yükleyin",
-    "watch": "İzleyin",
-    "creatorBuildApp": "Dyad'ın yaratıcısı adım adım bir İncil uygulaması yapıyor",
-    "gettingStuck": "Takıldınız mı? Şunu okuyun:",
-    "debuggingTips": "hata ayıklama ipuçları",
-    "advancedTip": "İleri düzey ipucu: Şunu özelleştirin:",
-    "aiRules": "AI kuralları",
-    "keepFocused": "AI'yı odakta tutmak ister misiniz? Yeni bir sohbet başlatın.",
-    "whatsNext": "Sırada ne var bilmek ister misiniz? Şuna göz atın:",
-    "roadmap": "yol haritası",
-    "likeDyad": "Dyad'ı beğendiniz mi? Yıldız verin:",
-    "gitHub": "GitHub"
+    "proTrialText": "Build more with Dyad Pro — free for 7 days.",
+    "startFreeTrial": "Start Free Trial",
+    "agentModeText": "Let Dyad Pro fix bugs with Agent mode.",
+    "getDyadPro": "Get Dyad Pro",
+    "cycle": "Cycle promo message"
   },
   "consent": {
     "toolWantsToRun": "Araç çalıştırmak istiyor",
@@ -455,5 +440,75 @@
   },
   "cancellationRemovingTestDatabase": "Geçici test veritabanı kaldırılıyor. Bu işlem biraz zaman alabilir.",
   "cancellationCleaningTestSandbox": "Bu çalıştırmanın test ortamı ve verileri temizleniyor.",
-  "safetyReviewUnavailable": "Güvenlik incelemesi kullanılamıyor"
+  "safetyReviewUnavailable": "Güvenlik incelemesi kullanılamıyor",
+  "queue": {
+    "edit": "Edit",
+    "moveUp": "Move up",
+    "moveDown": "Move down",
+    "delete": "Delete",
+    "rejectAndDelete": "Reject and delete",
+    "collapse": "Collapse",
+    "expand": "Expand",
+    "paused": "Paused",
+    "queued": "{{count}} Queued",
+    "willSendAfterError": "will send after a successful response",
+    "willSendAfterResponse": "will send after current response",
+    "readyToSend": "ready to send",
+    "resumeQueue": "Resume queue",
+    "pauseQueue": "Pause queue"
+  },
+  "tokenBar": {
+    "title": "Token Usage Breakdown",
+    "messageHistory": "Message History",
+    "codebase": "Codebase",
+    "mentionedApps": "Mentioned Apps",
+    "systemPrompt": "System Prompt",
+    "tools": "Tools",
+    "attachments": "Attachments",
+    "total": "Total",
+    "currentInput": "Current Input",
+    "failedToCount": "Failed to count tokens"
+  },
+  "promoMessages": {
+    "pro-trial": {
+      "text": "Build more with Dyad Pro — free for 7 days.",
+      "cta": "Start Free Trial"
+    },
+    "agent-mode": {
+      "text": "Let Dyad Pro fix bugs with Agent mode.",
+      "cta": "Get Dyad Pro"
+    },
+    "custom-theme": {
+      "text": "Give your app a unique look with AI theme generator.",
+      "cta": "Get Dyad Pro"
+    },
+    "speech-to-text": {
+      "text": "Tired of typing? Talk to Dyad with your voice.",
+      "cta": "Get Dyad Pro"
+    },
+    "web-search": {
+      "text": "Let Dyad use the web for fresh information and better builds.",
+      "cta": "Get Dyad Pro"
+    },
+    "pro-tools": {
+      "text": "Recreate a website with Dyad Pro.",
+      "cta": "Unlock Dyad Pro"
+    },
+    "all-models": {
+      "text": "Access all the leading AI models in one subscription.",
+      "cta": "Get Dyad Pro"
+    },
+    "github-star": {
+      "text": "Enjoying Dyad? Star us on GitHub.",
+      "cta": "Star on GitHub"
+    },
+    "reddit": {
+      "text": "Join 4000+ builders in the Dyad subreddit.",
+      "cta": "Join r/dyadbuilders"
+    },
+    "follow-x": {
+      "text": "Follow Dyad on X for build tips and release updates.",
+      "cta": "Follow @dyad_sh"
+    }
+  }
 }

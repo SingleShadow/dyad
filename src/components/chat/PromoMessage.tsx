@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useAtomValue } from "jotai";
 import { RefreshCw, Sparkles } from "lucide-react";
 import { usePostHog } from "posthog-js/react";
@@ -14,9 +15,22 @@ import { useChatMessageCount } from "@/hooks/useChatMessages";
 import { useChatStreamState } from "@/hooks/useChatStream";
 import { isStreamActive } from "@/chat_stream/transition";
 
+/** Ids of the promo rows; also the i18n key segment under `promoMessages`. */
+export type PromoMessageId =
+  | "pro-trial"
+  | "agent-mode"
+  | "custom-theme"
+  | "speech-to-text"
+  | "web-search"
+  | "pro-tools"
+  | "all-models"
+  | "github-star"
+  | "reddit"
+  | "follow-x";
+
 export interface PromoMessageConfig {
   /** Stable id used for the promo_click event and UTM attribution. */
-  id: string;
+  id: PromoMessageId;
   text: string;
   cta: string;
   /** Pro promos open the in-app trial dialog; community tips open an external URL. */
@@ -195,6 +209,7 @@ export function usePromoMessage(chatId?: number): PromoMessageState {
  * composer drops its own top border and corners while this is visible.
  */
 export function PromoMessage({ seed }: { seed: number }) {
+  const { t } = useTranslation("chat");
   const posthog = usePostHog();
   const [isTrialDialogOpen, setIsTrialDialogOpen] = useState(false);
   const [devMessageIndex, setDevMessageIndex] = useState<number | null>(null);
@@ -240,7 +255,7 @@ export function PromoMessage({ seed }: { seed: number }) {
           <Sparkles className="h-3.5 w-3.5 shrink-0 text-primary" />
         )}
         <span className="flex-1 min-w-0 truncate text-muted-foreground">
-          {message.text}
+          {t(`promoMessages.${message.id}.text`)}
         </span>
         <button
           type="button"
@@ -252,13 +267,13 @@ export function PromoMessage({ seed }: { seed: number }) {
               : "border-border bg-background/50 text-muted-foreground hover:bg-muted hover:text-foreground",
           )}
         >
-          {message.cta}
+          {t(`promoMessages.${message.id}.cta`)}
         </button>
         {SHOW_PROMO_DEV_CYCLE && (
           <button
             type="button"
-            aria-label="Cycle promo message"
-            title="Cycle promo message"
+            aria-label={t("promo.cycle")}
+            title={t("promo.cycle")}
             onClick={handleDevCycle}
             className="inline-flex h-5 w-5 shrink-0 cursor-pointer items-center justify-center rounded text-muted-foreground/70 hover:bg-muted hover:text-foreground"
           >

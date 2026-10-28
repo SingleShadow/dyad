@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import React, { useState } from "react";
 import type { QueuedMessageItem } from "@/atoms/chatAtoms";
 import {
@@ -46,6 +47,7 @@ function QueuedMessageItemRow({
   onMoveUp,
   onMoveDown,
 }: QueuedMessageItemRowProps) {
+  const { t } = useTranslation("chat");
   const editable = message.editable ?? true;
   const removable = message.removable ?? true;
   const isRejectableMachineEntry = !editable && removable;
@@ -67,7 +69,7 @@ function QueuedMessageItemRow({
             type="button"
             onClick={onEdit}
             className="p-1 hover:bg-muted rounded cursor-pointer"
-            title="Edit"
+            title={t("queue.edit")}
           >
             <Pencil size={14} className="text-muted-foreground" />
           </button>
@@ -82,7 +84,7 @@ function QueuedMessageItemRow({
                 "p-1 hover:bg-muted rounded cursor-pointer",
                 index === 0 && "opacity-30 cursor-not-allowed",
               )}
-              title="Move up"
+              title={t("queue.moveUp")}
             >
               <ArrowUp size={14} className="text-muted-foreground" />
             </button>
@@ -94,7 +96,7 @@ function QueuedMessageItemRow({
                 "p-1 hover:bg-muted rounded cursor-pointer",
                 index === total - 1 && "opacity-30 cursor-not-allowed",
               )}
-              title="Move down"
+              title={t("queue.moveDown")}
             >
               <ArrowDown size={14} className="text-muted-foreground" />
             </button>
@@ -105,7 +107,7 @@ function QueuedMessageItemRow({
             type="button"
             onClick={() => void onDelete()}
             className="p-1 hover:bg-muted rounded cursor-pointer"
-            title={isRejectableMachineEntry ? "Reject and delete" : "Delete"}
+            title={isRejectableMachineEntry ? t("queue.rejectAndDelete") : t("queue.delete")}
           >
             <Trash2 size={14} className="text-red-500" />
           </button>
@@ -127,15 +129,16 @@ export function QueuedMessagesList({
   onPauseQueue,
   onResumeQueue,
 }: QueuedMessagesListProps) {
+  const { t } = useTranslation("chat");
   const [isExpanded, setIsExpanded] = useState(true);
 
   if (!messages.length) return null;
 
   const statusText = hasError
-    ? "will send after a successful response"
+    ? t("queue.willSendAfterError")
     : isStreaming
-      ? "will send after current response"
-      : "ready to send";
+      ? t("queue.willSendAfterResponse")
+      : t("queue.readyToSend");
 
   return (
     <div
@@ -158,10 +161,10 @@ export function QueuedMessagesList({
           }}
           className="flex items-center gap-2.5 min-w-0 flex-1 cursor-pointer select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm"
           onClick={() => setIsExpanded((v) => !v)}
-          title={isExpanded ? "Collapse" : "Expand"}
+          title={isExpanded ? t("queue.collapse") : t("queue.expand")}
         >
           <ListOrdered className="w-4 h-4 text-muted-foreground flex-shrink-0" />
-          <span className="text-sm">{messages.length} Queued</span>
+          <span className="text-sm">{t("queue.queued", { count: messages.length })}</span>
           {!isPaused && (
             <span className="text-xs text-muted-foreground">
               - {statusText}
@@ -169,7 +172,7 @@ export function QueuedMessagesList({
           )}
           {isPaused && (
             <span className="text-xs px-2 py-0.5 rounded bg-yellow-500/20 text-yellow-700 dark:text-yellow-400 font-medium">
-              Paused
+              {t("queue.paused")}
             </span>
           )}
         </div>
@@ -177,8 +180,8 @@ export function QueuedMessagesList({
           <button
             type="button"
             onClick={isPaused ? onResumeQueue : onPauseQueue}
-            aria-label={isPaused ? "Resume queue" : "Pause queue"}
-            title={isPaused ? "Resume queue" : "Pause queue"}
+            aria-label={isPaused ? t("queue.resumeQueue") : t("queue.pauseQueue")}
+            title={isPaused ? t("queue.resumeQueue") : t("queue.pauseQueue")}
             className={cn(
               "ml-2 px-2 py-1 rounded-lg transition-colors duration-150 cursor-pointer",
               isPaused
@@ -192,7 +195,7 @@ export function QueuedMessagesList({
             type="button"
             onClick={() => setIsExpanded(!isExpanded)}
             className="p-1 hover:bg-muted rounded cursor-pointer"
-            title={isExpanded ? "Collapse" : "Expand"}
+            title={isExpanded ? t("queue.collapse") : t("queue.expand")}
           >
             {isExpanded ? (
               <ChevronUp className="w-4 h-4 text-muted-foreground" />

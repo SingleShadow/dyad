@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import React from "react";
 import {
   Tooltip,
@@ -21,6 +22,7 @@ interface TokenBarProps {
 }
 
 export function TokenBar({ chatId }: TokenBarProps) {
+  const { t } = useTranslation("chat");
   const [inputValue] = useAtom(chatInputValueAtom);
   const { result, error } = useCountTokens(chatId ?? null, inputValue);
 
@@ -91,31 +93,31 @@ export function TokenBar({ chatId }: TokenBarProps) {
           </TooltipTrigger>
           <TooltipContent side="top" className="w-64 p-2">
             <div className="space-y-1">
-              <div className="font-medium">Token Usage Breakdown</div>
+              <div className="font-medium">{t("tokenBar.title")}</div>
               <div className="grid grid-cols-[20px_1fr_auto] gap-x-2 items-center">
                 <MessageSquare size={12} className="text-blue-500" />
-                <span>Message History</span>
+                <span>{t("tokenBar.messageHistory")}</span>
                 <span>{messageHistoryTokens.toLocaleString()}</span>
 
                 <Code size={12} className="text-green-500" />
-                <span>Codebase</span>
+                <span>{t("tokenBar.codebase")}</span>
                 <span>{codebaseTokens.toLocaleString()}</span>
 
                 <ExternalLink size={12} className="text-orange-500" />
-                <span>Mentioned Apps</span>
+                <span>{t("tokenBar.mentionedApps")}</span>
                 <span>{mentionedAppsTokens.toLocaleString()}</span>
 
                 <Bot size={12} className="text-purple-500" />
-                <span>System Prompt</span>
+                <span>{t("tokenBar.systemPrompt")}</span>
                 <span>{systemPromptTokens.toLocaleString()}</span>
 
                 <AlignLeft size={12} className="text-yellow-500" />
-                <span>Current Input</span>
+                <span>{t("tokenBar.currentInput")}</span>
                 <span>{inputTokens.toLocaleString()}</span>
               </div>
               <div className="pt-1 border-t border-border">
                 <div className="flex justify-between font-medium">
-                  <span>Total</span>
+                  <span>{t("tokenBar.total")}</span>
                   <span>{totalTokens.toLocaleString()}</span>
                 </div>
               </div>
@@ -124,7 +126,7 @@ export function TokenBar({ chatId }: TokenBarProps) {
         </Tooltip>
       </TooltipProvider>
       {error && (
-        <div className="text-red-500 text-xs mt-1">Failed to count tokens</div>
+        <div className="text-red-500 text-xs mt-1">{t("tokenBar.failedToCount")}</div>
       )}
     </div>
   );
