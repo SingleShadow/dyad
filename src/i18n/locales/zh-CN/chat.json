@@ -592,5 +592,13 @@
     "addVisual": "添加视觉素材",
     "imagePrompt": "图片生成提示词",
     "imagePromptPlaceholder": "图片生成提示词…"
+  },
+  "blueprintCard": {
+    "appName": "应用名称",
+    "editAppName": "编辑应用名称",
+    "techStack": "技术栈",
+    "theme": "主题",
+    "primaryColorPicker": "主色选择器",
+    "primaryColorHex": "主色十六进制值"
   }
 }

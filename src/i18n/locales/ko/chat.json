@@ -592,5 +592,13 @@
     "addVisual": "Add visual",
     "imagePrompt": "Image generation prompt",
     "imagePromptPlaceholder": "Image generation prompt..."
+  },
+  "blueprintCard": {
+    "appName": "App Name",
+    "editAppName": "Edit app name",
+    "techStack": "Tech Stack",
+    "theme": "Theme",
+    "primaryColorPicker": "Primary Color Picker",
+    "primaryColorHex": "Primary Color Hex Code"
   }
 }

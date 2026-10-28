@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import React, { useState, useCallback, useEffect, useRef } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import {
@@ -61,6 +62,7 @@ interface DyadAppBlueprintCardProps {
 export const DyadAppBlueprintCard: React.FC<DyadAppBlueprintCardProps> = ({
   node,
 }) => {
+  const { t } = useTranslation("chat");
   const props = node.properties;
   const chatId = useAtomValue(selectedChatIdAtom);
   const appBlueprintState = useAtomValue(appBlueprintStateAtom);
@@ -716,7 +718,7 @@ export const DyadAppBlueprintCard: React.FC<DyadAppBlueprintCardProps> = ({
                   setEditingName(false);
                 }
               }}
-              aria-label="App Name"
+              aria-label={t("blueprintCard.appName")}
               className="block w-full text-lg font-semibold bg-transparent border-b border-primary/40 focus:border-primary outline-none pb-0.5 text-foreground"
               autoFocus
             />
@@ -724,7 +726,7 @@ export const DyadAppBlueprintCard: React.FC<DyadAppBlueprintCardProps> = ({
             <button
               id={appNameFieldId}
               type="button"
-              aria-label="Edit app name"
+              aria-label={t("blueprintCard.editAppName")}
               title={isApproved ? undefined : "Edit app name"}
               className={`group inline-flex items-center gap-1 text-lg font-semibold text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 rounded-sm ${
                 !isApproved
@@ -780,7 +782,7 @@ export const DyadAppBlueprintCard: React.FC<DyadAppBlueprintCardProps> = ({
             ) : (
               <select
                 id={templateFieldId}
-                aria-label="Tech Stack"
+                aria-label={t("blueprintCard.techStack")}
                 data-testid="app-blueprint-template-select"
                 value={templateId}
                 onChange={(e) => handleFieldEdit("templateId", e.target.value)}
@@ -813,7 +815,7 @@ export const DyadAppBlueprintCard: React.FC<DyadAppBlueprintCardProps> = ({
             ) : (
               <select
                 id={themeFieldId}
-                aria-label="Theme"
+                aria-label={t("blueprintCard.theme")}
                 data-testid="app-blueprint-theme-select"
                 value={themeId}
                 onChange={(e) => handleFieldEdit("themeId", e.target.value)}
@@ -868,7 +870,7 @@ export const DyadAppBlueprintCard: React.FC<DyadAppBlueprintCardProps> = ({
                   <input
                     id={primaryColorPickerFieldId}
                     type="color"
-                    aria-label="Primary Color Picker"
+                    aria-label={t("blueprintCard.primaryColorPicker")}
                     value={primaryColor || "#000000"}
                     onChange={(e) => {
                       setColorTextValue(e.target.value);
@@ -879,7 +881,7 @@ export const DyadAppBlueprintCard: React.FC<DyadAppBlueprintCardProps> = ({
                   <input
                     id={primaryColorTextFieldId}
                     type="text"
-                    aria-label="Primary Color Hex Code"
+                    aria-label={t("blueprintCard.primaryColorHex")}
                     value={colorTextValue}
                     onChange={(e) => setColorTextValue(e.target.value)}
                     onBlur={() => {
