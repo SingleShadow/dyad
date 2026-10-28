@@ -520,5 +520,22 @@
     "answer": "回答",
     "collapse": "收起问卷",
     "expand": "展开问卷"
+  },
+  "actions": {
+    "themes": "主题",
+    "noTheme": "不使用主题",
+    "customTheme": "自定义主题",
+    "moreThemes": "更多主题",
+    "newTheme": "新建主题",
+    "generateImage": "生成图片",
+    "showTokenUsage": "显示 Token 用量",
+    "hideTokenUsage": "隐藏 Token 用量",
+    "allCustomThemes": "所有自定义主题"
+  },
+  "attachments": {
+    "attachAsContext": "添加文件作为对话上下文",
+    "attachAsContextHint": "使用场景示例：截取应用界面截图，指出 UI 问题",
+    "uploadToCodebase": "上传文件到代码库",
+    "uploadToCodebaseHint": "使用场景示例：添加一张图片用于你的应用"
   }
 }

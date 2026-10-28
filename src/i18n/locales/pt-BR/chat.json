@@ -517,5 +517,22 @@
     "answer": "Answer",
     "collapse": "Collapse questionnaire",
     "expand": "Expand questionnaire"
+  },
+  "actions": {
+    "themes": "Themes",
+    "noTheme": "No Theme",
+    "customTheme": "Custom theme",
+    "moreThemes": "More themes",
+    "newTheme": "New Theme",
+    "generateImage": "Generate Image",
+    "showTokenUsage": "Show token usage",
+    "hideTokenUsage": "Hide token usage",
+    "allCustomThemes": "All Custom Themes"
+  },
+  "attachments": {
+    "attachAsContext": "Attach file as chat context",
+    "attachAsContextHint": "Example use case: screenshot of the app to point out a UI issue",
+    "uploadToCodebase": "Upload file to codebase",
+    "uploadToCodebaseHint": "Example use case: add an image to use for your app"
   }
 }
