@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useSubscriptionAccount } from "@/hooks/useSubscriptionAccount";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import {
@@ -20,6 +21,7 @@ import { useQuery } from "@tanstack/react-query";
 import { queryKeys } from "@/lib/queryKeys";
 
 export function ProModeSelector() {
+  const { t } = useTranslation("home");
   const { settings, updateSettings } = useSettings();
   const subscription = useSubscriptionAccount();
   const claudeStatus = useQuery({
@@ -53,7 +55,7 @@ export function ProModeSelector() {
           <Sparkles className="h-3.5 w-3.5" />
           <span className="font-medium">Pro</span>
         </TooltipTrigger>
-        <TooltipContent>Configure Dyad Pro settings</TooltipContent>
+        <TooltipContent>{t("proMode.configureSettings")}</TooltipContent>
       </Tooltip>
       <PopoverContent className="w-[26rem] max-w-[calc(100vw-2rem)] border-primary/20">
         <div className="space-y-4">
@@ -71,17 +73,17 @@ export function ProModeSelector() {
                 onClick={() => {
                   ipc.system.openExternalUrl("https://dyad.sh/pro#ai");
                 }}
-                title="Visit dyad.sh/pro to unlock Pro features"
+                title={t("proMode.unlockCta")}
               >
-                Unlock Pro modes
+                {t("proMode.unlockProModes")}
               </a>
             </div>
           )}
           {(hasProKey || settings?.proModelUsage === "api-key") && (
             <div className="space-y-2">
-              <Label>Model usage</Label>
+              <Label>{t("proMode.modelUsage")}</Label>
               <ToggleGroup
-                aria-label="Model usage"
+                aria-label={t("proMode.modelUsage")}
                 variant="outline"
                 size="sm"
                 orientation="horizontal"
@@ -113,8 +115,8 @@ export function ProModeSelector() {
                   className="text-xs aria-pressed:bg-primary aria-pressed:text-primary-foreground aria-pressed:hover:bg-primary aria-pressed:hover:text-primary-foreground"
                 >
                   {settings?.enableClaudeCodeSubscription
-                    ? "Subscriptions"
-                    : "ChatGPT Subscription"}
+                    ? t("proMode.subscriptions")
+                    : t("proMode.chatgptSubscription")}
                 </ToggleGroupItem>
                 <ToggleGroupItem
                   value="pro"
@@ -132,18 +134,18 @@ export function ProModeSelector() {
                       void updateSettings({ proModelUsage: "pro" });
                   }}
                 >
-                  Dyad Pro credits
+                  {t("proMode.dyadProCredits")}
                 </ToggleGroupItem>
                 <ToggleGroupItem value="api-key" className="text-xs">
-                  Your API keys
+                  {t("proMode.yourApiKeys")}
                 </ToggleGroupItem>
               </ToggleGroup>
             </div>
           )}
           <SelectorRow
             id="pro-enabled"
-            label="Enable Dyad Pro"
-            tooltip="Uses your selected model usage source and Dyad Pro credits for Pro features."
+            label={t("proMode.enablePro")}
+            tooltip={t("proMode.enableProTooltip")}
             isTogglable={hasProKey}
             settingEnabled={Boolean(settings?.enableDyadPro)}
             toggle={toggleProEnabled}

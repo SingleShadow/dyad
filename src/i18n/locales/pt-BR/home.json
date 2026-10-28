@@ -104,7 +104,28 @@
     "accessAllModels": "Acesse todos os modelos de IA com um único plano",
     "setupOtherProviders": "Configurar outros provedores",
     "openAiAnthropicMore": "OpenAI, Anthropic e mais",
-    "freeModelsAvailable": "Modelos gratuitos disponíveis"
+    "freeModelsAvailable": "Modelos gratuitos disponíveis",
+    "manageTitle": "Manage AI setup",
+    "almostReady": "You're almost ready to build",
+    "connectTitle": "Connect AI to start building",
+    "promptSaved": "Your prompt is saved — it'll send as soon as you're connected.",
+    "changeAccess": "Change how Dyad accesses AI.",
+    "usesAi": "Dyad uses AI to build your app.",
+    "startTrial": "Start free Dyad Pro trial",
+    "noKeys": "No API keys. Access leading models instantly.",
+    "start": "Start",
+    "orOwnKey": "Or use your own subscription or API key",
+    "chatgptSub": "ChatGPT subscription",
+    "chatgptSubHint": "Sign in with your ChatGPT account. No API key needed.",
+    "free": "Free",
+    "otherProviders": "Other providers",
+    "checkingStatus": "Checking Dyad Pro status…",
+    "waitingSignIn": "Waiting for ChatGPT sign-in in your browser…",
+    "cancelSignIn": "Cancel sign-in",
+    "watchWalkthrough": "Watch the walkthrough",
+    "setupOpenRouter": "Setup OpenRouter API Key",
+    "freeModels": "Free models available",
+    "chooseAccess": "Choose how Dyad should access AI before generating your app."
   },
   "customTheme": {
     "createTitle": "Criar Tema Personalizado",
@@ -1165,5 +1186,17 @@
     "connecting": "Connecting…",
     "notConnected": "Not connected",
     "added": "Added"
+  },
+  "proMode": {
+    "configureSettings": "Configure Dyad Pro settings",
+    "unlockCta": "Visit dyad.sh/pro to unlock Pro features",
+    "unlockProModes": "Unlock Pro modes",
+    "modelUsage": "Model usage",
+    "subscriptions": "Subscriptions",
+    "chatgptSubscription": "ChatGPT Subscription",
+    "dyadProCredits": "Dyad Pro credits",
+    "yourApiKeys": "Your API keys",
+    "enablePro": "Enable Dyad Pro",
+    "enableProTooltip": "Uses your selected model usage source and Dyad Pro credits for Pro features."
   }
 }

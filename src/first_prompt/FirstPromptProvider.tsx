@@ -390,13 +390,13 @@ export function FirstPromptProvider({
           <DialogHeader className="sr-only">
             <DialogTitle>
               {hasConfiguredProvider
-                ? "Manage AI setup"
-                : "You're almost ready to build"}
+                ? t("setup.manageTitle")
+                : t("setup.almostReady")}
             </DialogTitle>
             <DialogDescription>
               {hasConfiguredProvider
-                ? "Change how Dyad accesses AI."
-                : "Choose how Dyad should access AI before generating your app."}
+                ? t("setup.changeAccess")
+                : t("setup.chooseAccess")}
             </DialogDescription>
           </DialogHeader>
           <SetupBanner variant="dialog" forceShow />

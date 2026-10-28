@@ -120,10 +120,10 @@ export function SetupBanner({
         <div className="mx-auto max-w-2xl text-center">
           <h2 className="text-2xl font-semibold tracking-tight text-foreground">
             {hasProviderSetup
-              ? "Manage AI setup"
+              ? t("setup.manageTitle")
               : variant === "dialog"
-                ? "You're almost ready to build"
-                : "Connect AI to start building"}
+                ? t("setup.almostReady")
+                : t("setup.connectTitle")}
           </h2>
           {variant === "dialog" && hasPendingPrompt && !hasProviderSetup ? (
             <p className="mt-2 flex items-center justify-center gap-1.5 text-sm leading-6 text-muted-foreground">
@@ -131,13 +131,11 @@ export function SetupBanner({
                 aria-hidden="true"
                 className="size-4 shrink-0 text-primary"
               />
-              Your prompt is saved — it'll send as soon as you're connected.
+              {t("setup.promptSaved")}
             </p>
           ) : (
             <p className="mt-2 text-sm leading-6 text-muted-foreground">
-              {hasProviderSetup
-                ? "Change how Dyad accesses AI."
-                : "Dyad uses AI to build your app."}
+              {hasProviderSetup ? t("setup.changeAccess") : t("setup.usesAi")}
             </p>
           )}
         </div>
@@ -153,21 +151,21 @@ export function SetupBanner({
             </div>
             <div className="min-w-0">
               <h3 className="text-lg font-semibold text-primary">
-                Start free Dyad Pro trial
+                {t("setup.startTrial")}
               </h3>
               <p className="mt-0.5 text-sm text-muted-foreground">
-                No API keys. Access leading models instantly.
+                {t("setup.noKeys")}
               </p>
             </div>
           </div>
           <Button as="span" size="sm" className="shrink-0">
-            Start
+            {t("setup.start")}
           </Button>
         </button>
 
         <div className="mt-4">
           <p className="mb-2 text-sm font-medium text-muted-foreground">
-            Or use your own subscription or API key
+            {t("setup.orOwnKey")}
           </p>
           <button
             type="button"
@@ -186,10 +184,10 @@ export function SetupBanner({
               </span>
               <span className="min-w-0">
                 <span className="block text-sm font-semibold text-foreground">
-                  ChatGPT subscription
+                  {t("setup.chatgptSub")}
                 </span>
                 <span className="mt-0.5 block text-xs text-muted-foreground">
-                  Sign in with your ChatGPT account. No API key needed.
+                  {t("setup.chatgptSubHint")}
                 </span>
               </span>
             </span>
@@ -198,7 +196,7 @@ export function SetupBanner({
             subscription.data &&
             !subscription.data.pending ? (
               <span className="shrink-0 rounded-full border border-emerald-600/25 bg-emerald-500/10 px-1.5 py-px text-[11px] font-semibold text-emerald-700 dark:border-emerald-400/25 dark:text-emerald-300">
-                Free
+                {t("setup.free")}
               </span>
             ) : (
               <ChevronRight className="size-4 shrink-0 text-muted-foreground" />
@@ -207,7 +205,7 @@ export function SetupBanner({
           <div className="mt-2 grid gap-2 sm:grid-cols-2">
             <ProviderOptionButton
               label="OpenRouter"
-              chip="Free"
+              chip={t("setup.free")}
               onClick={handleOpenRouterSetupClick}
               icon={
                 <img
@@ -218,14 +216,14 @@ export function SetupBanner({
               }
             />
             <ProviderOptionButton
-              label="Other providers"
+              label={t("setup.otherProviders")}
               onClick={handleOtherProvidersClick}
               icon={<Settings className="size-4 text-muted-foreground" />}
             />
           </div>
           {!settings && (
             <p className="mt-2 text-xs text-muted-foreground">
-              Checking Dyad Pro status…
+              {t("setup.checkingStatus")}
             </p>
           )}
           {subscription.data?.pending && (
@@ -235,7 +233,7 @@ export function SetupBanner({
                 aria-live="polite"
                 className="text-xs text-muted-foreground"
               >
-                Waiting for ChatGPT sign-in in your browser…
+                {t("setup.waitingSignIn")}
               </p>
               <Button
                 variant="ghost"
@@ -243,7 +241,7 @@ export function SetupBanner({
                 disabled={connection.isPending}
                 onClick={() => connection.mutate(true)}
               >
-                Cancel sign-in
+                {t("setup.cancelSignIn")}
               </Button>
             </div>
           )}
@@ -277,7 +275,7 @@ export function SetupBanner({
                 className="ml-0.5 size-2 fill-current stroke-current"
               />
             </span>
-            Watch the walkthrough
+            {t("setup.watchWalkthrough")}
           </button>
         </div>
       </div>
@@ -327,6 +325,7 @@ export const OpenRouterSetupBanner = ({
 }: {
   className?: string;
 }) => {
+  const { t } = useTranslation("home");
   const posthog = usePostHog();
   const navigate = useNavigate();
   return (
@@ -348,11 +347,11 @@ export const OpenRouterSetupBanner = ({
           className="w-4 h-4 dark:invert"
         />
       }
-      title="Setup OpenRouter API Key"
+      title={t("setup.setupOpenRouter")}
       chip={
         <>
           <GiftIcon className="w-3 h-3" />
-          Free models available
+          {t("setup.freeModels")}
         </>
       }
     />

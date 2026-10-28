@@ -107,7 +107,28 @@
     "accessAllModels": "一个计划即可访问所有 AI 模型",
     "setupOtherProviders": "设置其他 AI 提供商",
     "openAiAnthropicMore": "OpenAI、Anthropic 等",
-    "freeModelsAvailable": "有免费模型可用"
+    "freeModelsAvailable": "有免费模型可用",
+    "manageTitle": "管理 AI 设置",
+    "almostReady": "马上就能开始构建了",
+    "connectTitle": "连接 AI 开始构建",
+    "promptSaved": "你的提示词已保存 —— 连接好之后就会自动发送。",
+    "changeAccess": "修改 Dyad 访问 AI 的方式。",
+    "usesAi": "Dyad 使用 AI 来构建你的应用。",
+    "startTrial": "开始 Dyad Pro 免费试用",
+    "noKeys": "无需 API Key，即刻使用顶尖模型。",
+    "start": "开始",
+    "orOwnKey": "或使用你自己的订阅 / API Key",
+    "chatgptSub": "ChatGPT 订阅",
+    "chatgptSubHint": "用你的 ChatGPT 账号登录，无需 API Key。",
+    "free": "免费",
+    "otherProviders": "其他服务商",
+    "checkingStatus": "正在检查 Dyad Pro 状态…",
+    "waitingSignIn": "正在等待你在浏览器中登录 ChatGPT…",
+    "cancelSignIn": "取消登录",
+    "watchWalkthrough": "观看演示视频",
+    "setupOpenRouter": "配置 OpenRouter API Key",
+    "freeModels": "有免费模型可用",
+    "chooseAccess": "请选择 Dyad 访问 AI 的方式，然后生成你的应用。"
   },
   "customTheme": {
     "createTitle": "创建自定义主题",
@@ -1229,5 +1250,17 @@
     "connecting": "正在连接…",
     "notConnected": "未连接",
     "added": "已添加"
+  },
+  "proMode": {
+    "configureSettings": "配置 Dyad Pro 设置",
+    "unlockCta": "访问 dyad.sh/pro 解锁 Pro 功能",
+    "unlockProModes": "解锁 Pro 模式",
+    "modelUsage": "模型来源",
+    "subscriptions": "订阅",
+    "chatgptSubscription": "ChatGPT 订阅",
+    "dyadProCredits": "Dyad Pro 额度",
+    "yourApiKeys": "你自己的 API Key",
+    "enablePro": "启用 Dyad Pro",
+    "enableProTooltip": "Pro 功能将使用你所选模型来源与 Dyad Pro 额度。"
   }
 }
