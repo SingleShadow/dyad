@@ -566,5 +566,10 @@
     "copyRequestId": "Copy Request ID",
     "rejected": "Rejected",
     "cancelled": "Cancelled"
+  },
+  "testAssertions": {
+    "descriptionAria": "Assertion description",
+    "descriptionPlaceholder": "Describe what this should check…",
+    "removeCheck": "Remove this check"
   }
 }

@@ -569,5 +569,10 @@
     "copyRequestId": "复制请求 ID",
     "rejected": "已拒绝",
     "cancelled": "已取消"
+  },
+  "testAssertions": {
+    "descriptionAria": "断言描述",
+    "descriptionPlaceholder": "描述这一项应该检查什么…",
+    "removeCheck": "移除这条检查"
   }
 }

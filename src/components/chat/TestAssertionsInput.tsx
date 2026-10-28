@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import React, {
   useCallback,
   useEffect,
@@ -203,6 +204,7 @@ export function TestAssertionsPlanCard({
   /** Unanswered plans in this chat, including this one. */
   pendingCount?: number;
 }) {
+  const { t } = useTranslation("chat");
   const chatId = useAtomValue(selectedChatIdAtom);
   const appId = useAtomValue(selectedAppIdAtom);
   const setMessagesById = useSetAtom(chatMessagesByIdAtom);
@@ -729,8 +731,8 @@ export function TestAssertionsPlanCard({
                           }
                         }}
                         rows={2}
-                        placeholder="Describe what this should check…"
-                        aria-label="Assertion description"
+                        placeholder={t("testAssertions.descriptionPlaceholder")}
+                        aria-label={t("testAssertions.descriptionAria")}
                         data-testid={`dyad-test-assertions-edit-${item.id}`}
                         className="w-full resize-none rounded-md border border-input bg-(--background-lighter) px-2 py-1 text-[13px] leading-5 text-foreground outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring"
                       />
@@ -811,7 +813,7 @@ export function TestAssertionsPlanCard({
                       <button
                         type="button"
                         onClick={() => removeAssertion(item.id)}
-                        aria-label="Remove this check"
+                        aria-label={t("testAssertions.removeCheck")}
                         title="Remove"
                         data-testid={`dyad-test-assertions-remove-${item.id}`}
                         className={cn(
