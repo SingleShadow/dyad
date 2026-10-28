@@ -144,7 +144,7 @@ export function SupabaseIntegration() {
                 }
               >
                 <Trash2 className="h-3.5 w-3.5 mr-1" />
-                <span className="text-xs">Disconnect</span>
+                <span className="text-xs">{t("supabaseIntegration.disconnect")}</span>
               </TooltipTrigger>
               <TooltipContent>
                 {t("integrations.supabase.disconnectOrganization")}
@@ -158,7 +158,7 @@ export function SupabaseIntegration() {
         <div className="flex items-center space-x-3">
           <Switch
             id="supabase-migrations"
-            aria-label="Write SQL migration files"
+            aria-label={t("supabaseIntegration.writeMigrationFiles")}
             checked={!!settings?.enableSupabaseWriteSqlMigration}
             onCheckedChange={handleMigrationSettingChange}
           />
@@ -180,7 +180,7 @@ export function SupabaseIntegration() {
         <div className="flex items-center space-x-3">
           <Switch
             id="skip-prune-edge-functions"
-            aria-label="Keep extra Supabase edge functions"
+            aria-label={t("supabaseIntegration.keepExtraFunctions")}
             checked={!!settings?.skipPruneEdgeFunctions}
             onCheckedChange={handleSkipPruneSettingChange}
           />

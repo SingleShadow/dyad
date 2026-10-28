@@ -1022,5 +1022,10 @@
     "enterPrompt": "Enter a prompt to generate",
     "starting": "Starting...",
     "generate": "Generate"
+  },
+  "supabaseIntegration": {
+    "disconnect": "Disconnect",
+    "writeMigrationFiles": "Write SQL migration files",
+    "keepExtraFunctions": "Keep extra Supabase edge functions"
   }
 }

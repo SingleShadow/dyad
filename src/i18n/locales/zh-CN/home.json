@@ -1086,5 +1086,10 @@
     "enterPrompt": "请输入提示词后再生成",
     "starting": "正在启动…",
     "generate": "生成"
+  },
+  "supabaseIntegration": {
+    "disconnect": "断开连接",
+    "writeMigrationFiles": "写入 SQL 迁移文件",
+    "keepExtraFunctions": "保留额外的 Supabase Edge Functions"
   }
 }
