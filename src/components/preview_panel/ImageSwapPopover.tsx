@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useState, useRef, useEffect } from "react";
 import { ImageIcon, Upload, Link, Check } from "lucide-react";
 import { Label } from "@/components/ui/label";
@@ -24,6 +25,7 @@ export function ImageSwapPopover({
   isDynamicImage,
   onSwap,
 }: ImageSwapPopoverProps) {
+  const { t } = useTranslation("preview");
   const [mode, setMode] = useState<"url" | "upload">("url");
   const [urlValue, setUrlValue] = useState(currentSrc);
   const [selectedFileName, setSelectedFileName] = useState<string | null>(null);
@@ -112,7 +114,7 @@ export function ImageSwapPopover({
   return (
     <StylePopover
       icon={<ImageIcon size={16} />}
-      title="Image Source"
+      title={t("imageSwap.title")}
       tooltip="Swap Image"
     >
       <div className="space-y-3">
@@ -148,7 +150,7 @@ export function ImageSwapPopover({
             <Input
               id="image-url"
               type="text"
-              placeholder="https://example.com/image.png"
+              placeholder={t("imageSwap.urlPlaceholder")}
               className="h-8 text-xs"
               value={urlValue}
               aria-invalid={!!urlError}
@@ -177,7 +179,7 @@ export function ImageSwapPopover({
           </div>
         ) : (
           <div className="space-y-2">
-            <Label className="text-xs">Upload Image</Label>
+            <Label className="text-xs">{t("imageSwap.uploadImage")}</Label>
             <input
               ref={fileInputRef}
               type="file"

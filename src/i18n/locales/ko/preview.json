@@ -59,5 +59,38 @@
   },
   "annotatorOnlyForPro": {
     "goBack": "Go back"
+  },
+  "webContents": {
+    "goBack": "Go back",
+    "goForward": "Go forward",
+    "reload": "Reload preview",
+    "openInBrowser": "Open in browser",
+    "testingBannerTitle": "Shown while tests drive your app. Component selection and the visual editor are unavailable.",
+    "showTestsPanel": "Show the Tests panel. The run keeps going."
+  },
+  "draggableText": {
+    "dragToMove": "Drag to move",
+    "placeholder": "Type text...",
+    "remove": "Remove text input"
+  },
+  "imageSwap": {
+    "title": "Image Source",
+    "urlPlaceholder": "https://example.com/image.png",
+    "uploadImage": "Upload Image"
+  },
+  "recording": {
+    "cancel": "Cancel recording",
+    "discard": "Discard this recording"
+  },
+  "migrateTests": {
+    "dismiss": "Dismiss test migration offer"
+  },
+  "neon": {
+    "projectInformation": "Project Information",
+    "projectName": "Project Name:",
+    "projectId": "Project ID:"
+  },
+  "colorPicker": {
+    "chooseColor": "Choose color"
   }
 }

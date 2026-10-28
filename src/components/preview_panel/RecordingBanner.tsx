@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useEffect, useState, type ReactNode } from "react";
 import {
   ChevronRight,
@@ -63,6 +64,7 @@ export function RecordingBanner({
   /** Hand the recorded steps to the agent for the test proposal. */
   onGenerateAssertions: () => void;
 }) {
+  const { t } = useTranslation("preview");
   const [isExpanded, setIsExpanded] = useState(true);
   const [confirmingDiscard, setConfirmingDiscard] = useState(false);
 
@@ -96,8 +98,8 @@ export function RecordingBanner({
       <button
         type="button"
         onClick={() => void recorder.cancelRecording()}
-        aria-label="Cancel recording"
-        title="Cancel recording"
+        aria-label={t("recording.cancel")}
+        title={t("recording.cancel")}
         data-testid="preview-recording-cancel-button"
         className={ICON_BUTTON_CLASSES}
       >
@@ -244,8 +246,8 @@ export function RecordingBanner({
         ) : (
           <button
             onClick={() => setConfirmingDiscard(true)}
-            aria-label="Discard this recording"
-            title="Discard this recording"
+            aria-label={t("recording.discard")}
+            title={t("recording.discard")}
             data-testid="preview-recording-discard-button"
             className={cn(SECONDARY_BUTTON_CLASSES, "flex items-center px-1.5")}
           >

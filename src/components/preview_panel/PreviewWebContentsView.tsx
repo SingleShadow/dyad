@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { PreviewAuthBanner } from "./PreviewAuthBanner";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useAtomValue, useSetAtom } from "jotai";
@@ -69,6 +70,7 @@ interface LoadFailure {
  * annotator, browser console capture) is available here.
  */
 export const PreviewWebContentsView = ({ loading }: { loading: boolean }) => {
+  const { t } = useTranslation("preview");
   const selectedAppId = useAtomValue(selectedAppIdAtom);
   const { appUrl, originalUrl, mode, previewAuth } =
     useCurrentAppUrl(selectedAppId);
@@ -293,7 +295,7 @@ export const PreviewWebContentsView = ({ loading }: { loading: boolean }) => {
               <button
                 onClick={() => void ipc.previewView.goBack()}
                 disabled={lockedByTestRun || !navState?.canGoBack}
-                aria-label="Go back"
+                aria-label={t("webContents.goBack")}
                 data-testid="preview-native-back-button"
                 className={PREVIEW_TOOLBAR_BUTTON_CLASSES}
               />
@@ -312,7 +314,7 @@ export const PreviewWebContentsView = ({ loading }: { loading: boolean }) => {
               <button
                 onClick={() => void ipc.previewView.goForward()}
                 disabled={lockedByTestRun || !navState?.canGoForward}
-                aria-label="Go forward"
+                aria-label={t("webContents.goForward")}
                 data-testid="preview-native-forward-button"
                 className={PREVIEW_TOOLBAR_BUTTON_CLASSES}
               />
@@ -334,7 +336,7 @@ export const PreviewWebContentsView = ({ loading }: { loading: boolean }) => {
                   void ipc.previewView.reload();
                 }}
                 disabled={lockedByTestRun}
-                aria-label="Reload preview"
+                aria-label={t("webContents.reload")}
                 data-testid="preview-native-reload-button"
                 className={PREVIEW_TOOLBAR_BUTTON_CLASSES}
               />
@@ -383,7 +385,7 @@ export const PreviewWebContentsView = ({ loading }: { loading: boolean }) => {
               <button
                 onClick={openPreviewInBrowser}
                 disabled={openBrowserDisabled}
-                aria-label="Open in browser"
+                aria-label={t("webContents.openInBrowser")}
                 data-testid="preview-native-open-browser-button"
                 className={PREVIEW_TOOLBAR_BUTTON_CLASSES}
               />
@@ -391,7 +393,7 @@ export const PreviewWebContentsView = ({ loading }: { loading: boolean }) => {
           >
             <ExternalLink size={14} />
           </TooltipTrigger>
-          <TooltipContent>Open in browser</TooltipContent>
+          <TooltipContent>{t("webContents.openInBrowser")}</TooltipContent>
         </Tooltip>
 
         <div className="flex shrink-0 items-center gap-1.5">

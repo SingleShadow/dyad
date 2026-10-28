@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useState } from "react";
 import { useAtom } from "jotai";
 import { FlaskConical, X } from "lucide-react";
@@ -18,6 +19,7 @@ import { MigrateTestsDialog } from "./MigrateTestsDialog";
  * the banner self-clears.
  */
 export function MigrateTestsBanner({ appId }: { appId: number }) {
+  const { t } = useTranslation("preview");
   const [dismissedIds, setDismissedIds] = useAtom(
     dismissedLegacyTestMigrationAppIdsAtom,
   );
@@ -103,7 +105,7 @@ export function MigrateTestsBanner({ appId }: { appId: number }) {
             variant="ghost"
             className="size-7"
             onClick={dismiss}
-            aria-label="Dismiss test migration offer"
+            aria-label={t("migrateTests.dismiss")}
           >
             <X className="size-3.5" />
           </Button>

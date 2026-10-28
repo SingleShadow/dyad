@@ -59,5 +59,38 @@
   },
   "annotatorOnlyForPro": {
     "goBack": "返回"
+  },
+  "webContents": {
+    "goBack": "后退",
+    "goForward": "前进",
+    "reload": "重新加载预览",
+    "openInBrowser": "在浏览器中打开",
+    "testingBannerTitle": "测试正在驱动你的应用。此时无法使用组件选择和可视化编辑器。",
+    "showTestsPanel": "显示测试面板。运行仍在继续。"
+  },
+  "draggableText": {
+    "dragToMove": "拖动移动",
+    "placeholder": "输入文字…",
+    "remove": "移除文字输入"
+  },
+  "imageSwap": {
+    "title": "图片来源",
+    "urlPlaceholder": "https://example.com/image.png",
+    "uploadImage": "上传图片"
+  },
+  "recording": {
+    "cancel": "取消录制",
+    "discard": "丢弃这次录制"
+  },
+  "migrateTests": {
+    "dismiss": "关闭测试迁移提示"
+  },
+  "neon": {
+    "projectInformation": "项目信息",
+    "projectName": "项目名称：",
+    "projectId": "项目 ID："
+  },
+  "colorPicker": {
+    "chooseColor": "选择颜色"
   }
 }
