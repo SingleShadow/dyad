@@ -104,3 +104,62 @@ forge 会打印 `√ Launched Electron app` 然后 Electron 立刻退出，且�
 - `better-sqlite3`：Electron ABI 143 预编译加载正常（应用已建库并跑通 IPC）
 - `dugite`：`node_modules\dugite\git\cmd\git.exe --version` → `git version 2.47.1.windows.1`
 - `ripgrep`：`node_modules\@vscode\ripgrep\bin\rg.exe --version` → `ripgrep 15.0.0`
+
+## 9. 分支模型：跟上上游 + 加自己的功能
+
+### 9.1 两个分支
+
+| 分支 | 作用 | 规则 |
+|---|---|---|
+| `main` | 上游 `dyad-sh/dyad` 的**只读镜像** | 永远只做 fast-forward，绝不在上面提交 |
+| `mine` | 自己的功能分支（**当前所在分支**） | 日常开发全部在这里，本机脚本也在这上面 |
+
+remote：
+
+```
+upstream  https://github.com/dyad-sh/dyad.git   ← 只 fetch
+origin    （还没配）                             ← 以后推自己的 GitHub 时再加
+```
+
+想把改动备份/协作，先在自己的 GitHub 上建个空仓库，然后：
+
+```powershell
+git remote add origin https://github.com/<你的账号>/dyad.git
+git push -u origin mine
+```
+
+### 9.2 拉上游更新
+
+```powershell
+cd E:\projects\deepseek\Dyad
+powershell -ExecutionPolicy Bypass -File .\update-upstream.ps1            # merge（推荐，冲突一次解完）
+powershell -ExecutionPolicy Bypass -File .\update-upstream.ps1 -Rebase    # rebase（历史线性，冲突要逐个提交解）
+```
+
+脚本流程：预检工作区干净 → `fetch upstream` → `main` 快进 → 合进 `mine` → 提示依赖是否变化。
+
+冲突时：
+
+- merge 模式：改完冲突文件 → `git add <文件>` → `git merge --continue`
+- rebase 模式：改完 → `git add <文件>` → `git rebase --continue`
+- 想放弃：`git merge --abort` / `git rebase --abort`
+
+### 9.3 写完自己的功能
+
+```powershell
+git add -A
+git commit -m "feat: 我的功能"
+```
+
+### 9.4 降低冲突的几条实操建议
+
+1. **自有代码尽量放新文件**（比如 `src/local/` 下自成一块），对上游文件只做「加几行」的改动，
+   别去重写上游函数——上游几乎每天在改这些文件。
+2. **不要改上游已有依赖的版本**；新增依赖单独提交，方便出问题时回滚。
+3. **更新要勤**：上游一天几十个 commit，攒三个月再合基本等于重写。一周一次最省力。
+4. **更新后先看依赖**：脚本会提示 `package.json` / `package-lock.json` 有没有变；
+   变了就重跑 `npm install --ignore-scripts`，并按第 2 节的表重新补二进制
+   （Electron / better-sqlite3 的 ABI 可能跟着变）。
+5. **重启才能生效的部分**：renderer 有 HMR，改了立刻见；主进程（`src/main*.ts`、`src/ipc/**`）
+   要重启应用，而且 `.vite/build` 需要用 `npm start` 重新构建。
+
