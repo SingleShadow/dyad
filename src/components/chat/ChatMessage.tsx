@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { assistantAttribution } from "@/shared/execution_backend";
 import { type Message } from "@/ipc/types";
 import {
@@ -114,6 +115,7 @@ const ChatMessage = ({
   isCancelledPrompt,
   executionBackend,
 }: ChatMessageProps) => {
+  const { t } = useTranslation("chat");
   const { isStreaming } = useStreamChat();
   const appId = useAtomValue(selectedAppIdAtom);
   const { versions: liveVersions } = useVersions(appId);
@@ -259,7 +261,7 @@ const ChatMessage = ({
               data-testid="restore-to-message-button"
               onClick={() => setShowRestoreConfirm(true)}
               disabled={!canRestoreToMessage}
-              aria-label="Restore to this point"
+              aria-label={t("chatMessage.restoreToPoint")}
               className="absolute -top-2 -right-2 z-10 flex h-6 w-6 items-center justify-center rounded-full border bg-(--background) text-gray-500 shadow-sm transition-colors duration-200 hover:text-gray-700 disabled:cursor-not-allowed dark:text-gray-400 dark:hover:text-gray-200"
             />
           }
@@ -280,7 +282,7 @@ const ChatMessage = ({
       >
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Restore to this point?</AlertDialogTitle>
+            <AlertDialogTitle>{t("chatMessage.restoreTitle")}</AlertDialogTitle>
             <AlertDialogDescription>
               A new chat will be created with the messages up to this point.
               Your current chat is preserved and won't be changed. Choose
@@ -312,7 +314,7 @@ const ChatMessage = ({
             >
               Fork chat only
             </AlertDialogAction>
-            <AlertDialogCancel className="w-full">Cancel</AlertDialogCancel>
+            <AlertDialogCancel className="w-full">{t("chatMessage.cancel")}</AlertDialogCancel>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
@@ -399,7 +401,7 @@ const ChatMessage = ({
                         <button
                           data-testid="copy-message-button"
                           onClick={handleCopyFormatted}
-                          aria-label="Copy"
+                          aria-label={t("chatMessage.copy")}
                           className="flex items-center space-x-1 px-2 py-1 text-xs text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 rounded transition-colors duration-200 cursor-pointer"
                         />
                       }
@@ -420,7 +422,7 @@ const ChatMessage = ({
                   {visibleApprovalState && (
                     <div className="flex items-center space-x-1">
                       <XCircle className="h-4 w-4 text-red-500" />
-                      <span>Rejected</span>
+                      <span>{t("chatMessage.rejected")}</span>
                     </div>
                   )}
                   {message.role === "assistant" &&
@@ -520,7 +522,7 @@ const ChatMessage = ({
                             // noop
                           });
                       }}
-                      aria-label="Copy Request ID"
+                      aria-label={t("chatMessage.copyRequestId")}
                       className="flex items-center space-x-1 px-1 py-0.5 hover:bg-gray-100 dark:hover:bg-gray-800 rounded transition-colors duration-200 cursor-pointer"
                     />
                   }
@@ -554,7 +556,7 @@ const ChatMessage = ({
         {isCancelled && (
           <div className="mt-1 flex items-center justify-end gap-1 text-xs text-gray-500 dark:text-gray-400">
             <Ban className="h-3 w-3" />
-            <span>Cancelled</span>
+            <span>{t("chatMessage.cancelled")}</span>
           </div>
         )}
       </div>

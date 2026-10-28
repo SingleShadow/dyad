@@ -558,5 +558,16 @@
     "deselectComponent": "Deselect component",
     "previousQuestion": "Previous question",
     "nextQuestion": "Next question"
+  },
+  "chatMessage": {
+    "restoreToPoint": "Restore to this point",
+    "restoreTitle": "Restore to this point?",
+    "restoreBody1": "it was before this message, or \"Fork chat only\" to leave your current app untouched.",
+    "restoreBody2": "stop it first; \"Fork chat only\" leaves it running.",
+    "cancel": "Cancel",
+    "copy": "Copy",
+    "copyRequestId": "Copy Request ID",
+    "rejected": "Rejected",
+    "cancelled": "Cancelled"
   }
 }

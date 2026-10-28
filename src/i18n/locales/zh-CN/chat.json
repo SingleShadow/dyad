@@ -558,5 +558,16 @@
     "deselectComponent": "取消选中组件",
     "previousQuestion": "上一题",
     "nextQuestion": "下一题"
+  },
+  "chatMessage": {
+    "restoreToPoint": "恢复到此消息",
+    "restoreTitle": "恢复到此消息？",
+    "restoreBody1": "恢复到这条消息之前的应用状态，或选择「仅分叉对话」保持当前应用不变。",
+    "restoreBody2": "请先停止；「仅分叉对话」会让它继续运行。",
+    "cancel": "取消",
+    "copy": "复制",
+    "copyRequestId": "复制请求 ID",
+    "rejected": "已拒绝",
+    "cancelled": "已取消"
   }
 }
