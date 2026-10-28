@@ -92,5 +92,25 @@
   },
   "colorPicker": {
     "chooseColor": "选择颜色"
+  },
+  "configure": {
+    "appCommands": "应用命令",
+    "appCommandsHint": "为你的应用配置自定义的安装与启动命令。\n留空则使用默认的 pnpm 命令。",
+    "installCommand": "安装命令",
+    "startCommand": "启动命令",
+    "commandsSaved": "应用命令已保存",
+    "environmentVariables": "环境变量",
+    "local": "本地",
+    "envSaved": "环境变量已保存",
+    "bothKeyAndValueRequired": "键和值都必须填写",
+    "duplicateKey": "该键名的环境变量已存在",
+    "keyLabel": "键",
+    "valueLabel": "值",
+    "keyPlaceholder": "例如 API_URL",
+    "valuePlaceholder": "例如 https://api.example.com",
+    "keyShort": "键",
+    "valueShort": "值",
+    "moreAppSettings": "更多应用设置",
+    "envVariablesHint": "如需修改 Supabase 或生产环境的环境变量，\n请到你的托管服务商控制台进行更新。"
   }
 }

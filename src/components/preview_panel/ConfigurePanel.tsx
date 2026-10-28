@@ -33,30 +33,32 @@ import { useIntegrationContinue } from "@/hooks/useIntegrationContinue";
 import { useTranslation } from "react-i18next";
 import { queryKeys } from "@/lib/queryKeys";
 
-const AppCommandsTitle = () => (
-  <div className="flex items-center gap-2">
-    <Terminal size={18} className="text-muted-foreground" />
-    <span className="text-lg font-semibold">App Commands</span>
-    <Tooltip>
-      <TooltipTrigger>
-        <HelpCircle size={16} className="text-muted-foreground cursor-help" />
-      </TooltipTrigger>
-      <TooltipContent>
-        <p>
-          Configure custom install and start commands for your app.
-          <br />
-          Leave empty to use the default pnpm commands.
-        </p>
-      </TooltipContent>
-    </Tooltip>
-  </div>
-);
+const AppCommandsTitle = () => {
+  const { t } = useTranslation("preview");
+  return (
+    <div className="flex items-center gap-2">
+      <Terminal size={18} className="text-muted-foreground" />
+      <span className="text-lg font-semibold">{t("configure.appCommands")}</span>
+      <Tooltip>
+        <TooltipTrigger>
+          <HelpCircle size={16} className="text-muted-foreground cursor-help" />
+        </TooltipTrigger>
+        <TooltipContent>
+          <p style={{ whiteSpace: "pre-line" }}>
+            {t("configure.appCommandsHint")}
+          </p>
+        </TooltipContent>
+      </Tooltip>
+    </div>
+  );
+};
 
 const AppCommandsSection = ({
   selectedAppId,
 }: {
   selectedAppId: number | null;
 }) => {
+  const { t } = useTranslation("preview");
   const queryClient = useQueryClient();
   const [installCommand, setInstallCommand] = useState("");
   const [startCommand, setStartCommand] = useState("");
@@ -100,7 +102,7 @@ const AppCommandsSection = ({
       queryClient.invalidateQueries({
         queryKey: queryKeys.apps.detail({ appId: selectedAppId }),
       });
-      showSuccess("App commands saved");
+      showSuccess(t("configure.commandsSaved"));
       setIsEditing(false);
     },
     onError: (error) => {
@@ -168,7 +170,7 @@ const AppCommandsSection = ({
         {isEditing ? (
           <div className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="install-command">Install Command</Label>
+              <Label htmlFor="install-command">{t("configure.installCommand")}</Label>
               <Input
                 id="install-command"
                 data-testid="install-command-input"
@@ -179,7 +181,7 @@ const AppCommandsSection = ({
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="start-command">Start Command</Label>
+              <Label htmlFor="start-command">{t("configure.startCommand")}</Label>
               <Input
                 id="start-command"
                 data-testid="start-command-input"
@@ -285,24 +287,29 @@ const AppCommandsSection = ({
   );
 };
 
-const EnvironmentVariablesTitle = () => (
-  <div className="flex items-center gap-2">
-    <span className="text-lg font-semibold">Environment Variables</span>
-    <span className="text-sm text-muted-foreground font-normal">Local</span>
-    <Tooltip>
-      <TooltipTrigger>
-        <HelpCircle size={16} className="text-muted-foreground cursor-help" />
-      </TooltipTrigger>
-      <TooltipContent>
-        <p>
-          To modify environment variables for Supabase or production,
-          <br />
-          access your hosting provider's console and update them there.
-        </p>
-      </TooltipContent>
-    </Tooltip>
-  </div>
-);
+const EnvironmentVariablesTitle = () => {
+  const { t } = useTranslation("preview");
+  return (
+    <div className="flex items-center gap-2">
+      <span className="text-lg font-semibold">
+        {t("configure.environmentVariables")}
+      </span>
+      <span className="text-sm text-muted-foreground font-normal">
+        {t("configure.local")}
+      </span>
+      <Tooltip>
+        <TooltipTrigger>
+          <HelpCircle size={16} className="text-muted-foreground cursor-help" />
+        </TooltipTrigger>
+        <TooltipContent>
+          <p style={{ whiteSpace: "pre-line" }}>
+            {t("configure.envVariablesHint")}
+          </p>
+        </TooltipContent>
+      </Tooltip>
+    </div>
+  );
+};
 
 const IntegrationSection = () => {
   const { t } = useTranslation("home");
@@ -394,6 +401,7 @@ const IntegrationSection = () => {
 };
 
 export const ConfigurePanel = () => {
+  const { t } = useTranslation("preview");
   const selectedAppId = useAtomValue(selectedAppIdAtom);
   const queryClient = useQueryClient();
 
@@ -432,7 +440,7 @@ export const ConfigurePanel = () => {
       queryClient.invalidateQueries({
         queryKey: queryKeys.appEnvVars.byApp({ appId: selectedAppId }),
       });
-      showSuccess("Environment variables saved");
+      showSuccess(t("configure.envSaved"));
     },
     onError: (error) => {
       showError(`Failed to save environment variables: ${error}`);
@@ -441,13 +449,13 @@ export const ConfigurePanel = () => {
 
   const handleAdd = useCallback(() => {
     if (!newKey.trim() || !newValue.trim()) {
-      showError("Both key and value are required");
+      showError(t("configure.bothKeyAndValueRequired"));
       return;
     }
 
     // Check for duplicate keys
     if (envVars.some((envVar) => envVar.key === newKey.trim())) {
-      showError("Environment variable with this key already exists");
+      showError(t("configure.duplicateKey"));
       return;
     }
 
@@ -469,7 +477,7 @@ export const ConfigurePanel = () => {
 
   const handleSaveEdit = useCallback(() => {
     if (!editingKeyValue.trim() || !editingValue.trim()) {
-      showError("Both key and value are required");
+      showError(t("configure.bothKeyAndValueRequired"));
       return;
     }
 
@@ -480,7 +488,7 @@ export const ConfigurePanel = () => {
           envVar.key === editingKeyValue.trim() && envVar.key !== editingKey,
       )
     ) {
-      showError("Environment variable with this key already exists");
+      showError(t("configure.duplicateKey"));
       return;
     }
 
@@ -570,20 +578,20 @@ export const ConfigurePanel = () => {
           {isAddingNew ? (
             <div className="space-y-3 p-3 border rounded-md bg-muted/50">
               <div className="space-y-2">
-                <Label htmlFor="new-key">Key</Label>
+                <Label htmlFor="new-key">{t("configure.keyLabel")}</Label>
                 <Input
                   id="new-key"
-                  placeholder="e.g., API_URL"
+                  placeholder={t("configure.keyPlaceholder")}
                   value={newKey}
                   onChange={(e) => setNewKey(e.target.value)}
                   autoFocus
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="new-value">Value</Label>
+                <Label htmlFor="new-value">{t("configure.valueLabel")}</Label>
                 <Input
                   id="new-value"
-                  placeholder="e.g., https://api.example.com"
+                  placeholder={t("configure.valuePlaceholder")}
                   value={newValue}
                   onChange={(e) => setNewValue(e.target.value)}
                 />
@@ -632,13 +640,13 @@ export const ConfigurePanel = () => {
                         <Input
                           value={editingKeyValue}
                           onChange={(e) => setEditingKeyValue(e.target.value)}
-                          placeholder="Key"
+                          placeholder={t("configure.keyShort")}
                           className="h-8"
                         />
                         <Input
                           value={editingValue}
                           onChange={(e) => setEditingValue(e.target.value)}
-                          placeholder="Value"
+                          placeholder={t("configure.valueShort")}
                           className="h-8"
                         />
                       </div>
@@ -714,7 +722,7 @@ export const ConfigurePanel = () => {
                 }
               }}
             >
-              <span>More app settings</span>
+              <span>{t("configure.moreAppSettings")}</span>
               <ArrowRight size={16} />
             </Button>
           </div>

@@ -92,5 +92,25 @@
   },
   "colorPicker": {
     "chooseColor": "Choose color"
+  },
+  "configure": {
+    "appCommands": "App Commands",
+    "appCommandsHint": "Configure custom install and start commands for your app.\nLeave empty to use the default pnpm commands.",
+    "installCommand": "Install Command",
+    "startCommand": "Start Command",
+    "commandsSaved": "App commands saved",
+    "environmentVariables": "Environment Variables",
+    "local": "Local",
+    "envSaved": "Environment variables saved",
+    "bothKeyAndValueRequired": "Both key and value are required",
+    "duplicateKey": "Environment variable with this key already exists",
+    "keyLabel": "Key",
+    "valueLabel": "Value",
+    "keyPlaceholder": "e.g., API_URL",
+    "valuePlaceholder": "e.g., https://api.example.com",
+    "keyShort": "Key",
+    "valueShort": "Value",
+    "moreAppSettings": "More app settings",
+    "envVariablesHint": "To modify environment variables for Supabase or production,\naccess your hosting provider's console and update them there."
   }
 }
