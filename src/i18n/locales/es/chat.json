@@ -598,5 +598,14 @@
     "theme": "Theme",
     "primaryColorPicker": "Primary Color Picker",
     "primaryColorHex": "Primary Color Hex Code"
+  },
+  "claudeMenu": {
+    "ariaLabel": "Claude Code subscription. Experimental. Open submenu.",
+    "title": "Claude Code subscription",
+    "heading": "Claude Code",
+    "billingAria": "Subscription billing details",
+    "limitsNotice": "Claude subscription limits apply. Pro Agent also uses Dyad credits.",
+    "separateChats": "Claude Code uses separate chats. Some features may be unavailable.",
+    "useSubscription": "Use Claude subscription"
   }
 }

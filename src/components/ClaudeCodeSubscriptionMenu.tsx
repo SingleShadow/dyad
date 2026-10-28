@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useState } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { Info, RefreshCw, TriangleAlert } from "lucide-react";
@@ -28,6 +29,7 @@ export function ClaudeCodeSubscriptionMenu({
   catalogMessage?: string;
   onRefresh(): void;
 }) {
+  const { t } = useTranslation("chat");
   const [open, setOpen] = useState(false);
   const enablement = useMutation({ mutationFn: onEnabledChange });
   return (
@@ -37,10 +39,10 @@ export function ClaudeCodeSubscriptionMenu({
         openOnHover
         delay={100}
         closeDelay={150}
-        aria-label="Claude Code subscription. Experimental. Open submenu."
+        aria-label={t("claudeMenu.ariaLabel")}
       >
         <ProviderIcon providerId="anthropic" />
-        <span className="whitespace-nowrap">Claude Code subscription</span>
+        <span className="whitespace-nowrap">{t("claudeMenu.title")}</span>
         <span className="shrink-0 rounded-full bg-amber-100 px-1.5 py-0.5 text-[10px] font-medium text-amber-800 dark:bg-amber-950 dark:text-amber-200">
           Experimental
         </span>
@@ -50,14 +52,13 @@ export function ClaudeCodeSubscriptionMenu({
           Claude Code
           <Tooltip>
             <TooltipTrigger
-              aria-label="Subscription billing details"
+              aria-label={t("claudeMenu.billingAria")}
               className="ml-auto rounded p-1 text-muted-foreground hover:text-foreground"
             >
               <Info className="size-3.5" />
             </TooltipTrigger>
             <TooltipContent>
-              Claude subscription limits apply. Pro Agent also uses Dyad
-              credits.
+              {t("claudeMenu.limitsNotice")}
             </TooltipContent>
           </Tooltip>
         </DropdownMenuLabel>
@@ -67,7 +68,7 @@ export function ClaudeCodeSubscriptionMenu({
             aria-hidden="true"
           />
           <p>
-            Claude Code uses separate chats. Some features may be unavailable.
+            {t("claudeMenu.separateChats")}
           </p>
         </div>
         <DropdownMenuCheckboxItem
@@ -77,7 +78,7 @@ export function ClaudeCodeSubscriptionMenu({
           disabled={enablement.isPending}
           onCheckedChange={(checked) => enablement.mutate(checked)}
         >
-          Use Claude subscription
+          {t("claudeMenu.useSubscription")}
         </DropdownMenuCheckboxItem>
         {enablement.error && (
           <p role="alert" className="px-2 py-1 text-xs text-destructive">

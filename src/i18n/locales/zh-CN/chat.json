@@ -600,5 +600,14 @@
     "theme": "主题",
     "primaryColorPicker": "主色选择器",
     "primaryColorHex": "主色十六进制值"
+  },
+  "claudeMenu": {
+    "ariaLabel": "Claude Code 订阅（实验性）。打开子菜单。",
+    "title": "Claude Code 订阅",
+    "heading": "Claude Code",
+    "billingAria": "订阅计费详情",
+    "limitsNotice": "遵循 Claude 订阅的额度限制。Pro Agent 还会消耗 Dyad 额度。",
+    "separateChats": "Claude Code 使用独立的对话。部分功能可能不可用。",
+    "useSubscription": "使用 Claude 订阅"
   }
 }
