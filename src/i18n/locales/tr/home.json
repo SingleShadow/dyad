@@ -1073,5 +1073,18 @@
     "oauthClientSecret": "OAuth Client Secret",
     "adding": "Adding…",
     "addPlugin": "Add Plugin"
+  },
+  "imageGenerator": {
+    "title": "Generate Image",
+    "subtitle": "Describe the image you want to generate and choose a visual style.",
+    "helper": "Generate custom images using AI to use in your apps.",
+    "prompt": "Prompt",
+    "promptPlaceholder": "Describe the image you want to create...",
+    "style": "Style",
+    "saveToApp": "Save to App",
+    "cancel": "Cancel",
+    "enterPrompt": "Enter a prompt to generate",
+    "starting": "Starting...",
+    "generate": "Generate"
   }
 }

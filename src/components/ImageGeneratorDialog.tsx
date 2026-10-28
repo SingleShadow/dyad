@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useState, useEffect, useRef } from "react";
 import {
   ImageIcon,
@@ -69,6 +70,7 @@ export function ImageGeneratorDialog({
   defaultAppId?: number;
   source?: "chat" | "media-library";
 }) {
+  const { t } = useTranslation("home");
   const [prompt, setPrompt] = useState("");
   const [themeMode, setThemeMode] = useState<ImageThemeMode>("plain");
   const [targetAppId, setTargetAppId] = useState<number | null>(null);
@@ -144,10 +146,10 @@ export function ImageGeneratorDialog({
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <ImageIcon className="h-5 w-5" />
-            Generate Image
+            {t("imageGenerator.title")}
           </DialogTitle>
           <DialogDescription>
-            Describe the image you want to generate and choose a visual style.
+            {t("imageGenerator.subtitle")}
           </DialogDescription>
         </DialogHeader>
 
@@ -164,7 +166,7 @@ export function ImageGeneratorDialog({
                   AI Image Generator
                 </h3>
                 <p className="text-sm text-muted-foreground text-center max-w-md">
-                  Generate custom images using AI to use in your apps.
+                  {t("imageGenerator.helper")}
                 </p>
                 <p className="text-xs text-muted-foreground/70 mt-2">
                   Pro-only feature
@@ -176,10 +178,10 @@ export function ImageGeneratorDialog({
             <>
               {/* Prompt */}
               <div className="space-y-2">
-                <Label htmlFor="image-prompt">Prompt</Label>
+                <Label htmlFor="image-prompt">{t("imageGenerator.prompt")}</Label>
                 <Textarea
                   id="image-prompt"
-                  placeholder="Describe the image you want to create..."
+                  placeholder={t("imageGenerator.promptPlaceholder")}
                   value={prompt}
                   onChange={(e) => setPrompt(e.target.value)}
                   className="min-h-[100px] resize-none"
@@ -188,7 +190,7 @@ export function ImageGeneratorDialog({
 
               {/* Theme Mode Selector */}
               <div className="space-y-2">
-                <Label>Style</Label>
+                <Label>{t("imageGenerator.style")}</Label>
                 <div className="grid grid-cols-2 gap-2">
                   {THEME_MODES.map((mode) => {
                     const Icon = mode.icon;
@@ -226,7 +228,7 @@ export function ImageGeneratorDialog({
 
               {/* Target App Selector */}
               <div className="space-y-2">
-                <Label>Save to App</Label>
+                <Label>{t("imageGenerator.saveToApp")}</Label>
                 <AppSearchSelect
                   apps={apps}
                   selectedAppId={effectiveTargetAppId}
@@ -239,7 +241,7 @@ export function ImageGeneratorDialog({
 
         <DialogFooter>
           <Button variant="outline" onClick={() => handleOpenChange(false)}>
-            Cancel
+            {t("imageGenerator.cancel")}
           </Button>
           <div className="flex items-center gap-2">
             {!prompt.trim() || effectiveTargetAppId === null ? (
@@ -247,7 +249,7 @@ export function ImageGeneratorDialog({
                 {!prompt.trim() && effectiveTargetAppId === null
                   ? "Enter a prompt and select an app"
                   : !prompt.trim()
-                    ? "Enter a prompt to generate"
+                    ? t("imageGenerator.enterPrompt")
                     : "Select an app to save to"}
               </p>
             ) : null}
@@ -257,7 +259,7 @@ export function ImageGeneratorDialog({
                 isSubmitting || !prompt.trim() || effectiveTargetAppId === null
               }
             >
-              {isSubmitting ? "Starting..." : "Generate"}
+              {isSubmitting ? t("imageGenerator.starting") : t("imageGenerator.generate")}
             </Button>
           </div>
         </DialogFooter>

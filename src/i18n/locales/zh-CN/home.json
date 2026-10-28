@@ -1073,5 +1073,18 @@
     "oauthClientSecret": "OAuth Client Secret",
     "adding": "正在添加…",
     "addPlugin": "添加插件"
+  },
+  "imageGenerator": {
+    "title": "生成图片",
+    "subtitle": "描述你想生成的图片，并选择一个视觉风格。",
+    "helper": "用 AI 生成自定义图片，用于你的应用。",
+    "prompt": "提示词",
+    "promptPlaceholder": "描述你想创建的图片…",
+    "style": "风格",
+    "saveToApp": "保存到应用",
+    "cancel": "取消",
+    "enterPrompt": "请输入提示词后再生成",
+    "starting": "正在启动…",
+    "generate": "生成"
   }
 }
