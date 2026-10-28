@@ -1115,5 +1115,16 @@
     "disconnecting": "Disconnecting...",
     "refreshDeployments": "Refresh Deployments",
     "refreshing": "Refreshing..."
+  },
+  "coolify": {
+    "couldNotRead": "Could not read this app's Coolify setup",
+    "httpsWarning": "Without HTTPS, this app will not work once deployed.",
+    "alreadySetUp": "Dyad already set up a server",
+    "address": "Coolify address",
+    "addressPlaceholder": "https://coolify.example.com",
+    "apiToken": "API token",
+    "connectAnyway": "Connect anyway",
+    "couldNotLoad": "Could not load servers and projects",
+    "refreshServers": "Refresh servers and projects"
   }
 }

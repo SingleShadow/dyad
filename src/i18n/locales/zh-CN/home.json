@@ -1115,5 +1115,16 @@
     "disconnecting": "正在断开…",
     "refreshDeployments": "刷新部署列表",
     "refreshing": "正在刷新…"
+  },
+  "coolify": {
+    "couldNotRead": "无法读取此应用的 Coolify 配置",
+    "httpsWarning": "没有 HTTPS 的话，这个应用部署后无法正常工作。",
+    "alreadySetUp": "Dyad 已配置好一台服务器",
+    "address": "Coolify 地址",
+    "addressPlaceholder": "https://coolify.example.com",
+    "apiToken": "API Token",
+    "connectAnyway": "仍然连接",
+    "couldNotLoad": "无法加载服务器与项目",
+    "refreshServers": "刷新服务器与项目"
   }
 }

@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useEffect, useId, useState } from "react";
 import { ExternalLink, Loader2, RefreshCw } from "lucide-react";
 import { toast } from "sonner";
@@ -80,6 +81,7 @@ const STAGE_LABELS: Record<CoolifyDeployStage, string> = {
  * and its connection string is passed through to the deployed copy.
  */
 export function CoolifyConnector({ appId }: { appId: number | null }) {
+  const { t } = useTranslation("home");
   const { app } = useLoadApp(appId);
   const { settings } = useSettings();
   const {
@@ -310,7 +312,7 @@ export function CoolifyConnector({ appId }: { appId: number | null }) {
           className="rounded-md border border-red-300 bg-red-50 p-3 text-sm text-red-800 dark:border-red-800 dark:bg-red-950/40 dark:text-red-200"
           data-testid="coolify-status-error"
         >
-          <p className="font-medium">Could not read this app's Coolify setup</p>
+          <p className="font-medium">{t("coolify.couldNotRead")}</p>
           <p className="mt-1">{getErrorMessage(statusError)}</p>
           <Button
             variant="outline"
@@ -403,7 +405,7 @@ export function CoolifyConnector({ appId }: { appId: number | null }) {
         </p>
       ) : insecureWarning === "breaks" ? (
         <p>
-          <strong>Without HTTPS, this app will not work once deployed.</strong>{" "}
+          <strong>{t("coolify.httpsWarning")}</strong>{" "}
           Neon Auth needs an encrypted connection, and the page will fail to
           load rather than degrade. Give this app an https:// domain — the
           generated address is plain HTTP, and so is a domain entered as
@@ -480,7 +482,7 @@ export function CoolifyConnector({ appId }: { appId: number | null }) {
               className="rounded-md border p-3 text-sm"
               data-testid="coolify-already-has-server"
             >
-              <p className="font-medium">Dyad already set up a server</p>
+              <p className="font-medium">{t("coolify.alreadySetUp")}</p>
               <p className="text-muted-foreground">
                 Its details are below. Finish connecting to it, or sign out to
                 set up a different one — signing out forgets these.
@@ -534,11 +536,11 @@ export function CoolifyConnector({ appId }: { appId: number | null }) {
           is created, so granting all of them now avoids making another later.
         </p>
         <div>
-          <Label htmlFor={instanceUrlId}>Coolify address</Label>
+          <Label htmlFor={instanceUrlId}>{t("coolify.address")}</Label>
           <Input
             id={instanceUrlId}
             data-testid="coolify-instance-url"
-            placeholder="https://coolify.example.com"
+            placeholder={t("coolify.addressPlaceholder")}
             value={instanceUrl}
             // Fixed to the server Dyad set up while it holds that server's
             // account. A token typed against another address would leave the
@@ -561,7 +563,7 @@ export function CoolifyConnector({ appId }: { appId: number | null }) {
           )}
         </div>
         <div>
-          <Label htmlFor={tokenId}>API token</Label>
+          <Label htmlFor={tokenId}>{t("coolify.apiToken")}</Label>
           <Input
             id={tokenId}
             data-testid="coolify-token"
@@ -593,7 +595,7 @@ export function CoolifyConnector({ appId }: { appId: number | null }) {
                 }
                 data-testid="coolify-acknowledge-insecure"
               />
-              <span>Connect anyway</span>
+              <span>{t("coolify.connectAnyway")}</span>
             </label>
           </div>
         )}
@@ -696,7 +698,7 @@ export function CoolifyConnector({ appId }: { appId: number | null }) {
 
         {discoveryError && (
           <div className="rounded-md border border-red-300 bg-red-50 p-3 text-sm text-red-800 dark:border-red-800 dark:bg-red-950/40 dark:text-red-200">
-            <p className="font-medium">Could not load servers and projects</p>
+            <p className="font-medium">{t("coolify.couldNotLoad")}</p>
             <p className="mt-1">{getErrorMessage(discoveryError)}</p>
             <div className="mt-2 flex items-center gap-2">
               <Button
@@ -722,7 +724,7 @@ export function CoolifyConnector({ appId }: { appId: number | null }) {
             variant="ghost"
             size="sm"
             disabled={isDiscovering}
-            aria-label="Refresh servers and projects"
+            aria-label={t("coolify.refreshServers")}
             onClick={() => refetchDiscovery()}
           >
             {isDiscovering ? (
