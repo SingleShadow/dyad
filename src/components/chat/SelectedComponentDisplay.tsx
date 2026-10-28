@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import {
   selectedComponentsPreviewAtom,
   previewIframeRefAtom,
@@ -12,6 +13,7 @@ import {
 } from "@/components/ui/tooltip";
 
 export function SelectedComponentsDisplay() {
+  const { t } = useTranslation("chat");
   const [selectedComponents, setSelectedComponents] = useAtom(
     selectedComponentsPreviewAtom,
   );
@@ -73,7 +75,7 @@ export function SelectedComponentsDisplay() {
           >
             Clear all
           </TooltipTrigger>
-          <TooltipContent>Clear all selected components</TooltipContent>
+          <TooltipContent>{t("chatCards.clearAllSelected")}</TooltipContent>
         </Tooltip>
       </div>
       {selectedComponents.map((selectedComponent, index) => (
@@ -105,14 +107,14 @@ export function SelectedComponentsDisplay() {
                 render={
                   <button
                     onClick={() => handleRemoveComponent(index)}
-                    aria-label="Deselect component"
+                    aria-label={t("chatCards.deselectComponent")}
                     className="ml-2 flex-shrink-0 rounded-full p-0.5 hover:bg-indigo-600/20"
                   />
                 }
               >
                 <X size={18} className="text-indigo-600 dark:text-indigo-400" />
               </TooltipTrigger>
-              <TooltipContent>Deselect component</TooltipContent>
+              <TooltipContent>{t("chatCards.deselectComponent")}</TooltipContent>
             </Tooltip>
           </div>
         </div>

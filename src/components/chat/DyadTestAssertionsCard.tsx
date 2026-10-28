@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import React, { useMemo } from "react";
 import { useSetAtom } from "jotai";
 import { Check, FlaskConical } from "lucide-react";
@@ -62,6 +63,7 @@ export const DyadTestAssertionsCard: React.FC<DyadTestAssertionsCardProps> = ({
   node,
   children,
 }) => {
+  const { t } = useTranslation("chat");
   const rawPayload = useMemo(() => toText(children), [children]);
   const payload = useMemo(
     () => parseAssertionsPayload(rawPayload),
@@ -117,7 +119,7 @@ export const DyadTestAssertionsCard: React.FC<DyadTestAssertionsCardProps> = ({
   if (status === "approved") {
     return (
       <ReceiptShell>
-        <span className="text-sm text-foreground">Recorded test</span>
+        <span className="text-sm text-foreground">{t("chatCards.recordedTest")}</span>
         <span
           className="min-w-0 flex-1 truncate font-mono text-xs text-muted-foreground"
           title={specPath || payload.testTitle}
@@ -147,7 +149,7 @@ export const DyadTestAssertionsCard: React.FC<DyadTestAssertionsCardProps> = ({
   if (status === "discarded") {
     return (
       <ReceiptShell>
-        <span className="text-sm text-foreground">Recorded test</span>
+        <span className="text-sm text-foreground">{t("chatCards.recordedTest")}</span>
         <span
           className="min-w-0 flex-1 truncate text-xs text-muted-foreground"
           title={payload.testTitle}
@@ -169,7 +171,7 @@ export const DyadTestAssertionsCard: React.FC<DyadTestAssertionsCardProps> = ({
   // still reads as a step the agent took.
   return (
     <ReceiptShell>
-      <span className="text-sm text-foreground">Review recorded test</span>
+      <span className="text-sm text-foreground">{t("chatCards.reviewRecordedTest")}</span>
       <span
         className="min-w-0 flex-1 truncate text-xs text-muted-foreground"
         title={payload.testTitle}

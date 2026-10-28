@@ -548,5 +548,13 @@
     "noVersions": "No versions available",
     "restoring": "Restoring...",
     "restore": "Restore"
+  },
+  "chatCards": {
+    "recordedTest": "Recorded test",
+    "reviewRecordedTest": "Review recorded test",
+    "clearAllSelected": "Clear all selected components",
+    "deselectComponent": "Deselect component",
+    "previousQuestion": "Previous question",
+    "nextQuestion": "Next question"
   }
 }

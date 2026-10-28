@@ -146,7 +146,7 @@ export function DyadQuestionnaire({ children }: DyadQuestionnaireProps) {
                 onClick={() => setCurrentIndex((i) => i - 1)}
                 disabled={!hasPrev}
                 className="p-1 rounded-md hover:bg-primary/10 disabled:opacity-25 disabled:cursor-not-allowed transition-colors"
-                aria-label="Previous question"
+                aria-label={t("chatCards.previousQuestion")}
               >
                 <ChevronLeft size={16} className="text-muted-foreground" />
               </button>
@@ -157,7 +157,7 @@ export function DyadQuestionnaire({ children }: DyadQuestionnaireProps) {
                 onClick={() => setCurrentIndex((i) => i + 1)}
                 disabled={!hasNext}
                 className="p-1 rounded-md hover:bg-primary/10 disabled:opacity-25 disabled:cursor-not-allowed transition-colors"
-                aria-label="Next question"
+                aria-label={t("chatCards.nextQuestion")}
               >
                 <ChevronRight size={16} className="text-muted-foreground" />
               </button>

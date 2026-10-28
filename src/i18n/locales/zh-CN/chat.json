@@ -550,5 +550,13 @@
     "noVersions": "暂无版本",
     "restoring": "正在恢复…",
     "restore": "恢复"
+  },
+  "chatCards": {
+    "recordedTest": "已录制的测试",
+    "reviewRecordedTest": "查看已录制的测试",
+    "clearAllSelected": "清除所有已选组件",
+    "deselectComponent": "取消选中组件",
+    "previousQuestion": "上一题",
+    "nextQuestion": "下一题"
   }
 }
