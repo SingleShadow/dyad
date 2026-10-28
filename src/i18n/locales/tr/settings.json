@@ -11,7 +11,8 @@
     "agentPermissions": "Build and Agent Permissions",
     "advanced": "Advanced",
     "experiments": "Experiments",
-    "dangerZone": "Danger Zone"
+    "dangerZone": "Danger Zone",
+    "subagents": "Sub-agents"
   },
   "sectionDescriptions": {
     "general": "Appearance, language, and how Dyad runs on your machine.",

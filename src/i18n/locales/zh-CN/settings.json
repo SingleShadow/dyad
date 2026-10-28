@@ -11,7 +11,8 @@
     "agentPermissions": "构建与 Agent 权限",
     "advanced": "高级",
     "experiments": "实验性功能",
-    "dangerZone": "危险操作"
+    "dangerZone": "危险操作",
+    "subagents": "子代理"
   },
   "sectionDescriptions": {
     "general": "外观、语言，以及 Dyad 在你机器上的运行方式。",

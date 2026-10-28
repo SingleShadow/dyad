@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { isDyadProEnabled } from "@/lib/schemas";
 import { SETTING_IDS } from "@/lib/settingsSearchIndex";
 import { useSettings } from "@/hooks/useSettings";
@@ -47,6 +48,7 @@ export function AutoFixReviewIssuesSwitch({
 }: {
   compact?: boolean;
 }) {
+  const { t } = useTranslation("settings");
   const { settings, updateSettings } = useSettings();
   if (!settings || !isDyadProEnabled(settings)) return null;
 
@@ -54,7 +56,7 @@ export function AutoFixReviewIssuesSwitch({
     <div className={compact ? "flex items-center gap-2" : "space-y-1"}>
       <Switch
         id={compact ? "findings-auto-fix-review" : "auto-fix-review-issues"}
-        aria-label="Automatically fix review findings"
+        aria-label={t("searchIndex.autoFixReviewIssues.label")}
         checked={!!settings.autoFixReviewIssues}
         onCheckedChange={(checked) =>
           updateSettings({ autoFixReviewIssues: checked })
@@ -73,13 +75,14 @@ export function AutoFixReviewIssuesSwitch({
 }
 
 export function SubagentSettings() {
+  const { t } = useTranslation("settings");
   const { settings, updateSettings } = useSettings();
   if (!settings || !isDyadProEnabled(settings)) return null;
 
   return (
     <div className="mt-6 space-y-4 border-t pt-5">
       <div>
-        <h3 className="font-medium">Sub-agents</h3>
+        <h3 className="font-medium">{t("sections.subagents")}</h3>
         <p className="text-sm text-muted-foreground">
           Delegate research, review, and scoped implementation to visible Pro
           agents.
@@ -87,7 +90,7 @@ export function SubagentSettings() {
       </div>
       <SettingRow
         id={SETTING_IDS.enableExplorerSubagent}
-        label="Use Explorer sub-agent"
+        label={t("searchIndex.enableExplorerSubagent.label")}
         description="Let Agent automatically delegate read-only codebase research."
         checked={!!settings.enableExplorerSubagent}
         onCheckedChange={(checked) =>
@@ -96,7 +99,7 @@ export function SubagentSettings() {
       />
       <SettingRow
         id={SETTING_IDS.enableAutoReview}
-        label="Automatically review changes"
+        label={t("searchIndex.enableAutoReview.label")}
         description="After completed Agent turns that change code, run the read-only Reviewer."
         checked={!!settings.enableAutoReview}
         onCheckedChange={(checked) =>
@@ -105,7 +108,7 @@ export function SubagentSettings() {
       />
       <SettingRow
         id={SETTING_IDS.enableReviewButton}
-        label="Show Review changes button"
+        label={t("searchIndex.enableReviewButton.label")}
         description="Show the experimental manual Reviewer action on the latest Agent response."
         checked={!!settings.enableReviewButton}
         onCheckedChange={(checked) =>
@@ -115,7 +118,7 @@ export function SubagentSettings() {
       />
       <SettingRow
         id={SETTING_IDS.enableImplementerSubagent}
-        label="Allow Implementer sub-agent"
+        label={t("searchIndex.enableImplementerSubagent.label")}
         description="Allow one delegated writer to edit files within an explicit scope. Existing approvals still apply."
         checked={!!settings.enableImplementerSubagent}
         onCheckedChange={(checked) =>
@@ -125,7 +128,7 @@ export function SubagentSettings() {
       />
       <SettingRow
         id={SETTING_IDS.enableAdvancedSubagents}
-        label="Advanced sub-agents"
+        label={t("searchIndex.enableAdvancedSubagents.label")}
         description="Let Agent list, wait for, cancel, and message existing sub-agent threads."
         checked={!!settings.enableAdvancedSubagents}
         onCheckedChange={(checked) =>
