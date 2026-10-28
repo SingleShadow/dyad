@@ -1027,5 +1027,17 @@
     "disconnect": "Disconnect",
     "writeMigrationFiles": "Write SQL migration files",
     "keepExtraFunctions": "Keep extra Supabase edge functions"
+  },
+  "githubConnector": {
+    "disconnectFromRepo": "Disconnect from repo",
+    "disconnecting": "Disconnecting...",
+    "safeForcePush": "Safe Force Push",
+    "safeForcePushing": "Safe force pushing...",
+    "reconnectAccount": "Reconnect your GitHub account",
+    "connectionTitle": "GitHub Connection",
+    "setupRepo": "Set up your GitHub repo",
+    "branch": "Branch",
+    "conflictedFiles": "Conflicted files",
+    "overwriteHistory": "Overwrite the remote repository history"
   }
 }

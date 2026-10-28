@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useState, useEffect, useCallback, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { SegmentedChoice } from "@/components/SegmentedChoice";
@@ -159,6 +160,7 @@ export function ConnectedGitHubConnector({
   appId,
   app,
 }: ConnectedGitHubConnectorProps) {
+  const { t } = useTranslation("home");
   const [showForceDialog, setShowForceDialog] = useState(false);
   const linked = describeLinkedRemote(app);
   const providerLabel = linked?.providerLabel ?? "GitHub";
@@ -346,7 +348,7 @@ export function ConnectedGitHubConnector({
           disabled={!canDisconnect}
           variant="outline"
         >
-          {isDisconnecting ? "Disconnecting..." : "Disconnect from repo"}
+          {isDisconnecting ? t("githubConnector.disconnecting") : t("githubConnector.disconnectFromRepo")}
         </Button>
       </div>
       {showErrorBanner && (
@@ -413,8 +415,8 @@ export function ConnectedGitHubConnector({
                 >
                   <AlertTriangle className="h-4 w-4 mr-2" />
                   {rebaseAction === "safe-push"
-                    ? "Safe force pushing..."
-                    : "Safe Force Push"}
+                    ? t("githubConnector.safeForcePushing")
+                    : t("githubConnector.safeForcePush")}
                 </Button>
               </div>
             </div>
@@ -531,7 +533,7 @@ export function ConnectedGitHubConnector({
               )}
 
               {conflictRecoveryStage === "conflicted" && (
-                <ul className="mt-2 space-y-1" aria-label="Conflicted files">
+                <ul className="mt-2 space-y-1" aria-label={t("githubConnector.conflictedFiles")}>
                   {conflicts.map((file) => (
                     <li
                       key={file}
@@ -705,7 +707,7 @@ export function ConnectedGitHubConnector({
                     </strong>
                   </p>
                   <ul className="text-sm text-orange-700 dark:text-orange-300 list-disc list-inside mt-2 space-y-1">
-                    <li>Overwrite the remote repository history</li>
+                    <li>{t("githubConnector.overwriteHistory")}</li>
                     <li>
                       Permanently delete commits that exist on the remote but
                       not locally
@@ -754,6 +756,7 @@ export function UnconnectedGitHubConnector({
   expanded,
   linkedRepo,
 }: UnconnectedGitHubConnectorProps) {
+  const { t } = useTranslation("home");
   const { projection, send, connection } = useGithubOps(appId, {
     reconcileOnMount: linkedRepo !== undefined,
   });
@@ -993,7 +996,7 @@ export function UnconnectedGitHubConnector({
       <div className="mt-1 w-full" data-testid="github-unconnected-repo">
         {linkedRepo && (
           <div className="mb-3 rounded-md border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-900/50 dark:bg-amber-950/30 dark:text-amber-100">
-            <p className="font-medium">Reconnect your GitHub account</p>
+            <p className="font-medium">{t("githubConnector.reconnectAccount")}</p>
             <p className="mt-1">
               This app is linked to {linkedRepo.org}/{linkedRepo.repo}, but
               GitHub credentials are missing from settings.
@@ -1036,7 +1039,7 @@ export function UnconnectedGitHubConnector({
         {/* GitHub Connection Status/Instructions */}
         {(githubUserCode || githubStatusMessage || githubError) && (
           <div className="mt-6 p-4 border rounded-md bg-gray-50 dark:bg-gray-700/50 border-gray-200 dark:border-gray-600">
-            <h4 className="font-medium mb-2">GitHub Connection</h4>
+            <h4 className="font-medium mb-2">{t("githubConnector.connectionTitle")}</h4>
             {githubError && (
               <p className="text-red-600 dark:text-red-400 mb-2">
                 Error: {githubError}
@@ -1137,7 +1140,7 @@ export function UnconnectedGitHubConnector({
             : ""
         }`}
       >
-        <span className="font-medium">Set up your GitHub repo</span>
+        <span className="font-medium">{t("githubConnector.setupRepo")}</span>
         {isExpanded ? undefined : (
           <ChevronRight className="h-4 w-4 text-gray-500" />
         )}
@@ -1240,7 +1243,7 @@ export function UnconnectedGitHubConnector({
 
             {/* Branch Selection */}
             <div>
-              <Label className="block text-sm font-medium">Branch</Label>
+              <Label className="block text-sm font-medium">{t("githubConnector.branch")}</Label>
               {repoSetupMode === "existing" && selectedRepo ? (
                 <div className="space-y-2">
                   <Select

@@ -1091,5 +1091,17 @@
     "disconnect": "断开连接",
     "writeMigrationFiles": "写入 SQL 迁移文件",
     "keepExtraFunctions": "保留额外的 Supabase Edge Functions"
+  },
+  "githubConnector": {
+    "disconnectFromRepo": "断开仓库连接",
+    "disconnecting": "正在断开…",
+    "safeForcePush": "安全强制推送",
+    "safeForcePushing": "正在安全强制推送…",
+    "reconnectAccount": "重新连接你的 GitHub 账号",
+    "connectionTitle": "GitHub 连接",
+    "setupRepo": "设置你的 GitHub 仓库",
+    "branch": "分支",
+    "conflictedFiles": "冲突文件",
+    "overwriteHistory": "覆盖远端仓库历史"
   }
 }
