@@ -429,7 +429,7 @@ export function ProviderSettingsPage({ provider }: ProviderSettingsPageProps) {
         <div className="max-w-4xl mx-auto">
           <BackButton />
           <h1 className="text-3xl font-bold text-gray-900 dark:text-white mr-3 mb-6">
-            Provider Not Found
+            {t("providerPage.providerNotFound")}
           </h1>
           <Alert variant="destructive">
             <AlertTriangle className="h-4 w-4" />
@@ -571,7 +571,7 @@ export function ProviderSettingsPage({ provider }: ProviderSettingsPageProps) {
               <div>
                 <h3 className="font-medium">{t("providerPage.enableDyadPro")}</h3>
                 <p className="text-sm text-gray-600 dark:text-gray-400">
-                  Toggle to enable Dyad Pro
+                  {t("providerPage.toggleDyadPro")}
                 </p>
               </div>
               <Switch
