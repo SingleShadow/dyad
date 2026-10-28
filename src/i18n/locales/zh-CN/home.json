@@ -1155,5 +1155,18 @@
     "startTrial": "开始免费试用",
     "learnMore": "了解 Pro 的更多信息",
     "finePrint": "随时可取消。免费试用仅限首次使用的用户。"
+  },
+  "collectionDialog": {
+    "editTitle": "编辑合集",
+    "addTitle": "新建合集",
+    "editDesc": "重命名这个合集，或调整其中包含的应用。",
+    "addDesc": "把相关的应用归到一组。",
+    "name": "名称",
+    "namePlaceholder": "例如：工作",
+    "cancel": "取消",
+    "save": "保存",
+    "create": "创建",
+    "saving": "正在保存…",
+    "created": "合集「{{name}}」已创建"
   }
 }

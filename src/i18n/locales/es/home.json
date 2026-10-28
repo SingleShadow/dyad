@@ -1091,5 +1091,18 @@
     "startTrial": "Start Free Trial",
     "learnMore": "Learn more about Pro",
     "finePrint": "Cancel anytime. Free trial for first-time customers only."
+  },
+  "collectionDialog": {
+    "editTitle": "Edit collection",
+    "addTitle": "Add collection",
+    "editDesc": "Rename this collection or change which apps belong to it.",
+    "addDesc": "Group related apps together.",
+    "name": "Name",
+    "namePlaceholder": "e.g. Work",
+    "cancel": "Cancel",
+    "save": "Save",
+    "create": "Create",
+    "saving": "Saving...",
+    "created": "Collection \"{{name}}\" created"
   }
 }

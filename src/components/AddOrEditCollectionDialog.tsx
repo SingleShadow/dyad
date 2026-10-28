@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useEffect, useMemo, useState } from "react";
 import { Loader2, Plus, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -38,6 +39,7 @@ export function AddOrEditCollectionDialog({
   allApps,
   collections,
 }: AddOrEditCollectionDialogProps) {
+  const { t } = useTranslation("home");
   const isEdit = !!collection;
   const { createCollection, updateCollection } = useAppCollections();
 
@@ -95,7 +97,7 @@ export function AddOrEditCollectionDialog({
         showSuccess(`Collection "${trimmed}" updated`);
       } else {
         await createCollection({ name: trimmed, appIds: finalAppIds });
-        showSuccess(`Collection "${trimmed}" created`);
+        showSuccess(t("collectionDialog.created", { name: trimmed }));
       }
       onOpenChange(false);
     } catch (error) {
@@ -115,12 +117,12 @@ export function AddOrEditCollectionDialog({
       <DialogContent className="max-w-md p-4">
         <DialogHeader className="pb-2">
           <DialogTitle>
-            {isEdit ? "Edit collection" : "Add collection"}
+            {isEdit ? t("collectionDialog.editTitle") : t("collectionDialog.addTitle")}
           </DialogTitle>
           <DialogDescription className="text-xs">
             {isEdit
-              ? "Rename this collection or change which apps belong to it."
-              : "Group related apps together."}
+              ? t("collectionDialog.editDesc")
+              : t("collectionDialog.addDesc")}
           </DialogDescription>
         </DialogHeader>
 
@@ -130,14 +132,14 @@ export function AddOrEditCollectionDialog({
               htmlFor="collection-name-input"
               className="text-xs font-medium text-muted-foreground"
             >
-              Name
+              {t("collectionDialog.name")}
             </label>
             <Input
               id="collection-name-input"
               data-testid="collection-name-input"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="e.g. Work"
+              placeholder={t("collectionDialog.namePlaceholder")}
               autoFocus
               disabled={isSubmitting}
             />
@@ -248,7 +250,7 @@ export function AddOrEditCollectionDialog({
             disabled={isSubmitting}
             size="sm"
           >
-            Cancel
+            {t("collectionDialog.cancel")}
           </Button>
           <Button
             onClick={handleSubmit}
@@ -260,12 +262,12 @@ export function AddOrEditCollectionDialog({
             {isSubmitting ? (
               <>
                 <Loader2 className="h-3 w-3 animate-spin" />
-                Saving...
+                {t("collectionDialog.saving")}
               </>
             ) : isEdit ? (
-              "Save"
+              t("collectionDialog.save")
             ) : (
-              "Create"
+              t("collectionDialog.create")
             )}
           </Button>
         </DialogFooter>
