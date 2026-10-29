@@ -15,36 +15,93 @@ export const COMPLETED_PLANNING_QUESTIONNAIRE_RESULT_PREFIX =
   "User responses:\n\n";
 
 const QuestionSchema = z
-  .object({
-    id: z
-      .string()
-      .optional()
-      .describe(
-        "Unique identifier for this question (auto-generated if omitted)",
-      ),
-    question: z.string().describe("The question text to display to the user"),
-    type: z
-      .enum(["text", "radio", "checkbox"])
-      .describe(
-        "text for free-form input, radio for single choice, checkbox for multiple choice",
-      ),
-    options: z
-      .array(z.string())
-      .min(1)
-      .max(3)
-      .optional()
-      .describe(
-        "Options for radio/checkbox questions. Keep to max 3 — users can always provide a custom answer via the free-form text input. Omit for text questions.",
-      ),
-    required: z
-      .boolean()
-      .optional()
-      .describe("Whether this question requires an answer (defaults to true)"),
-    placeholder: z
-      .string()
-      .optional()
-      .describe("Placeholder text for text inputs"),
-  })
+  .preprocess(
+    (raw) => {
+      if (!raw || typeof raw !== "object") return raw;
+      const q: Record<string, unknown> = {
+        ...(raw as Record<string, unknown>),
+      };
+
+      // Models sometimes use other names for the question type.
+      if (typeof q.type === "string") {
+        const t = q.type.trim().toLowerCase();
+        if (
+          t === "single" ||
+          t === "single_choice" ||
+          t === "single-choice" ||
+          t === "choice" ||
+          t === "select"
+        ) {
+          q.type = "radio";
+        } else if (
+          t === "multiple" ||
+          t === "multi" ||
+          t === "multi_choice" ||
+          t === "multi-choice" ||
+          t === "multi_select"
+        ) {
+          q.type = "checkbox";
+        } else if (
+          t === "free_text" ||
+          t === "freeform" ||
+          t === "input" ||
+          t === "string"
+        ) {
+          q.type = "text";
+        }
+      }
+
+      if (Array.isArray(q.options)) {
+        // Keep at most three; more than that is a UX limit, not a failure.
+        q.options = q.options.slice(0, 3);
+      }
+
+      // A radio/checkbox question without options cannot be rendered. Rather
+      // than failing the whole call (which aborts the planning turn), degrade
+      // it to a free-form text question.
+      if (
+        q.type !== "text" &&
+        (!Array.isArray(q.options) || q.options.length === 0)
+      ) {
+        q.type = "text";
+        delete q.options;
+      }
+
+      return q;
+    },
+    z.object({
+      id: z
+        .string()
+        .optional()
+        .describe(
+          "Unique identifier for this question (auto-generated if omitted)",
+        ),
+      question: z.string().describe("The question text to display to the user"),
+      type: z
+        .enum(["text", "radio", "checkbox"])
+        .describe(
+          "text for free-form input, radio for single choice, checkbox for multiple choice",
+        ),
+      options: z
+        .array(z.string())
+        .min(1)
+        .max(3)
+        .optional()
+        .describe(
+          "Options for radio/checkbox questions. Keep to max 3 — users can always provide a custom answer via the free-form text input. Omit for text questions.",
+        ),
+      required: z
+        .boolean()
+        .optional()
+        .describe(
+          "Whether this question requires an answer (defaults to true)",
+        ),
+      placeholder: z
+        .string()
+        .optional()
+        .describe("Placeholder text for text inputs"),
+    }),
+  )
   .refine((q) => q.type === "text" || (q.options && q.options.length >= 1), {
     message: "options are required for radio and checkbox questions",
     path: ["options"],

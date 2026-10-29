@@ -98,4 +98,45 @@ describe("planningQuestionnaireTool", () => {
 
     expect(ctx.appBlueprintQuestionnaireCompleted).not.toBe(true);
   });
+
+  it("degrades a choice question without options to free-form text", () => {
+    const result = planningQuestionnaireTool.inputSchema.safeParse({
+      questions: [
+        { type: "radio", question: "Pick a style" },
+        { type: "checkbox", question: "Which regions?" },
+      ],
+    });
+
+    expect(result.success).toBe(true);
+    if (result.success) {
+      const questions = (result.data as { questions: { type: string }[] })
+        .questions;
+      expect(questions.map((q) => q.type)).toEqual(["text", "text"]);
+    }
+  });
+
+  it("accepts alternative type names and trims options to three", () => {
+    const result = planningQuestionnaireTool.inputSchema.safeParse({
+      questions: [
+        {
+          type: "single_choice",
+          question: "Pick one",
+          options: ["a", "b", "c", "d"],
+        },
+        { type: "multiple", question: "Pick many", options: ["x", "y"] },
+      ],
+    });
+
+    expect(result.success).toBe(true);
+    if (result.success) {
+      const questions = (
+        result.data as { questions: { type: string; options?: string[] }[] }
+      ).questions;
+      expect(questions[0]).toMatchObject({
+        type: "radio",
+        options: ["a", "b", "c"],
+      });
+      expect(questions[1]).toMatchObject({ type: "checkbox" });
+    }
+  });
 });

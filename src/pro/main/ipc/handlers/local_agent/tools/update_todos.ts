@@ -3,23 +3,74 @@ import { DyadError, DyadErrorKind } from "@/errors/dyad_error";
 import { ToolDefinition, AgentContext, Todo } from "./types";
 import { saveTodos, deleteTodos } from "../todo_persistence";
 
-const todoSchema = z.object({
-  id: z.string().describe("Unique identifier for the todo item"),
-  content: z
-    .string()
-    .optional()
-    .describe("The description/content of the todo item"),
-  status: z
-    .enum(["pending", "in_progress", "completed"])
-    .optional()
-    .describe("The current status of the todo item"),
-});
+// Models differ in how strictly they follow a tool's JSON schema. Some send
+// `text`/`title` instead of `content`, numeric ids, or statuses like "done",
+// "in-progress" or "todo". Normalize those instead of rejecting the whole call:
+// a rejected call aborts the agent turn for a purely cosmetic mismatch.
+const STATUS_ALIASES: Record<string, Todo["status"]> = {
+  pending: "pending",
+  todo: "pending",
+  open: "pending",
+  not_started: "pending",
+  notstarted: "pending",
+  in_progress: "in_progress",
+  inprogress: "in_progress",
+  "in-progress": "in_progress",
+  doing: "in_progress",
+  active: "in_progress",
+  started: "in_progress",
+  completed: "completed",
+  complete: "completed",
+  done: "completed",
+  finished: "completed",
+  closed: "completed",
+};
+
+const todoSchema = z.preprocess(
+  (raw) => {
+    if (!raw || typeof raw !== "object") return raw;
+    const item: Record<string, unknown> = {
+      ...(raw as Record<string, unknown>),
+    };
+
+    if (item.id !== undefined && typeof item.id !== "string") {
+      item.id = String(item.id);
+    }
+    // Accept the common alternative field names for the description.
+    if (item.content === undefined) {
+      if (typeof item.text === "string") item.content = item.text;
+      else if (typeof item.title === "string") item.content = item.title;
+      else if (typeof item.description === "string") {
+        item.content = item.description;
+      }
+    }
+    if (typeof item.status === "string") {
+      const key = item.status.trim().toLowerCase().replace(/\s+/g, "_");
+      item.status = STATUS_ALIASES[key] ?? item.status;
+    }
+    return item;
+  },
+  z.object({
+    id: z.string().describe("Unique identifier for the todo item"),
+    content: z
+      .string()
+      .optional()
+      .describe("The description/content of the todo item"),
+    status: z
+      .enum(["pending", "in_progress", "completed"])
+      .optional()
+      .describe("The current status of the todo item"),
+  }),
+);
 
 const updateTodosSchema = z.object({
+  // Optional so a model that omits it still succeeds. Merging is the safer
+  // default: it never drops todos the user is already tracking.
   merge: z
     .boolean()
+    .optional()
     .describe(
-      "Whether to merge the todos with the existing todos. If true, the todos will be merged into the existing todos based on the id field. You can leave unchanged properties undefined. If false, the new todos will replace the existing todos.",
+      "Whether to merge the todos with the existing todos. If true, the todos will be merged into the existing todos based on the id field. You can leave unchanged properties undefined. If false, the new todos will replace the existing todos. Defaults to true.",
     ),
   todos: z
     .array(todoSchema)
@@ -112,7 +163,8 @@ export const updateTodosTool: ToolDefinition<
   },
 
   execute: async (args, ctx: AgentContext) => {
-    if (args.merge) {
+    const merge = args.merge ?? true;
+    if (merge) {
       // Merge todos based on id
       const existingTodosMap = new Map(ctx.todos.map((t) => [t.id, t]));
       for (const todo of args.todos) {
