@@ -35,24 +35,24 @@ foreach ($app in $apps) {
     Write-Host ""
     Write-Host "=== 处理 $($app.Name) ===" -ForegroundColor Cyan
 
+    # pnpm 12 在发现被忽略的构建脚本时，会把 allowBuilds 覆盖成占位符
+    # （"set this to true or false"），导致 esbuild / @swc/core 的原生二进制
+    # 永远装不出来，vite 一启动就崩（0xC0000409）。这里直接写回可用配置。
     $ws = Join-Path $app.FullName "pnpm-workspace.yaml"
-    if (Test-Path $ws) {
-        $content = Get-Content $ws -Raw
-        if ($content -match "minimumReleaseAge:\s*(\d+)") {
-            $old = $Matches[1]
-            if ($old -ne "0") {
-                $new = $content -replace "minimumReleaseAge:\s*\d+", "minimumReleaseAge: 0"
-                Set-Content -Path $ws -Value $new -Encoding UTF8 -NoNewline
-                Write-Host "  minimumReleaseAge: $old -> 0" -ForegroundColor Green
-            }
-            else {
-                Write-Host "  minimumReleaseAge 已经是 0" -ForegroundColor DarkGray
-            }
-        }
-    }
-    else {
-        Write-Host "  没有 pnpm-workspace.yaml，跳过" -ForegroundColor DarkGray
-    }
+    $workspaceYaml = @"
+allowBuilds:
+  '@swc/core': true
+  esbuild: true
+  '@rolldown/binding': true
+  lightningcss: true
+
+packages:
+  - .
+
+minimumReleaseAge: 0
+"@
+    Set-Content -Path $ws -Value $workspaceYaml -Encoding UTF8 -NoNewline
+    Write-Host "  pnpm-workspace.yaml 已重置（allowBuilds 全开、minimumReleaseAge 0）" -ForegroundColor Green
 
     if (-not (Test-Path (Join-Path $app.FullName "package.json"))) {
         Write-Host "  缺少 package.json（应用目录可能被清空），尝试从 git 恢复…" -ForegroundColor Yellow
