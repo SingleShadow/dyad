@@ -224,6 +224,9 @@
   "sqlQuery": "Consulta SQL",
   "changesDatabaseSchema": "Altera o esquema do banco de dados",
   "destructiveDataChange": "Alteração destrutiva de dados",
+  "flaggedForReview": "Marcado para revisão",
+  "autoApproved": "Aprovado automaticamente",
+  "aiReviewingRequest": "A IA está analisando este pedido para decidir se é seguro aprová-lo automaticamente…",
   "approved": "Aprovado",
   "rejected": "Rejeitado",
   "copy": "Copiar",
@@ -606,5 +609,10 @@
     "limitsNotice": "Claude subscription limits apply. Pro Agent also uses Dyad credits.",
     "separateChats": "Claude Code uses separate chats. Some features may be unavailable.",
     "useSubscription": "Use Claude subscription"
-  }
+  },
+  "mcpInputTruncated": "Mostrando os primeiros {{shown}} de {{total}} caracteres. A entrada em si não foi encurtada.",
+  "mcpResultTruncated": "Mostrando os primeiros {{shown}} de {{total}} caracteres. O agente recebeu todos os {{total}} caracteres.",
+  "mcpResultBothTruncated": "Mostrando os primeiros {{shown}} dos {{total}} caracteres que o agente recebeu. O resultado da ferramenta era maior e foi cortado antes de chegar ao agente.",
+  "mcpResultToolTruncated": "O resultado da ferramenta era grande demais, então o agente recebeu uma versão reduzida.",
+  "mcpErrorTruncated": "Mostrando os primeiros {{shown}} de {{total}} caracteres do erro."
 }

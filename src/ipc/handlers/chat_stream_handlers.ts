@@ -118,10 +118,15 @@ import { getMaxTokens, getTemperature } from "../utils/token_utils";
 import { MAX_CHAT_TURNS_IN_CONTEXT } from "@/constants/settings_constants";
 import { getProviderOptions, getAiHeaders } from "../utils/provider_options";
 import { sanitizeMcpToolResult } from "../utils/mcp_result_sanitizer";
+import {
+  createMcpTranscriptBudget,
+  previewMcpPayload,
+  truncatedFromAttr,
+} from "../utils/mcp_transcript_preview";
 
 import {
   clearPendingLocalAgentInputsForChat,
-  hasCompletedAppBlueprintQuestionnaire,
+  chatHasCompletedAppBlueprintQuestionnaire,
 } from "../../pro/main/ipc/handlers/local_agent/local_agent_handler";
 import { isPreCommitHookAvailable } from "../services/pre_commit_service";
 import { userInputRegistry } from "../../user_input/main";
@@ -229,7 +234,10 @@ import {
 import { DEFAULT_ZIP_EXTRACTION_LIMITS } from "../utils/zip/zip_extract";
 import { fileExists } from "../utils/file_utils";
 import { inspectBase64DataUrl } from "../../shared/chatAttachmentLimits";
-import { toRendererMessages } from "../utils/renderer_chat_message";
+import {
+  rendererMessageColumns,
+  toRendererMessages,
+} from "../utils/renderer_chat_message";
 
 type AsyncIterableStream<T> = AsyncIterable<T> & ReadableStream<T>;
 
@@ -933,6 +941,7 @@ export async function processStreamChunks({
   let incrementalResponse = "";
   let inThinkingBlock = false;
   let modelRefused = false;
+  const mcpTranscriptBudget = createMcpTranscriptBudget();
 
   for await (const part of fullStream) {
     let chunk = "";
@@ -964,22 +973,29 @@ export async function processStreamChunks({
       chunk += escapeDyadTags(part.text);
     } else if (part.type === "tool-call") {
       const { serverName, toolName } = parseMcpToolKey(part.toolName);
-      const content = escapeDyadTags(JSON.stringify(part.input));
-      chunk = `<dyad-mcp-tool-call server="${escapeXmlAttr(serverName)}" tool="${escapeXmlAttr(toolName)}" call-id="${escapeXmlAttr(part.toolCallId)}">\n${content}\n</dyad-mcp-tool-call>\n`;
+      const preview = previewMcpPayload(
+        JSON.stringify(part.input),
+        mcpTranscriptBudget,
+      );
+      chunk = `<dyad-mcp-tool-call server="${escapeXmlAttr(serverName)}" tool="${escapeXmlAttr(toolName)}" call-id="${escapeXmlAttr(part.toolCallId)}"${truncatedFromAttr(preview)}>\n${escapeDyadTags(preview.text)}\n</dyad-mcp-tool-call>\n`;
     } else if (part.type === "tool-result") {
       const { serverName, toolName } = parseMcpToolKey(part.toolName);
-      const content = escapeXmlContent(part.output);
-      chunk = `<dyad-mcp-tool-result server="${escapeXmlAttr(serverName)}" tool="${escapeXmlAttr(toolName)}" call-id="${escapeXmlAttr(part.toolCallId)}">\n${content}\n</dyad-mcp-tool-result>\n`;
+      const preview = previewMcpPayload(
+        String(part.output ?? ""),
+        mcpTranscriptBudget,
+      );
+      chunk = `<dyad-mcp-tool-result server="${escapeXmlAttr(serverName)}" tool="${escapeXmlAttr(toolName)}" call-id="${escapeXmlAttr(part.toolCallId)}"${truncatedFromAttr(preview)}>\n${escapeXmlContent(preview.text)}\n</dyad-mcp-tool-result>\n`;
     } else if (part.type === "tool-error") {
       // Emit an errored result so the merged card terminates in an error
       // state instead of staying on "Running".
       const { serverName, toolName } = parseMcpToolKey(part.toolName);
       const message =
         part.error instanceof Error ? part.error.message : String(part.error);
-      const content = escapeXmlContent(
+      const preview = previewMcpPayload(
         sanitizeMcpToolResult(message).serialized,
+        mcpTranscriptBudget,
       );
-      chunk = `<dyad-mcp-tool-result server="${escapeXmlAttr(serverName)}" tool="${escapeXmlAttr(toolName)}" call-id="${escapeXmlAttr(part.toolCallId)}" is-error="true">\n${content}\n</dyad-mcp-tool-result>\n`;
+      chunk = `<dyad-mcp-tool-result server="${escapeXmlAttr(serverName)}" tool="${escapeXmlAttr(toolName)}" call-id="${escapeXmlAttr(part.toolCallId)}" is-error="true"${truncatedFromAttr(preview)}>\n${escapeXmlContent(preview.text)}\n</dyad-mcp-tool-result>\n`;
     }
 
     if (!chunk) {
@@ -1086,6 +1102,8 @@ export function registerChatStreamHandlers() {
           where: eq(chats.id, req.chatId),
           with: {
             messages: {
+              // Only redo reads messages here; the turn loads its history later.
+              columns: { id: true, role: true },
               orderBy: (messages, { asc }) => [
                 asc(messages.createdAt),
                 asc(messages.id),
@@ -2097,6 +2115,8 @@ ${componentSnippet}
         where: eq(chats.id, req.chatId),
         with: {
           messages: {
+            // Agent modes load their bounded model history separately.
+            columns: rendererMessageColumns,
             orderBy: (messages, { asc }) => [
               asc(messages.createdAt),
               asc(messages.id),
@@ -2431,7 +2451,7 @@ ${componentSnippet}
         const appBlueprint = getAppBlueprintForChat(updatedChat.id);
         const hasAppBlueprint = Boolean(appBlueprint);
         const appBlueprintQuestionnaireCompleted =
-          hasCompletedAppBlueprintQuestionnaire(updatedChat.messages);
+          await chatHasCompletedAppBlueprintQuestionnaire(updatedChat.id);
         const initialSupabaseProviderToolsAvailable = Boolean(
           updatedChat.app.supabaseProjectId &&
           hasSupabaseCredentialsForOrganization(
@@ -2780,6 +2800,7 @@ This conversation includes one or more image attachments. When the user uploads 
             where: eq(chats.id, parseInt(req.prompt.split("=")[1])),
             with: {
               messages: {
+                columns: { role: true, content: true },
                 orderBy: (messages, { asc }) => [
                   asc(messages.createdAt),
                   asc(messages.id),
@@ -3424,6 +3445,7 @@ This conversation includes one or more image attachments. When the user uploads 
             where: eq(chats.id, req.chatId),
             with: {
               messages: {
+                columns: rendererMessageColumns,
                 orderBy: (messages, { asc }) => [
                   asc(messages.createdAt),
                   asc(messages.id),

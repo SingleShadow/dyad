@@ -1,11 +1,18 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+const { warn, netFetch } = vi.hoisted(() => ({
+  warn: vi.fn(),
+  netFetch: vi.fn(),
+}));
+
+vi.mock("electron", () => ({ net: { fetch: netFetch } }));
+
 vi.mock("electron-log", () => ({
   default: {
     scope: () => ({
       log: vi.fn(),
       info: vi.fn(),
-      warn: vi.fn(),
+      warn,
       debug: vi.fn(),
       error: vi.fn(),
     }),
@@ -13,6 +20,7 @@ vi.mock("electron-log", () => ({
 }));
 
 import { DyadErrorKind, isDyadError } from "@/errors/dyad_error";
+import { net } from "electron";
 import {
   GitLabClient,
   describeGitLabError,
@@ -51,12 +59,16 @@ function respond(url: string, init: RequestInit): Response {
 }
 
 beforeEach(() => {
+  vi.clearAllMocks();
   calls.length = 0;
   routes = {};
-  vi.stubGlobal(
-    "fetch",
-    vi.fn(async (url: string, init: RequestInit) => respond(url, init)),
-  );
+  netFetch
+    .mockReset()
+    .mockImplementation(async (url: string, init: RequestInit) =>
+      respond(url, init),
+    );
+  // A separate spy proves GitLab does not fall back to Node's networking stack.
+  vi.stubGlobal("fetch", vi.fn());
 });
 
 afterEach(() => {
@@ -70,6 +82,179 @@ const client = () =>
   });
 
 describe("GitLabClient requests", () => {
+  it("passes caller cancellation to the in-flight Chromium request", async () => {
+    const controller = new AbortController();
+    netFetch.mockImplementation(
+      (_url: string, { signal }: RequestInit) =>
+        new Promise((_resolve, reject) => {
+          signal!.addEventListener("abort", () => reject(signal!.reason), {
+            once: true,
+          });
+        }),
+    );
+    const request = new GitLabClient({
+      instanceUrl: "https://gitlab.example.com",
+      token: "secret",
+      signal: controller.signal,
+    }).getCurrentUser();
+    controller.abort();
+    await expect(request).rejects.toMatchObject({
+      kind: DyadErrorKind.UserCancelled,
+    });
+    expect(netFetch.mock.calls[0][1].signal.aborted).toBe(true);
+    expect(warn).not.toHaveBeenCalled();
+  });
+
+  it("passes the 30-second timeout signal to Chromium even with a caller signal", async () => {
+    const timeout = new AbortController();
+    const timeoutSpy = vi
+      .spyOn(AbortSignal, "timeout")
+      .mockReturnValue(timeout.signal);
+    try {
+      netFetch.mockImplementation(
+        (_url: string, { signal }: RequestInit) =>
+          new Promise((_resolve, reject) => {
+            signal!.addEventListener("abort", () => reject(signal!.reason), {
+              once: true,
+            });
+          }),
+      );
+      const request = new GitLabClient({
+        instanceUrl: "https://gitlab.example.com",
+        token: "secret",
+        signal: new AbortController().signal,
+      }).getCurrentUser();
+      timeout.abort(new DOMException("timed out", "TimeoutError"));
+      await expect(request).rejects.toMatchObject({
+        kind: DyadErrorKind.External,
+        message: expect.stringContaining("no response within 30s"),
+      });
+      expect(timeoutSpy).toHaveBeenCalledExactlyOnceWith(30_000);
+      expect(netFetch.mock.calls[0][1].signal.aborted).toBe(true);
+    } finally {
+      timeoutSpy.mockRestore();
+    }
+  });
+
+  it("logs and surfaces the nested TLS cause and code without request credentials", async () => {
+    const cause = Object.assign(
+      new Error("unable to verify the first certificate"),
+      {
+        code: "UNABLE_TO_VERIFY_LEAF_SIGNATURE",
+      },
+    );
+    vi.mocked(net.fetch).mockRejectedValue(
+      new TypeError("fetch failed", { cause }),
+    );
+
+    const error = await client()
+      .getCurrentUser()
+      .catch((err) => err);
+    expect(error).toMatchObject({
+      name: "GitLabTransportError",
+      kind: DyadErrorKind.External,
+      message:
+        "Could not reach GitLab at https://gitlab.example.com: fetch failed; caused by: UNABLE_TO_VERIFY_LEAF_SIGNATURE: unable to verify the first certificate",
+    });
+    expect(warn).toHaveBeenCalledExactlyOnceWith(error.message);
+    expect(JSON.stringify(warn.mock.calls)).not.toContain("glpat-secret");
+  });
+
+  it("includes individual failures inside an aggregate connection error", async () => {
+    const attempts = ["ECONNREFUSED", "ENETUNREACH"].map((code) =>
+      Object.assign(new Error("connect failed"), { code }),
+    );
+    vi.mocked(net.fetch).mockRejectedValue(
+      new TypeError("fetch failed", {
+        cause: new AggregateError(attempts),
+      }),
+    );
+
+    await expect(client().getCurrentUser()).rejects.toMatchObject({
+      message: expect.stringContaining(
+        "ECONNREFUSED: connect failed; caused by: ENETUNREACH: connect failed",
+      ),
+    });
+  });
+
+  it("handles plain-object and string causes, redacts tokens and flattens log lines", async () => {
+    vi.mocked(net.fetch).mockRejectedValue(
+      new TypeError("fetch failed", {
+        cause: {
+          code: "ENOTFOUND",
+          message: "lookup\nfailed glpat-secret",
+          cause: "DNS unavailable",
+        },
+      }),
+    );
+    const error = await client()
+      .getCurrentUser()
+      .catch((err) => err);
+    expect(error.message).toContain(
+      "ENOTFOUND: lookup failed [redacted]; caused by: DNS unavailable",
+    );
+    expect(warn).toHaveBeenCalledExactlyOnceWith(error.message);
+    expect(error.message).not.toContain("glpat-secret");
+    expect(error.message).not.toContain("\n");
+  });
+
+  it("bounds long diagnostics and stops cyclic causes", async () => {
+    const cyclic = new Error("socket failure");
+    cyclic.cause = cyclic;
+    vi.mocked(net.fetch).mockRejectedValueOnce(
+      new TypeError("fetch failed", { cause: cyclic }),
+    );
+    await expect(client().getCurrentUser()).rejects.toMatchObject({
+      message: expect.stringContaining(
+        "fetch failed; caused by: socket failure",
+      ),
+    });
+    vi.mocked(net.fetch).mockRejectedValueOnce(
+      new TypeError("fetch failed", {
+        cause: new Error("x".repeat(10_000) + "glpat-secret"),
+      }),
+    );
+    const error = await client()
+      .getCurrentUser()
+      .catch((err) => err);
+    expect(error.message.length).toBeLessThan(600);
+    expect(error.message).toContain("…");
+  });
+
+  it("logs response-body transport failures too", async () => {
+    vi.mocked(net.fetch).mockResolvedValue({
+      text: async () => {
+        throw new TypeError("terminated", { cause: { code: "ECONNRESET" } });
+      },
+    } as unknown as Response);
+    const error = await client()
+      .getCurrentUser()
+      .catch((err) => err);
+    expect(error.message).toContain("terminated; caused by: ECONNRESET");
+    expect(warn).toHaveBeenCalledExactlyOnceWith(error.message);
+  });
+
+  it("keeps timeout guidance and does not log user cancellation as a network failure", async () => {
+    vi.mocked(net.fetch).mockRejectedValue(
+      new DOMException("timed out", "TimeoutError"),
+    );
+    await expect(client().getCurrentUser()).rejects.toMatchObject({
+      message: expect.stringContaining("no response within 30s"),
+    });
+    expect(warn).toHaveBeenCalledOnce();
+    warn.mockClear();
+    const controller = new AbortController();
+    controller.abort();
+    await expect(
+      new GitLabClient({
+        instanceUrl: "https://gitlab.example.com",
+        token: "secret",
+        signal: controller.signal,
+      }).getCurrentUser(),
+    ).rejects.toMatchObject({ kind: DyadErrorKind.UserCancelled });
+    expect(warn).not.toHaveBeenCalled();
+  });
+
   it("builds URLs from the instance address and sends the token header", async () => {
     routes["GET https://gitlab.example.com/api/v4/user"] = {
       status: 200,
@@ -88,6 +273,8 @@ describe("GitLabClient requests", () => {
     const headers = calls[0].init.headers as Record<string, string>;
     expect(headers["PRIVATE-TOKEN"]).toBe("glpat-secret");
     expect(calls[0].init.credentials).toBe("omit");
+    expect(net.fetch).toHaveBeenCalledOnce();
+    expect(fetch).not.toHaveBeenCalled();
   });
 
   it("keeps a relative URL root in the API path", async () => {

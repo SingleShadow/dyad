@@ -609,5 +609,10 @@
     "limitsNotice": "遵循 Claude 订阅的额度限制。Pro Agent 还会消耗 Dyad 额度。",
     "separateChats": "Claude Code 使用独立的对话。部分功能可能不可用。",
     "useSubscription": "使用 Claude 订阅"
-  }
+  },
+  "mcpInputTruncated": "显示前 {{shown}} 个字符（共 {{total}} 个）。输入本身并未被缩短。",
+  "mcpResultTruncated": "显示前 {{shown}} 个字符（共 {{total}} 个）。智能体已收到全部 {{total}} 个字符。",
+  "mcpResultBothTruncated": "显示智能体收到的 {{total}} 个字符中的前 {{shown}} 个。工具结果原本更长，在发送给智能体之前已被截断。",
+  "mcpResultToolTruncated": "工具结果过大，智能体收到的是缩短后的版本。",
+  "mcpErrorTruncated": "显示错误信息的前 {{shown}} 个字符（共 {{total}} 个）。"
 }
