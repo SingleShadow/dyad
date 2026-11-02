@@ -10,12 +10,47 @@ import {
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ModelPicker } from "./ModelPicker";
 
-vi.mock("react-i18next", () => ({
-  useTranslation: () => ({
-    t: (key: string) =>
-      ({ "modelPicker.modelLabel": "Model:" })[key] ?? key,
-  }),
-}));
+// 组件已接入 i18n，而本文件的断言写的是英文文案。让 mock 直接查英文目录，
+// 这样后续再汉化其他组件也不会把这里的测试打断。
+vi.mock("react-i18next", async () => {
+  const namespaces: Record<string, Record<string, unknown>> = {
+    chat: (await import("@/i18n/locales/en/chat.json")).default,
+    home: (await import("@/i18n/locales/en/home.json")).default,
+    common: (await import("@/i18n/locales/en/common.json")).default,
+    settings: (await import("@/i18n/locales/en/settings.json")).default,
+  };
+
+  const lookup = (dict: unknown, path: string[]): string | undefined => {
+    let cur: unknown = dict;
+    for (const seg of path) {
+      if (cur && typeof cur === "object" && seg in (cur as Record<string, unknown>)) {
+        cur = (cur as Record<string, unknown>)[seg];
+      } else {
+        return undefined;
+      }
+    }
+    return typeof cur === "string" ? cur : undefined;
+  };
+
+  return {
+    useTranslation: () => ({
+      t: (key: string) => {
+        const [ns, rest] = key.includes(":")
+          ? [key.slice(0, key.indexOf(":")), key.slice(key.indexOf(":") + 1)]
+          : [null, key];
+        const path = rest.split(".");
+        if (ns && namespaces[ns]) {
+          return lookup(namespaces[ns], path) ?? key;
+        }
+        for (const dict of Object.values(namespaces)) {
+          const found = lookup(dict, path);
+          if (found !== undefined) return found;
+        }
+        return key;
+      },
+    }),
+  };
+});
 
 vi.mock("./SubscriptionModelMenu", () => ({
   SubscriptionModelMenu: ({ children }: { children: React.ReactNode }) =>
