@@ -48,11 +48,16 @@ if (-not (Test-Path (Join-Path $root ".vite\build\main_bootstrap.js"))) {
 }
 
 # ---------- 1) 渲染进程 dev server ----------
+# 端口固定 5174：5173 常被同工作区的其它 vite 项目占用，而主进程 bundle 里
+# 烧死了这个 URL（见 vite.main.build.mts 的 DEV_SERVER_URL）。若端口不一致，
+# Dyad 窗口会加载成别的项目。改端口后必须重建主进程 bundle。
+$vitePort = 5174
+$viteUrl = "http://127.0.0.1:$vitePort/"
 $viteProc = $null
-if (-not (Test-Http "http://127.0.0.1:5173/")) {
-  Write-Host "[1/2] starting vite dev server on 127.0.0.1:5173 ..."
+if (-not (Test-Http $viteUrl)) {
+  Write-Host "[1/2] starting vite dev server on 127.0.0.1:$vitePort ..."
   $viteProc = Start-Process -FilePath "node" `
-    -ArgumentList "node_modules/vite/bin/vite.js", "--config", "vite.renderer.config.mts", "--port", "5173", "--strictPort" `
+    -ArgumentList "node_modules/vite/bin/vite.js", "--config", "vite.renderer.config.mts", "--port", "$vitePort", "--strictPort" `
     -WorkingDirectory $root `
     -RedirectStandardOutput (Join-Path $logs "vite.log") `
     -RedirectStandardError  (Join-Path $logs "vite.err.log") `
@@ -61,11 +66,11 @@ if (-not (Test-Http "http://127.0.0.1:5173/")) {
   $ok = $false
   for ($i = 0; $i -lt 60; $i++) {
     Start-Sleep -Milliseconds 500
-    if (Test-Http "http://127.0.0.1:5173/") { $ok = $true; break }
+    if (Test-Http $viteUrl) { $ok = $true; break }
   }
-  if (-not $ok) { throw "vite dev server 没能在 5173 起来，见 .tmp-logs\vite.err.log" }
+  if (-not $ok) { throw "vite dev server 没能在 $vitePort 起来，见 .tmp-logs\vite.err.log" }
 } else {
-  Write-Host "[1/2] vite dev server 已在 127.0.0.1:5173 运行"
+  Write-Host "[1/2] vite dev server 已在 127.0.0.1:$vitePort 运行"
 }
 
 # ---------- 2) Electron 主进程 ----------

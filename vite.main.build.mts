@@ -16,7 +16,10 @@ import { builtinModules } from "node:module";
 import { defineConfig, mergeConfig } from "vite";
 import mainConfig from "./vite.main.config.mts";
 
-const DEV_SERVER_URL = "http://localhost:5173";
+// 端口必须与 start-dyad.ps1 起的 vite 端口一致：主进程 bundle 里烧死了这个 URL
+// （forge getBuildDefine 的行为，编译期常量，运行时改不了）。5173 常被同工作区的
+// 其它 vite 项目占用，若指向 5173 会把别的项目加载进 Dyad 窗口，故固定 5174。
+const DEV_SERVER_URL = process.env.DYAD_VITE_URL || "http://localhost:5174";
 const RENDERER_NAME = "main_window";
 
 const forgeExternals = [
