@@ -25,8 +25,33 @@ const logger = log.scope("template_handlers");
 
 const PRESERVED_TEMPLATE_PATHS = new Set([".git", ".dyad"]);
 
+// node_modules 与 pnpm-workspace.yaml 不参与模板替换的清空。
+//
+// 原因（本机实测）：替换前会 tree-kill 应用的 dev server，但 Windows 上刚被
+// 杀掉的进程树仍可能短暂持有 node_modules 里的文件句柄。此时递归删除会得到
+//   EPERM: operation not permitted, unlink '...\node_modules\.pnpm\...'
+// 而 clearAppDirectoryForTemplateSwap 是并发的，一旦某个条目抛错，目录就停在
+// 「源码已删、依赖删了一半」的状态：后续 vite 启动直接 Cannot find module，
+// 用户看到的是点 Approve Plan 后界面重载且预览永远起不来。
+//
+// pnpm-workspace.yaml 同样是运行时托管文件（isUserVisibleGitPath 已把它排除在
+// 用户可见改动之外），模板 staging 目录里并不包含它；一旦删掉，pnpm 会退回默认
+// 策略并报 ERR_PNPM_IGNORED_BUILDS，触发运行时的 node_modules 自愈删除，再撞上
+// 同一个 EPERM。
+//
+// 保留两者不改变正确性：模板替换只重写源码与配置，依赖由替换后的安装步骤对齐
+// （同一模板的依赖本来就一致）。
+const TEMPLATE_SWAP_KEPT_PATHS = new Set([
+  "node_modules",
+  "pnpm-workspace.yaml",
+]);
+
 function shouldPreservePath(name: string): boolean {
   return PRESERVED_TEMPLATE_PATHS.has(name) || name.startsWith(".env");
+}
+
+function shouldKeepForTemplateSwap(name: string): boolean {
+  return shouldPreservePath(name) || TEMPLATE_SWAP_KEPT_PATHS.has(name);
 }
 
 function pathsEqualCaseInsensitive(left: string, right: string): boolean {
@@ -39,7 +64,7 @@ async function clearAppDirectoryForTemplateSwap(appPath: string) {
   const entries = await fsPromises.readdir(appPath, { withFileTypes: true });
   await Promise.all(
     entries.map(async (entry) => {
-      if (shouldPreservePath(entry.name)) {
+      if (shouldKeepForTemplateSwap(entry.name)) {
         return;
       }
 
