@@ -576,9 +576,19 @@ export const DyadAppBlueprintCard: React.FC<DyadAppBlueprintCardProps> = ({
 
           if (templateNeedsRestart) {
             try {
+              // 不做 node_modules 整体清除。
+              //
+              // 本机实测：模板替换前刚 tree-kill 过 dev server，Windows 上被杀
+              // 进程仍会短暂持有 node_modules 里的文件句柄；此时 rm -rf 会得到
+              //   EPERM: operation not permitted, unlink '...\acorn\package.json'
+              // 并让目录停在「删了一半」的状态（vite/react/acorn 全部丢失），
+              // 之后每次启动都报 Cannot find module，预览永远起不来。
+              //
+              // restart 流程本身会执行安装命令，pnpm install 会按 lockfile 增量
+              // 增删依赖，无需先整棵删掉也能对齐新模板的依赖集。
               await restartApp({
                 appId: selectedAppId,
-                removeNodeModules: true,
+                removeNodeModules: false,
               });
             } catch (error) {
               recordApplyError(
