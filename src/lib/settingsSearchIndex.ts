@@ -27,6 +27,7 @@ export const SETTING_IDS = {
   appBlueprint: "setting-app-blueprint",
   testingForNewApps: "setting-testing-for-new-apps",
   sandboxedE2eTests: "setting-sandboxed-e2e-tests",
+  parallelTestRuns: "setting-parallel-test-runs",
   chatEventNotification: "setting-chat-event-notification",
   suggestedPrompts: "setting-suggested-prompts",
   maxToolCallSteps: "setting-max-tool-call-steps",
@@ -50,6 +51,7 @@ export const SETTING_IDS = {
   enableCodeExplorer: "setting-enable-code-explorer",
   runTypeScriptForWholeProject: "setting-run-typescript-for-whole-project",
   enableMultiWindow: "setting-enable-multi-window",
+  enableNeonBranchProtection: "setting-enable-neon-branch-protection",
   enableClaudeCodeSubscription: "setting-enable-claude-code-subscription",
   enableAppPreviewDomains: "setting-enable-app-preview-domains",
   enablePreviewCookieIsolation: "setting-enable-preview-cookie-isolation",
@@ -77,6 +79,22 @@ type SearchableSettingItem = {
 };
 
 export const SETTINGS_SEARCH_INDEX = [
+  {
+    id: SETTING_IDS.parallelTestRuns,
+    labelKey: "searchIndex.parallelTestRuns.label",
+    descriptionKey: "searchIndex.parallelTestRuns.description",
+    keywords: [
+      "tests",
+      "e2e",
+      "parallel",
+      "concurrent",
+      "concurrency",
+      "limit",
+      "simultaneous",
+    ],
+    sectionId: SECTION_IDS.workflow,
+    sectionKey: "sections.workflow",
+  },
   {
     id: SETTING_IDS.showSystemResourceUsage,
     labelKey: "searchIndex.showSystemResourceUsage.label",
@@ -555,7 +573,8 @@ export const SETTINGS_SEARCH_INDEX = [
   {
     id: SETTING_IDS.enablePnpmMinimumReleaseAgeWarning,
     labelKey: "searchIndex.enablePnpmMinimumReleaseAgeWarning.label",
-    descriptionKey: "searchIndex.enablePnpmMinimumReleaseAgeWarning.description",
+    descriptionKey:
+      "searchIndex.enablePnpmMinimumReleaseAgeWarning.description",
     keywords: [
       "pnpm",
       "npm",
@@ -612,6 +631,23 @@ export const SETTINGS_SEARCH_INDEX = [
       "multi-window",
       "app",
       "context menu",
+      "experiment",
+    ],
+    sectionId: SECTION_IDS.experiments,
+    sectionKey: "sections.experiments",
+  },
+  {
+    id: SETTING_IDS.enableNeonBranchProtection,
+    labelKey: "searchIndex.enableNeonBranchProtection.label",
+    descriptionKey: "searchIndex.enableNeonBranchProtection.description",
+    keywords: [
+      "neon",
+      "database",
+      "branch",
+      "production",
+      "development",
+      "deploy",
+      "safety",
       "experiment",
     ],
     sectionId: SECTION_IDS.experiments,

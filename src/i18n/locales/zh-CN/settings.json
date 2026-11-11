@@ -475,6 +475,10 @@
       "label": "在隔离沙箱中运行 E2E 测试",
       "description": "把应用复制到一次性工作区并配独立服务器，测试不会影响预览；Neon 应用还会获得临时数据库"
     },
+    "parallelTestRuns": {
+      "label": "并行 E2E 测试运行",
+      "description": "选择可以同时运行的 E2E 测试运行的最大数量"
+    },
     "autoExpandPreview": {
       "label": "自动展开预览",
       "description": "代码发生变更时自动展开预览面板"
@@ -574,6 +578,10 @@
     "enableMultiWindow": {
       "label": "启用多窗口",
       "description": "在应用右键菜单中显示「在新窗口中打开」"
+    },
+    "enableNeonBranchProtection": {
+      "label": "保护 Neon 数据库分支",
+      "description": "让开发数据库与生产数据库保持分离。关闭后，部署时可使用开发数据库、构建时可使用生产数据库。现有选择仍可用，但会显示警告。"
     },
     "enableAppPreviewDomains": {
       "label": "应用专属 localhost 域名",

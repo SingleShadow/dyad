@@ -7,6 +7,7 @@ import log from "electron-log/main";
 import { DyadError, DyadErrorKind } from "@/errors/dyad_error";
 import { runBufferedProcess } from "@/ipc/utils/buffered_process";
 import { getGitProcessEnvironment } from "@/ipc/utils/git_utils";
+import { startPhaseStallWatch } from "@/ipc/utils/phase_stall_watch";
 import {
   createGitOverlayWorkspaceDiagnostics,
   type GitOverlayWorkspaceDiagnostics,
@@ -169,6 +170,8 @@ export interface GitOverlayWorkspaceOptions {
   purpose: GitOverlayWorkspacePurpose;
   excludedTargetRootNames: ReadonlySet<string>;
   cleanupFailureMode?: "await" | "background";
+  /** Fixed diagnostic phase names only; never paths or user content. */
+  onPhase?: (phase: string) => void;
   signal?: AbortSignal;
 }
 
@@ -197,6 +200,12 @@ async function runWorkspaceGit(
     captureOutputOnSuccess: !onStdout,
   });
   if (result.aborted) {
+    // `AbortSignal.timeout` arrives through the same channel as a user's Stop.
+    // Reported as a cancellation it reads as something nobody did, and its kind
+    // drops it from exception telemetry, so a stalled Git would stay invisible.
+    if ((signal?.reason as Error | undefined)?.name === "TimeoutError") {
+      throw new Error(`Git command timed out: git ${args.join(" ")}`);
+    }
     throw new DyadError("Operation cancelled.", DyadErrorKind.UserCancelled);
   }
   if (result.timedOut) {
@@ -484,7 +493,9 @@ async function overlayWorkspaceState(
   diagnostics: GitOverlayWorkspaceDiagnostics,
   signal: AbortSignal | undefined,
   trackedPaths: readonly string[] = [],
+  onPhase?: (phase: string) => void,
 ): Promise<void> {
+  onPhase?.("collecting overlay paths");
   const status = await runWorkspaceGit(
     sourceRoot,
     [
@@ -519,6 +530,7 @@ async function overlayWorkspaceState(
     excludedPackagePaths,
   );
   const realSourceRoot = await fs.realpath(sourceRoot);
+  onPhase?.("copying overlay files");
   for (
     let index = 0;
     index < overlayPaths.length;
@@ -1325,6 +1337,7 @@ export async function createGitOverlayWorkspace({
   purpose,
   excludedTargetRootNames,
   cleanupFailureMode = "await",
+  onPhase,
   signal,
 }: GitOverlayWorkspaceOptions): Promise<GitOverlayWorkspace> {
   const startedAt = Date.now();
@@ -1333,6 +1346,7 @@ export async function createGitOverlayWorkspace({
   let sourceRepoPath: string | undefined;
   let stage = "create-scratch-root";
   try {
+    onPhase?.("workspace path resolution");
     await fs.mkdir(scratchRoot, { recursive: true });
     stage = "find-repository";
     const repoResult = await runWorkspaceGit(
@@ -1365,6 +1379,7 @@ export async function createGitOverlayWorkspace({
     stage = "create-hooks-directory";
     await fs.mkdir(emptyHooksPath, { recursive: true });
     stage = "checkout-worktree";
+    onPhase?.("git worktree creation");
     await runWorkspaceGit(
       sourceRepoPath,
       [
@@ -1379,6 +1394,7 @@ export async function createGitOverlayWorkspace({
       signal,
     );
     const targetPath = path.join(worktreePath, targetRelativePath);
+    onPhase?.("removing excluded roots");
     // Roots that survived removal because Git tracks them stay in the overlay:
     // excluding them there too would pin the sandbox to their `HEAD` contents
     // and silently drop every live edit beneath them.
@@ -1405,8 +1421,10 @@ export async function createGitOverlayWorkspace({
       diagnostics,
       signal,
       trackedPaths,
+      onPhase,
     );
     stage = "materialize-submodules";
+    onPhase?.("submodule materialization");
     await materializeInitializedSubmodules({
       sourceRepoPath,
       workspaceRepoPath: worktreePath,
@@ -1421,6 +1439,7 @@ export async function createGitOverlayWorkspace({
       signal,
     });
     stage = "secure-symlinks";
+    onPhase?.("symlink validation");
     await secureGitOverlaySymlinks(
       sourceRepoPath,
       worktreePath,
@@ -1470,10 +1489,98 @@ export function isGitOverlayWorkspaceActive(worktreePath: string): boolean {
   return activeWorkspacePaths.has(worktreePath);
 }
 
-export async function removeGitOverlayWorkspace(
+/**
+ * Delete a worktree's directory. Removal must always go through here, never
+ * through `git worktree remove` on a populated tree.
+ *
+ * Git for Windows treats a junction as an ordinary directory, and installs are
+ * full of them. Reaching a live one, it deletes THROUGH it: an npm `file:` or
+ * pnpm `link:` dependency on an absolute path has its real files erased while
+ * Git exits 0. Reaching one whose target it already deleted, it counts the link
+ * as gone and then fails its parent's `rmdir` with "Directory not empty", which
+ * every pnpm install hits because `.pnpm` links packages to each other. The
+ * failure is not retryable either: Git has already dropped the registration, so
+ * a second attempt only reports "is not a working tree".
+ *
+ * `fs.rm` removes a link without following it and is also several times faster
+ * than Git here. Its retries restart from whatever is left, so they cover a
+ * handle that briefly outlives a killed process, or a scanner passing through,
+ * at the cost of the wait alone. The delays grow linearly, about 4s in total.
+ */
+async function removeWorkspaceDirectory(directoryPath: string): Promise<void> {
+  await fs.rm(directoryPath, {
+    recursive: true,
+    force: true,
+    maxRetries: 6,
+    retryDelay: 200,
+  });
+}
+
+/**
+ * Withdraw one worktree's registration after its directory has been deleted, at
+ * which point `git worktree remove` touches nothing but that entry's metadata.
+ *
+ * Not `git worktree prune`: it is repository-wide, and to it a worktree the user
+ * keeps on an unplugged drive looks just as stale as this one. It also exits 0
+ * when it could not delete the metadata, so it cannot report the failure anyway.
+ *
+ * Failing here is logged rather than retained for the startup sweep, which finds
+ * workspaces by their directory. A leftover entry is harmless: workspace paths
+ * are never reused, and `git gc` expires it once its directory has been missing
+ * long enough.
+ *
+ * `--force` twice because a single one refuses a locked entry, and `worktree add`
+ * holds that lock while it initializes, so a Stop during setup leaves one behind.
+ */
+async function withdrawWorktreeRegistration(
+  repoPath: string,
+  worktreePath: string,
+): Promise<void> {
+  try {
+    await runWorkspaceGit(
+      repoPath,
+      ["worktree", "remove", "--force", "--force", worktreePath],
+      AbortSignal.timeout(30_000),
+    );
+  } catch (error) {
+    // Never registered (setup failed before `worktree add`), or dropped by an
+    // earlier attempt. Matching Git's text only decides how loud this log is.
+    if (String(error).includes("is not a working tree")) return;
+    logger.warn(
+      `Failed to withdraw the worktree registration for ${worktreePath}:`,
+      error,
+    );
+  }
+}
+
+// Startup, stale-snapshot sweeps and owners join the same deletion rather than
+// recursively deleting a dependency-heavy directory concurrently.
+const workspaceRemovals = new Map<string, Promise<void>>();
+
+export function removeGitOverlayWorkspace(
   worktreePath: string,
   sourceRepoPath?: string,
 ): Promise<void> {
+  const existing = workspaceRemovals.get(worktreePath);
+  if (existing) return existing;
+  const removal = removeGitOverlayWorkspaceOnce(
+    worktreePath,
+    sourceRepoPath,
+  ).finally(() => workspaceRemovals.delete(worktreePath));
+  workspaceRemovals.set(worktreePath, removal);
+  return removal;
+}
+
+async function removeGitOverlayWorkspaceOnce(
+  worktreePath: string,
+  sourceRepoPath?: string,
+): Promise<void> {
+  const watch = startPhaseStallWatch({
+    label: `Workspace ${path.basename(worktreePath)} cleanup`,
+    initialPhase: "reading marker",
+    warn: (message) => logger.warn(message),
+  });
+  let outcome = "removed";
   try {
     const storedMarker = await readGitOverlayWorkspaceMarker(worktreePath);
     const marker = sourceRepoPath
@@ -1482,108 +1589,69 @@ export async function removeGitOverlayWorkspace(
           submoduleWorktrees: storedMarker?.submoduleWorktrees ?? [],
         }
       : storedMarker;
-    // Tracks whether every submodule registration this marker records was
-    // actually withdrawn. The marker is the only thing that names them, so
-    // deleting it while one is still registered strands that registration in
-    // the submodule's Git metadata with nothing left to retry from.
-    let allSubmodulesUnregistered = true;
+    // Tracks whether every submodule worktree this marker records was actually
+    // deleted. The marker is the only thing that names them, so deleting it
+    // while one still stands strands its registration in the submodule's Git
+    // metadata with nothing left to retry from.
+    let allSubmodulesRemoved = true;
     for (const worktree of [...(marker?.submoduleWorktrees ?? [])].reverse()) {
+      watch.setPhase("deleting submodule directory");
       try {
-        await runWorkspaceGit(
-          worktree.sourceRepoPath,
-          ["worktree", "remove", "--force", worktree.snapshotPath],
-          AbortSignal.timeout(30_000),
-        );
+        await removeWorkspaceDirectory(worktree.snapshotPath);
       } catch (error) {
         logger.warn(
-          `Failed to unregister submodule worktree ${worktree.snapshotPath}:`,
+          `Failed to remove submodule worktree ${worktree.snapshotPath}:`,
           error,
         );
-        try {
-          await runWorkspaceGit(
-            worktree.sourceRepoPath,
-            ["worktree", "prune"],
-            AbortSignal.timeout(30_000),
-          );
-        } catch (pruneError) {
-          logger.warn(
-            `Failed to prune submodule worktree metadata for ${worktree.sourceRepoPath}:`,
-            pruneError,
-          );
-        }
-        // A zero exit from `prune` is not evidence this registration went: it
-        // expires worktrees whose directory is MISSING, and the directory still
-        // being there is why `remove` failed. Verify rather than assume — the
-        // whole point of keeping the marker is that something must still name
-        // this registration for a later attempt.
-        //
-        // Only a definite "it is gone" clears this. A stat that fails for any
-        // other reason — EACCES, EIO, ENOTDIR from a path shape we did not
-        // expect, anything Windows still has locked — says nothing, and reading
-        // it as absence would drop the marker while the registration stands,
-        // which is the exact failure this branch exists to prevent. Narrower
-        // than `isMissingPathError` on purpose: that helper folds ENOTDIR in
-        // for module resolution, where the cost of being wrong is one more
-        // candidate path, not a permanently stranded worktree registration.
-        const stillPresent = await fs
-          .stat(worktree.snapshotPath)
-          .then(() => true)
-          .catch(
-            (error) =>
-              (error as NodeJS.ErrnoException | null)?.code !== "ENOENT",
-          );
-        if (stillPresent) allSubmodulesUnregistered = false;
+        allSubmodulesRemoved = false;
+        continue;
       }
+      watch.setPhase("unregistering submodule worktree");
+      await withdrawWorktreeRegistration(
+        worktree.sourceRepoPath,
+        worktree.snapshotPath,
+      );
     }
-    // The whole workspace stays when a submodule registration outlived this
-    // pass — directory AND marker, not the marker alone. The startup sweep
-    // enumerates run *directories*, so a marker left beside a deleted directory
-    // is never discovered again and the registration is stranded for good.
-    // Keeping both means the next launch retries this exact function.
-    if (!allSubmodulesUnregistered) {
+    // The whole workspace stays when a submodule worktree outlived this pass —
+    // directory AND marker, not the marker alone. The startup sweep enumerates
+    // run *directories*, so a marker left beside a deleted directory is never
+    // discovered again and the registration is stranded for good. Keeping both
+    // means the next launch retries this exact function.
+    if (!allSubmodulesRemoved) {
+      outcome = "kept for a submodule retry";
       logger.warn(
-        `Keeping the workspace at ${worktreePath}: a submodule worktree registration could not be removed, and the startup sweep needs it to retry.`,
+        `Keeping the workspace at ${worktreePath}: a submodule worktree could not be removed, and the startup sweep needs it to retry.`,
       );
       return;
     }
-    let removedByGit = false;
-    if (marker?.sourceRepoPath) {
-      try {
-        await runWorkspaceGit(
-          marker.sourceRepoPath,
-          ["worktree", "remove", "--force", worktreePath],
-          AbortSignal.timeout(30_000),
-        );
-        removedByGit = true;
-      } catch (error) {
-        logger.warn(`Failed to unregister worktree ${worktreePath}:`, error);
-      }
-    }
+    watch.setPhase("deleting directory");
     try {
-      if (!removedByGit) {
-        await fs.rm(worktreePath, {
-          recursive: true,
-          force: true,
-          maxRetries: 3,
-          retryDelay: 100,
-        });
-      }
+      await removeWorkspaceDirectory(worktreePath);
+    } catch (error) {
+      // The same three things stay here, for the same reason: the marker names
+      // the repository, and the registration has to outlive the directory.
+      logger.warn(`Failed to remove workspace ${worktreePath}:`, error);
+      outcome = "directory deletion failed";
+      return;
+    }
+    if (marker?.sourceRepoPath) {
+      watch.setPhase("unregistering worktree");
+      await withdrawWorktreeRegistration(marker.sourceRepoPath, worktreePath);
+    }
+    watch.setPhase("deleting marker");
+    try {
       await fs.rm(markerPath(worktreePath), { force: true });
     } catch (error) {
-      logger.warn(`Failed to remove workspace ${worktreePath}:`, error);
+      outcome = "marker deletion failed";
+      logger.warn(`Failed to remove workspace marker ${worktreePath}:`, error);
     }
-    if (!removedByGit && marker?.sourceRepoPath) {
-      try {
-        await runWorkspaceGit(
-          marker.sourceRepoPath,
-          ["worktree", "prune"],
-          AbortSignal.timeout(30_000),
-        );
-      } catch (error) {
-        logger.warn(`Failed to prune stale worktree metadata:`, error);
-      }
-    }
+  } catch (error) {
+    outcome = "failed";
+    throw error;
   } finally {
     activeWorkspacePaths.delete(worktreePath);
+    logger.info(
+      `Workspace ${path.basename(worktreePath)} cleanup ${outcome} (${watch.stop()})`,
+    );
   }
 }

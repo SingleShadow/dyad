@@ -475,6 +475,10 @@
       "label": "Run E2E Tests in an Isolated Sandbox",
       "description": "Copy the app into a throwaway workspace with its own server so test runs never touch your preview; Neon apps also get a temporary database"
     },
+    "parallelTestRuns": {
+      "label": "E2E 테스트 병렬 실행",
+      "description": "동시에 실행할 E2E 테스트 실행의 최대 개수를 선택하세요"
+    },
     "autoExpandPreview": {
       "label": "Auto Expand Preview",
       "description": "Automatically expand the preview panel when code changes are made"
@@ -574,6 +578,10 @@
     "enableMultiWindow": {
       "label": "Enable multiple windows",
       "description": ""
+    },
+    "enableNeonBranchProtection": {
+      "label": "Neon 데이터베이스 브랜치 보호",
+      "description": "개발 및 프로덕션 데이터베이스를 분리해 유지합니다. 비활성화하면 배포 시 개발 데이터베이스, 빌드 시 프로덕션 데이터베이스를 사용할 수 있습니다. 기존 선택은 경고와 함께 계속 사용할 수 있습니다."
     },
     "enableAppPreviewDomains": {
       "label": "App-specific localhost domains",

@@ -473,6 +473,10 @@
       "label": "Run E2E Tests in an Isolated Sandbox",
       "description": "Copy the app into a throwaway workspace with its own server so test runs never touch your preview; Neon apps also get a temporary database"
     },
+    "parallelTestRuns": {
+      "label": "Ejecuciones paralelas de pruebas E2E",
+      "description": "Elige el número máximo de ejecuciones de pruebas E2E que pueden correr a la vez"
+    },
     "autoExpandPreview": {
       "label": "Auto Expand Preview",
       "description": "Automatically expand the preview panel when code changes are made"
@@ -572,6 +576,10 @@
     "enableMultiWindow": {
       "label": "Enable multiple windows",
       "description": ""
+    },
+    "enableNeonBranchProtection": {
+      "label": "Proteger las ramas de la base de datos Neon",
+      "description": "Mantén separadas las bases de datos de desarrollo y producción. Desactiva para permitir bases de desarrollo en despliegues o bases de producción al construir. Las selecciones existentes siguen disponibles con advertencias."
     },
     "enableAppPreviewDomains": {
       "label": "App-specific localhost domains",
