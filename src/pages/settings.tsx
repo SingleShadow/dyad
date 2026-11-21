@@ -10,6 +10,8 @@ import { TelemetrySwitch } from "@/components/TelemetrySwitch";
 import { MaxToolCallStepsSelector } from "@/components/MaxToolCallStepsSelector";
 import { SystemResourceUsageSwitch } from "@/components/SystemResourceUsageSwitch";
 import { useSettings } from "@/hooks/useSettings";
+import { useQueryClient } from "@tanstack/react-query";
+import { queryKeys } from "@/lib/queryKeys";
 import { useAppVersion } from "@/hooks/useAppVersion";
 import { BackButton } from "@/components/ui/back-button";
 import { GitHubIntegration } from "@/components/GitHubIntegration";
@@ -104,6 +106,7 @@ function SettingsSection({
 
 export default function SettingsPage() {
   const { t } = useTranslation("settings");
+  const queryClient = useQueryClient();
   const [isResetDialogOpen, setIsResetDialogOpen] = useState(false);
   const [isResetting, setIsResetting] = useState(false);
   const appVersion = useAppVersion();
@@ -339,6 +342,41 @@ export default function SettingsPage() {
             </div>
 
             <div
+              id={SETTING_IDS.enableAppScopedPlugins}
+              className="space-y-1.5"
+            >
+              <div className="flex items-center gap-2">
+                <Switch
+                  id="enable-app-scoped-plugins"
+                  aria-label="Enable app-specific plugin configurations"
+                  checked={!!settings?.enableAppScopedPlugins}
+                  disabled={!settings}
+                  onCheckedChange={(checked) => {
+                    void updateSettings({
+                      enableAppScopedPlugins: checked,
+                    })
+                      // Plugin data is read differently with the experiment
+                      // on and off.
+                      .then(() =>
+                        queryClient.invalidateQueries({
+                          queryKey: queryKeys.mcp.all,
+                        }),
+                      )
+                      .catch(() => {});
+                  }}
+                />
+                <Label htmlFor="enable-app-scoped-plugins">
+                  Enable app-specific plugin configurations
+                </Label>
+              </div>
+              <p className={hint}>
+                Choose which apps each plugin is available in, and give some
+                apps a different configuration of the same plugin, such as a
+                different account or credentials.
+              </p>
+            </div>
+
+            <div
               id={SETTING_IDS.enablePnpmMinimumReleaseAgeWarning}
               className="space-y-1.5"
             >
@@ -426,7 +464,9 @@ export default function SettingsPage() {
         title={t("dangerZone.resetEverything")}
         message={t("dangerZone.resetConfirmation")}
         confirmText={
-          isResetting ? t("dangerZone.resetting") : t("dangerZone.resetEverything")
+          isResetting
+            ? t("dangerZone.resetting")
+            : t("dangerZone.resetEverything")
         }
         cancelText={t("cancel", { ns: "common" })}
         confirmDisabled={isResetting}
@@ -557,7 +597,9 @@ export function WorkflowSettings() {
 
       <div id={SETTING_IDS.chatEventNotification} className="space-y-1.5">
         <ChatEventNotificationSwitch />
-        <p className={hint}>{t("workflowDescriptions.chatEventNotification")}</p>
+        <p className={hint}>
+          {t("workflowDescriptions.chatEventNotification")}
+        </p>
       </div>
 
       <div id={SETTING_IDS.suggestedPrompts} className="space-y-1.5">

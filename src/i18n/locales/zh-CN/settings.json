@@ -563,6 +563,10 @@
       "label": "启用 MCP 工具搜索",
       "description": "启用大量 MCP 工具时，让 Agent 按需搜索工具而不是全部列出；需要启用沙箱脚本执行"
     },
+    "enableAppScopedPlugins": {
+      "label": "启用按应用独立的插件配置",
+      "description": "选择每个插件在哪些应用中可用，并让部分应用使用同一插件的不同配置"
+    },
     "enablePnpmMinimumReleaseAgeWarning": {
       "label": "启用 pnpm 升级警告",
       "description": "显示 pnpm 发布时长警告弹窗和一键升级操作"

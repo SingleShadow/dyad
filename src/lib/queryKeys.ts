@@ -299,10 +299,14 @@ export const queryKeys = {
   // Language Models / Providers
   // ─────────────────────────────────────────────────────────────────────────────
   languageModels: {
+    // Prefix of every per-provider model list (`forProvider`).
+    all: ["language-models"] as const,
     providers: ["languageModelProviders"] as const,
     byProviders: ["language-models-by-providers"] as const,
     forProvider: ({ providerId }: { providerId: string }) =>
       ["language-models", providerId] as const,
+    fetchCustomProviderModels: ({ providerId }: { providerId: string }) =>
+      ["fetch-custom-provider-models", providerId] as const,
     ollamaLocal: ["language-models", "ollama-local"] as const,
     lmStudioLocal: ["language-models", "lmstudio-local"] as const,
   },
@@ -411,10 +415,11 @@ export const queryKeys = {
   mcp: {
     all: ["mcp"] as const,
     servers: ["mcp", "servers"] as const,
+    appConfigs: ["mcp", "app-configs"] as const,
     toolsByServer: {
       all: ["mcp", "tools-by-server"] as const,
-      list: ({ serverIds }: { serverIds: number[] }) =>
-        ["mcp", "tools-by-server", serverIds] as const,
+      list: ({ connectionKeys }: { connectionKeys: string[] }) =>
+        ["mcp", "tools-by-server", connectionKeys] as const,
     },
     consents: ["mcp", "consents"] as const,
     catalog: ["mcp", "catalog"] as const,

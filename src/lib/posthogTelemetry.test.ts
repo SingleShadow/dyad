@@ -720,6 +720,7 @@ const PERSON_PROPERTY_NAMES = [
   "enableAdvancedSubagents",
   "enableAppBlueprint",
   "enableAppPreviewDomains",
+  "enableAppScopedPlugins",
   "enableAutoReview",
   "enableAutoUpdate",
   "enableCloudSandbox",
@@ -1019,6 +1020,7 @@ describe("shouldBypassNonProTelemetrySampling", () => {
     "neon:backup-cleanup",
     "neon:branch-create-failed",
     "neon:branch-delete-failed",
+    "neon:reconnect-required",
   ])("always sends the Neon event %s", (event) => {
     expect(shouldBypassNonProTelemetrySampling({ event })).toBe(true);
   });

@@ -48,6 +48,7 @@ export const SETTING_IDS = {
   enablePnpmMinimumReleaseAgeWarning:
     "setting-enable-pnpm-minimum-release-age-warning",
   enableMcpToolSearch: "setting-enable-mcp-tool-search",
+  enableAppScopedPlugins: "setting-enable-app-scoped-plugins",
   enableCodeExplorer: "setting-enable-code-explorer",
   runTypeScriptForWholeProject: "setting-run-typescript-for-whole-project",
   enableMultiWindow: "setting-enable-multi-window",
@@ -567,6 +568,14 @@ export const SETTINGS_SEARCH_INDEX = [
     labelKey: "searchIndex.enableMcpToolSearch.label",
     descriptionKey: "searchIndex.enableMcpToolSearch.description",
     keywords: ["mcp", "search", "tools", "agent", "sandbox", "context"],
+    sectionId: SECTION_IDS.experiments,
+    sectionKey: "sections.experiments",
+  },
+  {
+    id: SETTING_IDS.enableAppScopedPlugins,
+    labelKey: "searchIndex.enableAppScopedPlugins.label",
+    descriptionKey: "searchIndex.enableAppScopedPlugins.description",
+    keywords: ["mcp", "plugins", "apps", "scope", "configuration", "accounts"],
     sectionId: SECTION_IDS.experiments,
     sectionKey: "sections.experiments",
   },

@@ -563,6 +563,10 @@
       "label": "Enable MCP tool search",
       "description": "When many MCP tools are enabled, let the agent search for the tools on demand instead of listing every tool in its context. Requires sandbox script execution"
     },
+    "enableAppScopedPlugins": {
+      "label": "앱별 플러그인 구성 활성화",
+      "description": "각 플러그인을 사용할 수 있는 앱을 선택하고, 일부 앱에는 같은 플러그인의 다른 구성을 적용하세요"
+    },
     "enablePnpmMinimumReleaseAgeWarning": {
       "label": "Enable pnpm upgrade warning",
       "description": "Show the pnpm release-age warning toast and one-click pnpm upgrade action"
