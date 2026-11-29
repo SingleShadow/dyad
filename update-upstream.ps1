@@ -47,9 +47,12 @@ if ($current -ne "mine" -and $current -ne "main") {
 $beforeCommit = (& git rev-parse HEAD).Trim()
 
 # 1) 拉取上游
+# --force 是刻意的：本仓库的 main 是上游纯镜像，标签也应跟随上游。上游一旦移动
+# 已有标签（如 v1.24.0 被挪到新提交），不带 --force 的 --tags 会拒绝覆盖并让
+# 整个 fetch 失败，同步在第一步就中断、后面一步都不跑。
 if (-not $NoFetch) {
   Write-Host "[1/4] 拉取上游 ..." -ForegroundColor Cyan
-  Invoke-Git fetch upstream --prune --tags
+  Invoke-Git fetch upstream --prune --tags --force
 }
 
 # 2) main 快进
