@@ -228,4 +228,21 @@ describe("SETTINGS_SEARCH_INDEX", () => {
       sectionLabel: "Experiments",
     });
   });
+
+  it("includes the Supabase Edge Function log polling setting", () => {
+    const item = SETTINGS_SEARCH_INDEX.find(
+      (entry) => entry.id === SETTING_IDS.autoFetchSupabaseEdgeFunctionLogs,
+    );
+    expect(item).toMatchObject({
+      labelKey: "searchIndex.autoFetchSupabaseEdgeFunctionLogs.label",
+      sectionId: SECTION_IDS.integrations,
+      sectionKey: "sections.integrations",
+    });
+    expect(item?.descriptionKey).toBe(
+      "searchIndex.autoFetchSupabaseEdgeFunctionLogs.description",
+    );
+    expect(item?.keywords).toEqual(
+      expect.arrayContaining(["supabase", "logs", "polling", "quota"]),
+    );
+  });
 });

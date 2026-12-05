@@ -42,10 +42,8 @@ import { db } from "../../db";
 import { apps, chats, messages } from "../../db/schema";
 import { scheduleChatSearchIndexing } from "../../pro/main/ipc/handlers/local_agent/chat_search_indexer";
 import { and, eq, isNull } from "drizzle-orm";
-import {
-  hasSupabaseCredentialsForOrganization,
-  type SmartContextMode,
-} from "../../lib/schemas";
+import { type SmartContextMode } from "../../lib/schemas";
+import { hasSupabaseCredentialsForApp } from "../../supabase_admin/supabase_self_hosted_store";
 import {
   constructSystemPrompt,
   readAiRules,
@@ -107,6 +105,7 @@ import { sendTelemetryEvent } from "../utils/telemetry";
 import { reportFsFailure } from "../utils/fs_failure_telemetry";
 import {
   getSupabaseContext,
+  getSupabaseSelfHostedPromptOptions,
   getSupabaseClientCode,
 } from "../../supabase_admin/supabase_context";
 import { SUMMARIZE_CHAT_SYSTEM_PROMPT } from "../../prompts/summarize_chat_system_prompt";
@@ -170,7 +169,9 @@ import { ensureDyadGitignored } from "./gitignoreUtils";
 import {
   appendAttachmentManifestEntryGroups,
   createUniqueAttachmentLogicalName,
+  DYAD_INTERNAL_DIR_NAME,
   DYAD_MEDIA_DIR_NAME,
+  DYAD_PLANS_SUBDIR,
   removeUnreferencedMediaPaths,
   reserveMediaPath,
   type AttachmentManifestEntryInput,
@@ -265,10 +266,7 @@ export function resolveImplementerCapabilityState(
   app: ImplementerCapabilityApp,
   settings: ReturnType<typeof readSettings>,
 ) {
-  const supabaseConnected = hasSupabaseCredentialsForOrganization(
-    settings,
-    app.supabaseOrganizationSlug,
-  );
+  const supabaseConnected = hasSupabaseCredentialsForApp(settings, app);
   const neonConnected = Boolean(settings.neon?.accessToken?.value);
   const neonBranchId = app.neonActiveBranchId ?? app.neonDevelopmentBranchId;
   const neonToolsAvailable = Boolean(
@@ -1728,8 +1726,8 @@ export function registerChatStreamHandlers() {
           const appPath = getDyadAppPath(chat.app.path);
           const planFilePath = path.join(
             appPath,
-            ".dyad",
-            "plans",
+            DYAD_INTERNAL_DIR_NAME,
+            DYAD_PLANS_SUBDIR,
             `${planSlug}.md`,
           );
           const raw = await fs.promises.readFile(planFilePath, "utf-8");
@@ -2459,10 +2457,7 @@ ${componentSnippet}
           await chatHasCompletedAppBlueprintQuestionnaire(updatedChat.id);
         const initialSupabaseProviderToolsAvailable = Boolean(
           updatedChat.app.supabaseProjectId &&
-          hasSupabaseCredentialsForOrganization(
-            settings,
-            updatedChat.app.supabaseOrganizationSlug,
-          ),
+          hasSupabaseCredentialsForApp(settings, updatedChat.app),
         );
         const initialNeonCredentialsAvailable = Boolean(
           updatedChat.app.neonProjectId && settings.neon?.accessToken?.value,
@@ -2631,7 +2626,12 @@ ${componentSnippet}
           });
           systemPrompt +=
             "\n\n" +
-            getSupabaseAvailableSystemPrompt(supabaseClientCode) +
+            getSupabaseAvailableSystemPrompt(
+              supabaseClientCode,
+              getSupabaseSelfHostedPromptOptions(
+                updatedChat.app.supabaseProjectId!,
+              ),
+            ) +
             "\n\n" +
             // For local agent, we will explicitly fetch the database context when needed.
             (willUseLocalAgentStream

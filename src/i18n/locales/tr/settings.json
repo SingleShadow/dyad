@@ -527,6 +527,10 @@
       "label": "Supabase Integration",
       "description": "Connect your Supabase project"
     },
+    "autoFetchSupabaseEdgeFunctionLogs": {
+      "label": "Supabase Edge Function günlüklerini otomatik olarak getir",
+      "description": "Uygulamanın Önizleme sekmesi görünürken Supabase Edge Function günlüklerini polling et. Polling çok fazla Supabase günlük kotası kullanır. Kapalı olduğunda agent yine ihtiyaç durumunda günlükleri getirebilir"
+    },
     "neon": {
       "label": "Neon Integration",
       "description": "Connect your Neon database"
@@ -562,10 +566,6 @@
     "enableMcpToolSearch": {
       "label": "Enable MCP tool search",
       "description": "When many MCP tools are enabled, let the agent search for the tools on demand instead of listing every tool in its context. Requires sandbox script execution"
-    },
-    "enableAppScopedPlugins": {
-      "label": "Uygulamaya özel eklenti yapılandırmalarını etkinleştir",
-      "description": "Her eklentinin hangi uygulamalarda kullanılabileceğini seçin ve bazı uygulamalara aynı eklentinin farklı bir yapılandırmasını verin"
     },
     "enablePnpmMinimumReleaseAgeWarning": {
       "label": "Enable pnpm upgrade warning",
@@ -622,6 +622,10 @@
     "enableOwnServerDeployment": {
       "label": "Allow deployment to your own server",
       "description": "Integrates with Coolify so you can deploy an app to a server you run yourself"
+    },
+    "enableSupabaseSelfHosted": {
+      "label": "Kendi barındırılan Supabase'i izin ver",
+      "description": "Docker Compose veya Coolify ile dağıtılmış olan gibi kendinizin çalıştırdığı bir Supabase örneğine uygulamaları bağlayın"
     },
     "enableGitlabPublishing": {
       "label": "Allow publishing to GitLab",

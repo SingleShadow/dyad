@@ -527,6 +527,10 @@
       "label": "Supabase 集成",
       "description": "连接你的 Supabase 项目"
     },
+    "autoFetchSupabaseEdgeFunctionLogs": {
+      "label": "自动获取 Supabase Edge Function 日志",
+      "description": "当应用的预览标签页可见时，轮询 Supabase Edge Function 日志。轮询会占用大量 Supabase 日志配额。关闭后，智能体仍可按需拉取日志"
+    },
     "neon": {
       "label": "Neon 集成",
       "description": "连接你的 Neon 数据库"
@@ -562,10 +566,6 @@
     "enableMcpToolSearch": {
       "label": "启用 MCP 工具搜索",
       "description": "启用大量 MCP 工具时，让 Agent 按需搜索工具而不是全部列出；需要启用沙箱脚本执行"
-    },
-    "enableAppScopedPlugins": {
-      "label": "启用按应用独立的插件配置",
-      "description": "选择每个插件在哪些应用中可用，并让部分应用使用同一插件的不同配置"
     },
     "enablePnpmMinimumReleaseAgeWarning": {
       "label": "启用 pnpm 升级警告",
@@ -622,6 +622,10 @@
     "enableOwnServerDeployment": {
       "label": "允许部署到你自己的服务器",
       "description": "与 Coolify 集成，可把应用部署到自己运行的服务器"
+    },
+    "enableSupabaseSelfHosted": {
+      "label": "允许自托管 Supabase",
+      "description": "将应用连接到你自己运行的 Supabase 实例，例如使用 Docker Compose 或 Coolify 部署的实例"
     },
     "enableGitlabPublishing": {
       "label": "允许发布到 GitLab",

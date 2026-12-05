@@ -527,6 +527,10 @@
       "label": "Supabase Integration",
       "description": "Connect your Supabase project"
     },
+    "autoFetchSupabaseEdgeFunctionLogs": {
+      "label": "Obter automaticamente os logs do Supabase Edge Function",
+      "description": "Fazer polling dos logs do Supabase Edge Function enquanto a aba de visualização da app estiver visível. O polling consome muita cota de logs do Supabase. Quando desativado, o agente ainda pode obter os logs conforme necessário"
+    },
     "neon": {
       "label": "Neon Integration",
       "description": "Connect your Neon database"
@@ -562,10 +566,6 @@
     "enableMcpToolSearch": {
       "label": "Enable MCP tool search",
       "description": "When many MCP tools are enabled, let the agent search for the tools on demand instead of listing every tool in its context. Requires sandbox script execution"
-    },
-    "enableAppScopedPlugins": {
-      "label": "Ativar configurações de plugins por aplicativo",
-      "description": "Escolha em quais aplicativos cada plugin está disponível e dê a alguns aplicativos uma configuração diferente do mesmo plugin"
     },
     "enablePnpmMinimumReleaseAgeWarning": {
       "label": "Enable pnpm upgrade warning",
@@ -622,6 +622,10 @@
     "enableOwnServerDeployment": {
       "label": "Allow deployment to your own server",
       "description": "Integrates with Coolify so you can deploy an app to a server you run yourself"
+    },
+    "enableSupabaseSelfHosted": {
+      "label": "Permitir Supabase auto-hospedado",
+      "description": "Conectar apps a uma instância de Supabase que você executa, como uma deployada com Docker Compose ou Coolify"
     },
     "enableGitlabPublishing": {
       "label": "Allow publishing to GitLab",
