@@ -9,9 +9,9 @@
 |---|---|
 | 仓库目录 | `E:\projects\deepseek\Dyad` |
 | 上游 | https://github.com/dyad-sh/dyad（MIT） |
-| 本地 commit | `6465108`（2026-10-27，"Fix scrollbar flicker during guided deployment"） |
-| 版本 | `1.21.0-beta.2` |
-| 形态 | Electron 桌面应用（Electron 40 / Chromium 144 / Node 24，ABI 143） |
+| 本地 commit | `8db69cde`（2026-12-29，"Merge branch 'main' into mine (upstream f205727b, 27 commits)"） |
+| 版本 | `1.27.0-beta.2` |
+| 形态 | Electron 桌面应用（Electron 45.3.2 / Node 24，ABI 150） |
 | 状态 | ✅ 已能启动，窗口正常渲染（Settings 页已验证，标题 `Dyad`） |
 
 启动：
@@ -38,13 +38,18 @@ npm install --no-audit --no-fund --ignore-scripts
 
 | 组件 | 来源 |
 |---|---|
-| `electron@40.0.0` 二进制 | `https://npmmirror.com/mirrors/electron/40.0.0/electron-v40.0.0-win32-x64.zip` → 解压到 `node_modules/electron/dist`，写 `path.txt` = `electron.exe` |
-| `better-sqlite3` | `https://registry.npmmirror.com/-/binary/better-sqlite3/v12.6.2/better-sqlite3-v12.6.2-electron-v143-win32-x64.tar.gz` → 解出 `build/Release/better_sqlite3.node`；同一 tarball 另存 `prebuilds/` 供 forge 复用 |
+| `electron@45.3.2` 二进制 | `https://npmmirror.com/mirrors/electron/45.3.2/electron-v45.3.2-win32-x64.zip` → 解压到 `node_modules/electron/dist`，写 `path.txt` = `electron.exe` |
+| `better-sqlite3` | **v13.1.1 起改用 Node-API 并自带 `prebuilds/win32-x64.node`（跨 ABI，Node/Electron 通吃），装完即用、无需下载或编译**（v12 时代的 electron-vNNN tarball 方案作废；npmmirror 的 v13.1.1 目录也只有源码包，GitHub Releases 无预编译资产） |
 | `dugite` 内置 git | `https://registry.npmmirror.com/-/binary/git-for-windows/v2.47.1.windows.1/MinGit-2.47.1-64-bit.zip` → 解压到 `node_modules/dugite/git`（确认有 `cmd/git.exe`） |
 | `@vscode/ripgrep` 二进制 | npmmirror 没有镜像，改从本机 DSH 自带的同一版本拷贝：`D:\softwares\deepseek\resources\app.asar.unpacked\dsh\node_modules\@vscode\ripgrep-win32-x64\bin\rg.exe` → `node_modules/@vscode/ripgrep/bin/rg.exe`（`ripgrep 15.0.0`，正好是包期望的版本） |
 
 `node-pty@1.1.0` 自带 `prebuilds/win32-x64/*.node`（Node-API，跨 ABI 稳定），无需编译。
 esbuild 的 `@esbuild/win32-x64` 平台包随依赖装好，无需额外处理。
+
+> 2026-12-29 升级记录：Electron 40 → 45.3.2（ABI 143 → **150**）、
+> better-sqlite3 12.6.2 → 13.1.1（改 Node-API，见上表）、node-pty →
+> 1.2.0-beta.19（仍自带 prebuilds）。读当前 Electron ABI 的办法：
+> `$env:ELECTRON_RUN_AS_NODE=1; node_modules\electron\dist\electron.exe -e "console.log(process.versions.modules)"`
 
 ## 3. 启动时必须处理的四件事
 
