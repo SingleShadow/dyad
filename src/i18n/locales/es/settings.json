@@ -30,7 +30,7 @@
     "testingForNewApps": "When creating a new app, opt it into AI E2E testing by default. This only affects apps created while this setting is on; existing apps are unchanged.",
     "sandboxedE2eTests": "Run each E2E batch in a throwaway copy of your app with its own server, so tests never touch your preview. Neon apps also get a temporary database; Supabase apps still use your real project, isolated by a throwaway test user. Each run installs dependencies from scratch, so turn this off if that makes runs too slow — tests then run against your normal preview, and Neon-only apps won't run at all rather than test against your real data.",
     "autoExpandPreview": "Automatically expand the preview panel when code changes are made.",
-    "keepPreviewsRunning": "Note: this may take more memory but allows faster preview loads when switching apps.",
+    "keepPreviewsRunning": "Keeps previews ready when switching apps and uses more memory. Isolated chat previews still stop after an hour of inactivity unless they are on screen, running a turn or waiting to merge. Dyad frees clean, merged worktrees and keeps their Git history.",
     "chatEventNotification": "Show native notifications when a chat response completes or a questionnaire needs your input while the app is not focused.",
     "suggestedPrompts": "After a Build or Agent response, show clickable suggestions for what to ask next above the chat input."
   },
@@ -632,6 +632,10 @@
     "enableTestRunInPreview": {
       "label": "Run tests in preview panel",
       "description": "Send the Tests panel's headed runs to a native browser view inside the preview panel so you can watch them"
+    },
+    "enableWorktreeIsolation": {
+      "label": "Worktree isolation",
+      "description": "Give each chat that edits code its own Git branch and working directory, then merge its finished work automatically"
     },
     "reset": {
       "label": "Reset Everything",

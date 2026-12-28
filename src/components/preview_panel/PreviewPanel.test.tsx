@@ -35,7 +35,24 @@ const mocks = vi.hoisted(() => ({
   runApp: vi.fn(),
   previewIframeMounted: vi.fn(),
   previewIframeUnmounted: vi.fn(),
+  /**
+   * What `usePreviewRuntime` returns; null means the selected app's own
+   * folder, resolved.
+   */
+  previewRuntime: null as {
+    runtimeAppId: number | null;
+    appId: number | null;
+    resolved: boolean;
+    isWorkspace: boolean;
+    dormant?: boolean;
+  } | null,
+  attachInterest: vi.fn(),
+  detachInterest: vi.fn(),
+  useRunAppTarget: vi.fn(),
   selectAppForPreview: vi.fn(),
+  preparePreview: vi.fn(),
+  previewOpen: true,
+  isPreviewOpenAtom: Symbol("isPreviewOpenAtom"),
   selectedAppIdAtom: Symbol("selectedAppIdAtom"),
   selectedAppId: 1,
   settings: {
@@ -50,6 +67,7 @@ vi.mock("jotai", async (importOriginal) => ({
     if (atom === mocks.previewModeAtom) {
       return mocks.previewMode;
     }
+    if (atom === mocks.isPreviewOpenAtom) return mocks.previewOpen;
     if (atom === mocks.selectedAppIdAtom) {
       return mocks.selectedAppId;
     }
@@ -77,12 +95,29 @@ vi.mock("../../atoms/appAtoms", () => ({
   selectedAppIdAtom: mocks.selectedAppIdAtom,
 }));
 
+vi.mock("@/atoms/viewAtoms", () => ({
+  isPreviewOpenAtom: mocks.isPreviewOpenAtom,
+}));
+
 vi.mock("@/atoms/previewAtoms", () => ({
   previewNativeViewAppIdAtom: mocks.previewNativeViewAppIdAtom,
 }));
 
 vi.mock("@/atoms/testRuntimeAtoms", () => ({
   currentTestRunStateAtom: mocks.currentTestRunStateAtom,
+}));
+
+// Which runtime the preview shows has its own suite (usePreviewRuntime.test);
+// here it is the selected app's own folder unless a test sets
+// `mocks.previewRuntime` (an isolated chat's workspace, or not yet known).
+vi.mock("@/hooks/usePreviewRuntime", () => ({
+  usePreviewRuntime: () =>
+    mocks.previewRuntime ?? {
+      runtimeAppId: mocks.selectedAppId,
+      appId: mocks.selectedAppId,
+      resolved: true,
+      isWorkspace: false,
+    },
 }));
 
 vi.mock("@/preview_console/hooks", () => ({
@@ -98,6 +133,9 @@ vi.mock("@/hooks/useAppRun", () => ({
 }));
 
 vi.mock("@tanstack/react-query", () => ({
+  useMutation: ({ mutationFn }: { mutationFn: () => Promise<void> }) => ({
+    mutate: mutationFn,
+  }),
   useQueryClient: () => ({
     invalidateQueries: vi.fn(),
   }),
@@ -124,6 +162,7 @@ vi.mock("@/ipc/types", () => ({
     app: {
       selectAppForPreview: mocks.selectAppForPreview,
     },
+    workspace: { preparePreview: mocks.preparePreview },
     system: {
       getNodejsStatus: vi.fn(),
       installManagedNode: mocks.installManagedNode,
@@ -131,6 +170,10 @@ vi.mock("@/ipc/types", () => ({
       reloadEnvPath: mocks.reloadEnvPath,
       selectNodeFolder: vi.fn(),
       openExternalUrl: mocks.openExternalUrl,
+    },
+    windowInfrastructure: {
+      attachInterest: mocks.attachInterest,
+      detachInterest: mocks.detachInterest,
     },
     events: {
       system: {
@@ -142,10 +185,13 @@ vi.mock("@/ipc/types", () => ({
 
 vi.mock("@/hooks/useRunApp", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/hooks/useRunApp")>()),
-  useRunApp: () => ({
-    loading: false,
-    runApp: mocks.runApp,
-  }),
+  useRunApp: (targetRuntimeId?: number | null) => {
+    mocks.useRunAppTarget(targetRuntimeId);
+    return {
+      loading: false,
+      runApp: mocks.runApp,
+    };
+  },
 }));
 
 vi.mock("@/hooks/useTestRecorder", async () => {
@@ -189,13 +235,26 @@ vi.mock("react-resizable-panels", () => ({
 }));
 
 vi.mock("./PreviewIframe", () => ({
-  PreviewIframe: ({ recorder }: { recorder: { instanceId: number } }) => {
+  PreviewIframe: ({
+    recorder,
+    runtimeAppId,
+    isWorkspacePreview,
+  }: {
+    recorder: { instanceId: number };
+    runtimeAppId: number | null;
+    isWorkspacePreview: boolean;
+  }) => {
     useEffect(() => {
       mocks.previewIframeMounted();
       return () => mocks.previewIframeUnmounted();
     }, []);
     return (
-      <div data-testid="preview-iframe" data-recorder={recorder.instanceId}>
+      <div
+        data-testid="preview-iframe"
+        data-recorder={recorder.instanceId}
+        data-runtime-app-id={String(runtimeAppId)}
+        data-workspace-preview={String(isWorkspacePreview)}
+      >
         Preview iframe
       </div>
     );
@@ -287,6 +346,13 @@ describe("PreviewPanel", () => {
     mocks.runApp.mockResolvedValue(undefined);
     mocks.previewIframeMounted.mockReset();
     mocks.previewIframeUnmounted.mockReset();
+    mocks.previewOpen = true;
+    mocks.previewRuntime = null;
+    mocks.attachInterest.mockReset();
+    mocks.attachInterest.mockResolvedValue(undefined);
+    mocks.detachInterest.mockReset();
+    mocks.detachInterest.mockResolvedValue(undefined);
+    mocks.useRunAppTarget.mockReset();
     mocks.previewMode = "preview";
     mocks.previewNativeViewAppId = null;
     mocks.testRunPhase = "idle";
@@ -294,6 +360,7 @@ describe("PreviewPanel", () => {
     mocks.setPreviewNativeViewAppId.mockReset();
     mocks.selectedAppId = 1;
     mocks.selectAppForPreview.mockReset();
+    mocks.preparePreview.mockReset();
     mocks.settings = {
       disablePreviewNodeAutoInstall: false,
     };
@@ -530,5 +597,178 @@ describe("PreviewPanel", () => {
     expect(
       screen.getByRole("button", { name: "Reopen nodejs.org download" }),
     ).toBeTruthy();
+  });
+
+  describe("isolated chat workspaces", () => {
+    const WORKSPACE_RUNTIME_ID = 1_000_000_003;
+    const workspaceRuntime = {
+      runtimeAppId: WORKSPACE_RUNTIME_ID,
+      appId: 1,
+      resolved: true,
+      isWorkspace: true,
+    };
+
+    it("starts nothing until the selected chat's runtime is known, then starts the workspace's", async () => {
+      // The chat's workspace lookup is still in flight.
+      mocks.previewRuntime = {
+        runtimeAppId: null,
+        appId: 1,
+        resolved: false,
+        isWorkspace: false,
+      };
+      const { rerender } = render(<PreviewPanel />);
+      await act(async () => {
+        await Promise.resolve();
+      });
+      // Starting the app's folder here would preview the wrong code for an
+      // isolated chat.
+      expect(mocks.selectAppForPreview).not.toHaveBeenCalled();
+      expect(mocks.runApp).not.toHaveBeenCalled();
+      expect(screen.getByTestId("preview-iframe").dataset.runtimeAppId).toBe(
+        "null",
+      );
+
+      mocks.previewRuntime = workspaceRuntime;
+      rerender(<PreviewPanel />);
+
+      await waitFor(() =>
+        expect(mocks.runApp).toHaveBeenCalledWith(WORKSPACE_RUNTIME_ID, {
+          automatic: true,
+        }),
+      );
+      expect(mocks.runApp).toHaveBeenCalledTimes(1);
+      expect(mocks.selectAppForPreview).toHaveBeenCalledWith({
+        appId: WORKSPACE_RUNTIME_ID,
+        visible: true,
+      });
+      expect(mocks.selectAppForPreview).not.toHaveBeenCalledWith(
+        expect.objectContaining({ appId: 1 }),
+      );
+      expect(mocks.useRunAppTarget).toHaveBeenLastCalledWith(
+        WORKSPACE_RUNTIME_ID,
+      );
+    });
+
+    it("keeps recording controls when switching to a dormant chat in the same app", () => {
+      const view = render(<PreviewPanel />);
+      const recorder = screen.getByTestId("preview-iframe").dataset.recorder;
+      mocks.previewRuntime = { ...workspaceRuntime, dormant: true };
+      view.rerender(<PreviewPanel />);
+      expect(screen.queryByTestId("preview-iframe")).toBeNull();
+      expect(screen.getByTestId("recording-banner-host").dataset.recorder).toBe(
+        recorder,
+      );
+    });
+
+    it("only restores an idle workspace after an explicit preview request", async () => {
+      mocks.previewRuntime = { ...workspaceRuntime, dormant: true };
+      render(<PreviewPanel />);
+      const start = await screen.findByRole("button", {
+        name: "preview.startWorkspacePreview",
+      });
+      await waitFor(() =>
+        expect(mocks.selectAppForPreview).toHaveBeenCalledWith({
+          appId: WORKSPACE_RUNTIME_ID,
+          visible: false,
+        }),
+      );
+      expect(mocks.runApp).not.toHaveBeenCalled();
+      expect(mocks.preparePreview).not.toHaveBeenCalled();
+      fireEvent.click(start);
+      expect(mocks.preparePreview).toHaveBeenCalledWith({
+        runtimeAppId: WORKSPACE_RUNTIME_ID,
+      });
+    });
+
+    it("keeps a collapsed workspace selected without starting its server", async () => {
+      mocks.previewRuntime = workspaceRuntime;
+      mocks.previewOpen = false;
+      render(<PreviewPanel />);
+      await waitFor(() =>
+        expect(mocks.selectAppForPreview).toHaveBeenCalledWith({
+          appId: WORKSPACE_RUNTIME_ID,
+          visible: false,
+        }),
+      );
+      expect(mocks.runApp).not.toHaveBeenCalled();
+      expect(mocks.preparePreview).not.toHaveBeenCalled();
+    });
+
+    it("keeps a workspace preview selected on another tab without starting it", async () => {
+      mocks.previewRuntime = workspaceRuntime;
+      mocks.previewMode = "code";
+      const { rerender } = render(<PreviewPanel />);
+      // Still protected from the ten-minute GC, but no longer deferring the
+      // idle-hour cleanup, and never started while nobody can see it.
+      await waitFor(() =>
+        expect(mocks.selectAppForPreview).toHaveBeenCalledWith({
+          appId: WORKSPACE_RUNTIME_ID,
+          visible: false,
+        }),
+      );
+      expect(mocks.runApp).not.toHaveBeenCalled();
+
+      mocks.previewMode = "preview";
+      rerender(<PreviewPanel />);
+      await waitFor(() =>
+        expect(mocks.runApp).toHaveBeenCalledWith(WORKSPACE_RUNTIME_ID, {
+          automatic: true,
+        }),
+      );
+      expect(mocks.selectAppForPreview).toHaveBeenLastCalledWith({
+        appId: WORKSPACE_RUNTIME_ID,
+        visible: true,
+      });
+    });
+
+    it("asks for the workspace's output while it is shown and stops when it is not", async () => {
+      mocks.previewRuntime = workspaceRuntime;
+      const { rerender } = render(<PreviewPanel />);
+
+      const interest = { kind: "app-output", appId: WORKSPACE_RUNTIME_ID };
+      expect(mocks.attachInterest).toHaveBeenCalledTimes(1);
+      expect(mocks.attachInterest).toHaveBeenCalledWith(interest);
+      expect(mocks.detachInterest).not.toHaveBeenCalled();
+
+      // Switching to a chat in the app's folder: the window already gets the
+      // selected app's output, so only the workspace's interest is dropped.
+      mocks.previewRuntime = null;
+      rerender(<PreviewPanel />);
+
+      expect(mocks.detachInterest).toHaveBeenCalledTimes(1);
+      expect(mocks.detachInterest).toHaveBeenCalledWith(interest);
+      expect(mocks.attachInterest).toHaveBeenCalledTimes(1);
+    });
+
+    it("never asks for extra output for the app's own folder", () => {
+      render(<PreviewPanel />);
+
+      expect(mocks.attachInterest).not.toHaveBeenCalled();
+    });
+
+    it("shows the workspace's runtime in the iframe", () => {
+      mocks.previewRuntime = workspaceRuntime;
+      render(<PreviewPanel />);
+
+      const iframe = screen.getByTestId("preview-iframe");
+      expect(iframe.dataset.runtimeAppId).toBe(String(WORKSPACE_RUNTIME_ID));
+      expect(iframe.dataset.workspacePreview).toBe("true");
+    });
+
+    it("remounts the iframe when switching from the app's folder to a workspace", () => {
+      const { rerender } = render(<PreviewPanel />);
+      expect(
+        screen.getByTestId("preview-iframe").dataset.workspacePreview,
+      ).toBe("false");
+
+      mocks.previewRuntime = workspaceRuntime;
+      rerender(<PreviewPanel />);
+
+      expect(mocks.previewIframeUnmounted).toHaveBeenCalledTimes(1);
+      expect(mocks.previewIframeMounted).toHaveBeenCalledTimes(2);
+      expect(screen.getByTestId("preview-iframe").dataset.runtimeAppId).toBe(
+        String(WORKSPACE_RUNTIME_ID),
+      );
+    });
   });
 });

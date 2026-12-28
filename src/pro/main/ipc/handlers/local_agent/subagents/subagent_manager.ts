@@ -24,10 +24,7 @@ import { withLock } from "@/ipc/utils/lock_utils";
 import { fastTextOutput } from "@/ipc/utils/stream_text_utils";
 import { getBuiltinLanguageModelCatalog } from "@/ipc/shared/remote_language_model_catalog";
 import { SMALL_MODEL_NAME } from "@/ipc/shared/language_model_constants";
-import {
-  appOperationCoordinator,
-  readAppResource,
-} from "@/ipc/services/app_operation_coordinator";
+import { readAppResource } from "@/ipc/services/app_operation_coordinator";
 import type {
   SubagentActivity,
   SubagentMessage,
@@ -39,6 +36,13 @@ import { isDyadProEnabled, type UserSettings } from "@/lib/schemas";
 import { getChatInferenceSettings } from "@/ipc/services/chat_inference_settings";
 import { readSettings } from "@/main/settings";
 import { getDyadAppPath } from "@/paths/paths";
+import {
+  getWorkspaceAppPath,
+  getWorkspaceForChat,
+} from "@/ipc/services/chat_workspace_store";
+import { acquireWorkspace } from "@/ipc/services/workspace_acquisition";
+import { runWorkspaceScopedOperation } from "@/ipc/services/workspace_coordination";
+import { workspaceRuntimeId } from "../../../../../../../shared/workspace_runtime_id";
 import { sanitizeStepMessages } from "../prepare_step_utils";
 import type { AgentContext } from "../tools/types";
 import { runExploreCodeSubagent } from "../tools/explore_code_subagent";
@@ -2221,6 +2225,9 @@ async function reconstructReviewerRunner(
     target = coordinated.target;
     appPath = coordinated.appPath;
   } catch (error) {
+    // A transient worktree state: keep the thread's status and say to try
+    // again, rather than asking for a new review.
+    if (error instanceof ReviewWorkspaceUnavailableError) throw error;
     await markReviewOutdated(
       thread,
       `The persisted review target could not be reconstructed: ${errorMessage(error)}`,
@@ -2261,6 +2268,41 @@ async function reconstructReviewerRunner(
   return run;
 }
 
+/**
+ * The chat's worktree cannot be read right now (being created or deleted,
+ * unavailable, missing). The review itself is still intact, so a follow-up
+ * refused for this reason must not mark it outdated.
+ */
+export class ReviewWorkspaceUnavailableError extends DyadError {
+  constructor(
+    message: string,
+    kind: DyadErrorKind = DyadErrorKind.Precondition,
+    options?: { cause?: unknown },
+  ) {
+    super(message, kind, options);
+    this.name = "ReviewWorkspaceUnavailableError";
+  }
+}
+
+function reviewWorkspaceError(error: unknown) {
+  return new ReviewWorkspaceUnavailableError(
+    `Reviewer could not read this chat's worktree. ${errorMessage(error)}`,
+    isDyadError(error) ? error.kind : DyadErrorKind.External,
+    { cause: error },
+  );
+}
+
+/** Only a chat without a worktree can be reviewed in the app folder. */
+export async function prepareReviewWorkspace(chatId: number) {
+  const record = getWorkspaceForChat(chatId);
+  if (!record) return undefined;
+  try {
+    return await acquireWorkspace(record, "read");
+  } catch (error) {
+    throw reviewWorkspaceError(error);
+  }
+}
+
 async function buildCoordinatedReviewTarget(params: {
   chatId: number;
   baseCommit?: string | null;
@@ -2273,33 +2315,61 @@ async function buildCoordinatedReviewTarget(params: {
   if (!initial?.app) {
     throw new DyadError("Chat app not found.", DyadErrorKind.NotFound);
   }
-  return appOperationCoordinator.run(
-    {
-      appId: initial.app.id,
-      operation: "build sub-agent review target",
-      resources: [readAppResource("app-path"), readAppResource("repository")],
-      refuseWhenRecording: "review these changes",
-    },
-    async () => {
-      const current = await db.query.chats.findFirst({
-        where: eq(chats.id, params.chatId),
-        with: { app: true },
-      });
-      if (!current?.app || current.app.id !== initial.app.id) {
-        throw new DyadError("Chat app not found.", DyadErrorKind.NotFound);
-      }
-      const appPath = getDyadAppPath(current.app.path);
-      return {
-        appId: current.app.id,
-        appPath,
-        target: await buildReviewTarget({
+  const lease = await prepareReviewWorkspace(params.chatId);
+  const workspace = lease?.workspace;
+  try {
+    return await runWorkspaceScopedOperation(
+      {
+        appId: initial.app.id,
+        workspaceKey: workspace ? workspaceRuntimeId(workspace.id) : undefined,
+        operation: "build sub-agent review target",
+        appResources: [readAppResource("app-path")],
+        workspaceResources: [readAppResource("repository")],
+        refuseWhenRecording: workspace ? undefined : "review these changes",
+      },
+      async () => {
+        const current = await db.query.chats.findFirst({
+          where: eq(chats.id, params.chatId),
+          with: { app: true },
+        });
+        if (!current?.app || current.app.id !== initial.app.id) {
+          throw new DyadError("Chat app not found.", DyadErrorKind.NotFound);
+        }
+        let appPath: string;
+        try {
+          if (lease) {
+            const active = lease.current();
+            if (active.appId !== current.app.id)
+              throw new DyadError(
+                "The chat moved to another app.",
+                DyadErrorKind.Conflict,
+              );
+            appPath = getWorkspaceAppPath(active);
+          } else {
+            if (getWorkspaceForChat(params.chatId))
+              throw new DyadError(
+                "The chat now has a worktree. Try again.",
+                DyadErrorKind.Conflict,
+              );
+            appPath = getDyadAppPath(current.app.path);
+          }
+        } catch (error) {
+          throw reviewWorkspaceError(error);
+        }
+        return {
+          appId: current.app.id,
           appPath,
-          baseCommit: params.baseCommit,
-          targetCommit: params.targetCommit,
-        }),
-      };
-    },
-  );
+          target: await buildReviewTarget({
+            appPath,
+            baseCommit: params.baseCommit,
+            targetCommit: params.targetCommit,
+          }),
+        };
+      },
+    );
+  } finally {
+    lease?.release();
+  }
 }
 
 async function markReviewOutdated(

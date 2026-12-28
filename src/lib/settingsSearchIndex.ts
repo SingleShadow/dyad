@@ -67,6 +67,7 @@ export const SETTING_IDS = {
   enableSupabaseSelfHosted: "setting-enable-supabase-self-hosted",
   enableGitlabPublishing: "setting-enable-gitlab-publishing",
   enableTestRunInPreview: "setting-enable-test-run-in-preview",
+  enableWorktreeIsolation: "setting-enable-worktree-isolation",
   reset: "setting-reset",
 } as const;
 
@@ -824,6 +825,24 @@ export const SETTINGS_SEARCH_INDEX = [
       "debugging",
       "native",
       "webcontentsview",
+      "experiment",
+    ],
+    sectionId: SECTION_IDS.experiments,
+    sectionKey: "sections.experiments",
+  },
+  {
+    id: SETTING_IDS.enableWorktreeIsolation,
+    labelKey: "searchIndex.enableWorktreeIsolation.label",
+    descriptionKey: "searchIndex.enableWorktreeIsolation.description",
+    keywords: [
+      "worktree",
+      "branch",
+      "isolation",
+      "concurrent",
+      "parallel",
+      "chats",
+      "merge",
+      "git",
       "experiment",
     ],
     sectionId: SECTION_IDS.experiments,

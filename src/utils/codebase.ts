@@ -67,9 +67,14 @@ const ALLOWED_EXTENSIONS = [
 // be conservative and never include these directories.
 //
 // ex: https://github.com/dyad-sh/dyad/issues/727
+//
+// `.dyad` is Dyad's own metadata (media, plans, chat backups); with worktree
+// isolation only the repository's `info/exclude` may ignore it, which the
+// traversal fallback's `.gitignore` matching does not read.
 const EXCLUDED_DIRS = [
   "node_modules",
   ".git",
+  ".dyad",
   "dist",
   "build",
   ".next",
@@ -122,6 +127,32 @@ const MAX_FILE_SIZE = 1000 * 1024;
 // Maximum size for fileContentCache
 const MAX_FILE_CACHE_SIZE = 500;
 
+// Extraction reads every file at once. In a large app that can run out of file
+// handles (EMFILE), and the files that fail are missing from the result. The
+// limit is shared, since several extractions can run at the same time.
+const MAX_CONCURRENT_FILE_READS = 100;
+let activeFileReads = 0;
+const waitingFileReads: (() => void)[] = [];
+
+async function withFileReadSlot<T>(read: () => Promise<T>): Promise<T> {
+  if (activeFileReads >= MAX_CONCURRENT_FILE_READS) {
+    // The read that finishes hands its slot over, so the count is unchanged.
+    await new Promise<void>((resolve) => waitingFileReads.push(resolve));
+  } else {
+    activeFileReads++;
+  }
+  try {
+    return await read();
+  } finally {
+    const next = waitingFileReads.shift();
+    if (next) {
+      next();
+    } else {
+      activeFileReads--;
+    }
+  }
+}
+
 // File content cache with timestamps
 type FileCache = {
   content: string;
@@ -151,7 +182,9 @@ export async function readFileWithCache(
     }
 
     // Read file and update cache
-    const rawContent = await fsAsync.readFile(filePath, "utf-8");
+    const rawContent = await withFileReadSlot(() =>
+      fsAsync.readFile(filePath, "utf-8"),
+    );
     const content = rawContent;
     fileContentCache.set(filePath, {
       content,

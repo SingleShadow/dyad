@@ -77,6 +77,13 @@ fake-fixture routing or turn count and make timing-based tests hang. Cover
 per-invocation tracking with a focused unit test, and use separate chats for
 integration coverage of app-wide cancellation.
 
+To make a handler's DB mutation fail in a chat-flow test, do not spy on the
+Drizzle client: `vi.spyOn(harness.db, "delete")` throws `delete does not exist`.
+Spy on a module-namespace function the mutation calls instead (`import * as
+chatJournalCleanup ...; vi.spyOn(chatJournalCleanup, "deleteChatJournals")
+.mockRejectedValueOnce(...)`), which this repo's Vitest setup patches for
+importers too.
+
 When a renderer+IPC hybrid or chat-flow harness test passes `engine: true`,
 production code must read Dyad Engine/Gateway URLs at call time. If a test still
 logs `POST https://engine.dyad.sh/v1/... 401 (Unauthorized)`, search for
@@ -133,8 +140,10 @@ A Vitest test that hits its timeout keeps running, so its late side effects
 (telemetry mock calls, logs) land in the next test, whose failure is a cascade,
 not a second bug. Match the log's project/app IDs to tell which test emitted them.
 When every test in a suite spawns many git processes (e.g.
-`neon_revert.integration.test.tsx`), set `describe(name, { timeout }, fn)`:
-the 5s default is too tight on loaded Windows runners.
+`neon_revert.integration.test.tsx`, or the plain unit test
+`workspace_validation.test.ts`), set `describe(name, { timeout }, fn)`:
+the 5s default is too tight on loaded Windows runners, where Git work runs
+4-10x slower (a submodule test took 0.55s on macOS and 5.3s on Windows).
 
 If the unsandboxed rerun reaches the harness but fails loading
 `better-sqlite3` with a `NODE_MODULE_VERSION` mismatch, follow the
@@ -321,6 +330,42 @@ When a hybrid suite shares its harness app between tests, keep any test that
 deletes that app last. Creating a later chat against the deleted app fails the
 database foreign-key constraint before the behavior under test can run.
 
+## Live Neon suites
+
+- `src/ipc/handlers/__tests__/neon_live/*.live.integration.test.ts` (and
+  `neon_revert.live.integration.test.tsx`) run against the real Neon API. They
+  are skipped unless `DYAD_LIVE_NEON_API_KEY` is set; run them with
+  `DYAD_LIVE_NEON_API_KEY=... npm run test:live:neon`, which fails without
+  the key instead of passing with every suite skipped. Each test creates its
+  own `dyad-livetest-*` project (name it with `liveProjectName`) and deletes it
+  in `afterEach`; a project older than 3 hours with that prefix is swept at the
+  start of the next run. The branch-limit test needs a Free-plan key (a small
+  branch limit) and skips itself otherwise.
+- Mock the management client with
+  `withLiveNeonClient(await importOriginal())` from
+  `src/testing/neon_live_client.ts`, and share setup through
+  `src/testing/neon_live_harness.ts`. The mock swaps `getNeonClient` and
+  `getNeonOrganizationId` only: a function that calls `getNeonClient` from
+  inside `neon_management_client.ts` (such as `getCachedEmailPasswordConfig`)
+  still needs a signed-in account, so read those values from `liveNeon`.
+- The live client uses Node's `http` adapter, because happy-dom drops a
+  cross-origin `Authorization` header, and strips the key from failed
+  requests. Never print a raw Neon API error in a live suite: log
+  `getNeonErrorMessage(error)` or assert on its status.
+- `createApiClient` from `@neondatabase/api-client` copies its options into
+  every axios request config, so a failed request's error holds the key in
+  `config.apiKey` as well as in the `Authorization` header. Blanking only the
+  header still prints the key. `src/testing/neon_live_client.test.ts` sends a
+  request to a loopback server and checks the whole `util.inspect` dump; run
+  it after changing the redaction.
+- Neon behaviors the mocks don't show: adding a Neon Auth trusted domain the
+  branch already has fails with a bare 400 (`"request failed"`), not 409, so
+  list the domains to tell a duplicate apart; a new branch's Neon Auth has
+  `allow_localhost: true`, so any `localhost`/`127.0.0.1` origin signs in
+  without registration (turn it off with `updateNeonAuthAllowLocalhost` to
+  test registration); and a branch's `updated_at` does not change when SQL
+  writes to its database.
+
 ## Headless real-engine runs (benchmarks, evals through the chat-flow harness)
 
 - `src/testing/headless_proxy_server.ts` re-implements `startProxy` with its own
@@ -360,3 +405,32 @@ database foreign-key constraint before the behavior under test can run.
   reads as a perfect pass. Zero-credit anything whose buildStatus isn't "ok",
   and exclude partially-scored cells from composites instead of counting their
   unscored parts as zeros.
+
+## Live Supabase suites
+
+- `supabase.live.integration.test.ts` (`npm run test:live:supabase`) and
+  `supabase_edge_logs.live.integration.test.ts`
+  (`npm run test:live:supabase-logs`) run against the real Management API.
+  They need `SUPABASE_ACCESS_TOKEN` and `SUPABASE_ORG_SLUG` for a test
+  organization and are skipped unless their own flag is set
+  (`DYAD_LIVE_SUPABASE=1`, `DYAD_LIVE_SUPABASE_LOGS=1`), which the scripts set.
+  Leave `E2E_TEST_BUILD` unset: every Supabase call returns a stub in the test
+  build.
+- A free organization allows two active projects, and a new project takes
+  minutes to come up. Each file creates one project in `beforeAll` and shares
+  it across its tests. `supabase.live` names its project `dyad-livetest-supabase-*`
+  and deletes any such project older than 3 hours at the start of a run.
+- Run them in the Node environment (`// @vitest-environment node`), not
+  happy-dom. Use `setupHandlerTestHarness` and mock `@/main/settings` with the
+  harness's settings. Store the token as an organization credential with a
+  long `expiresIn` (`organizationSettings` in `supabase_live_fixture.ts`): a
+  personal access token has no refresh token.
+- Supabase behaviors the stubs don't show: a new project's secrets API lists
+  none of the built-in `SUPABASE_*` variables (Edge Functions still get
+  them), and the table-schema tool's output from a real database adds each
+  column's collation (`text COLLATE "pg_catalog"."default"`) and Supabase's
+  default grants to `anon`, `authenticated` and `service_role`.
+- `getDyadAppPath` uses an absolute app `path` as is, so `createLiveApp` puts
+  each app in a committed git repository in a temp folder. It isn't linked to
+  a project: link it through `supabase:create-project` or by writing the app
+  row.

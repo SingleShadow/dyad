@@ -60,7 +60,10 @@ App deletion closes coordinator admission before draining admitted work. Every
 new app-scoped main-process mutation must therefore use the coordinator unless
 it is already owned and drained by a domain-specific actor fence. Deletion-only
 work uses the opaque deletion handle after `drain()`; ordinary handlers must
-never bypass admission.
+never bypass admission. Work coordinated under another key (a worktree's
+`workspaceRuntimeId`) is invisible to the app's fence unless it is also
+admitted on the app id: `run({ appId, operation: "workspace-only", resources: [] }, ...)` conflicts with
+nothing but is refused during deletion and drained by `drain()`.
 
 Chat deletion must start `userInputRegistry.settleChat(chatId)` before closing
 chat-actor admission. Otherwise an already-due follow-up can observe the fence
@@ -213,6 +216,7 @@ earlier infrastructure error rather than replacing the primary failure.
 
 ## Copying and migrating Neon Auth data
 
+- On a new schema-only branch, the app role can administer `neon_auth` without inheriting its schema ownership. Keep the temporary grant and both drops in one transaction in `prepareSchemaOnlyBranchForNeonAuth`. Provisioned branches can lack that grant permission, so copies and test cleanup must use their existing table privileges.
 - Keep Neon Auth foreign keys intact even on legacy app-owned tables; use the destination role's `canAlter` capability separately to decide whether enabled user triggers can be disabled.
 - SQL backups must inspect trigger permissions and states on the restore target. Leave disabled triggers alone and restore enabled triggers' original modes within the same transaction.
 - Reprovisioning Neon Auth drops legacy custom trigger definitions, including disabled ones. Check `findMigrationBlockers` before schema preparation so migrations cannot silently erase them.

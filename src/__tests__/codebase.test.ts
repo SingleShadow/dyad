@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -191,6 +191,61 @@ describe("extractCodebase", () => {
   });
 });
 
+describe("extractCodebase file reads", () => {
+  let appDir: string;
+
+  beforeEach(async () => {
+    appDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "codebase-"));
+  });
+
+  afterEach(async () => {
+    vi.restoreAllMocks();
+    await fs.promises.rm(appDir, { recursive: true, force: true });
+  });
+
+  it("limits how many files are open at once, even after failed reads", async () => {
+    const names = Array.from({ length: 250 }, (_, i) => `file-${i}.ts`);
+    // One at a time, so the setup can't run out of file handles itself.
+    for (const name of names) {
+      await fs.promises.writeFile(path.join(appDir, name), name);
+    }
+    vi.mocked(gitListFilesNative).mockResolvedValue(names);
+    const realReadFile = fs.promises.readFile;
+    let open = 0;
+    let maxOpen = 0;
+    let failReads = true;
+    vi.spyOn(fs.promises, "readFile").mockImplementation((async (
+      ...args: Parameters<typeof realReadFile>
+    ) => {
+      open++;
+      maxOpen = Math.max(maxOpen, open);
+      try {
+        await new Promise((resolve) => setTimeout(resolve, 1));
+        if (failReads) throw new Error("unreadable");
+        return await realReadFile(...args);
+      } finally {
+        open--;
+      }
+    }) as typeof realReadFile);
+    const extract = () =>
+      extractCodebase({
+        appPath: appDir,
+        chatContext: { contextPaths: [], smartContextAutoIncludes: [] },
+      });
+
+    await extract();
+    failReads = false;
+    // Two at once share the limit, and a failed read must have freed its slot.
+    const results = await Promise.all([extract(), extract()]);
+
+    expect(maxOpen).toBe(100);
+    for (const { files } of results) {
+      expect(files).toHaveLength(names.length);
+      expect(files.every((file) => file.content === file.path)).toBe(true);
+    }
+  });
+});
+
 describe("extractCodebase size stats", () => {
   let appDir: string | undefined;
 
@@ -252,6 +307,14 @@ describe("extractCodebase size stats", () => {
     await fs.promises.writeFile(
       path.join(appDir, "dist", "bundle.js"),
       "x".repeat(1000),
+    );
+    // So is Dyad's own metadata, which only `info/exclude` may ignore.
+    await fs.promises.mkdir(path.join(appDir, ".dyad", "plans"), {
+      recursive: true,
+    });
+    await fs.promises.writeFile(
+      path.join(appDir, ".dyad", "plans", "plan.md"),
+      "plan",
     );
     await fs.promises.writeFile(path.join(appDir, "a.ts"), "aaaa\n");
 

@@ -33,6 +33,13 @@ import {
 } from "./neon_preview_domain_service";
 
 import { getAppPort, getAppProxyPort } from "../../../shared/ports";
+import {
+  isWorkspaceRuntimeId,
+  workspaceIdFromRuntimeId,
+} from "../../../shared/workspace_runtime_id";
+import { getWorkspaceAppPath, getWorkspaceById } from "./chat_workspace_store";
+import { runWorkspaceScopedOperation } from "./workspace_coordination";
+import { syncEnvironmentFiles } from "./workspace_environment";
 import { db } from "@/db";
 import { apps } from "@/db/schema";
 import { readSettings } from "@/main/settings";
@@ -50,6 +57,7 @@ import {
   sameInvocationRef,
 } from "@/state_machines/invocation_ref";
 import { DyadError, DyadErrorKind } from "@/errors/dyad_error";
+import { previewAuthErrorMessage } from "@/ipc/utils/preview_auth_error_message";
 import { assertAppFolderExists } from "@/ipc/utils/app_git_repository";
 import { addLog, clearLogs } from "@/lib/log_store";
 import { ProcessOutputLogLimiter } from "@/ipc/utils/process_output_log_limiter";
@@ -69,6 +77,8 @@ import {
 } from "@/ipc/utils/cloud_sandbox_provider";
 import {
   processCounter,
+  markPreviewPending,
+  workspacePreviewOutput,
   removeAppIfCurrentProcess,
   removeDockerVolumesForApp,
   runningApps,
@@ -119,6 +129,17 @@ export type { AppRuntimeOutput } from "@/ipc/types/app_runtime";
 
 // Needed, otherwise Electron on macOS/Linux may not find node/pnpm.
 fixPath();
+
+/**
+ * The preview hostname for a runtime. Isolated workspace previews always use
+ * `localhost`: per-app hostnames are registered with Supabase/Neon for the
+ * app itself, and a workspace is not a separately registered origin.
+ */
+function previewHostnameFor(appId: number, enableAppPreviewDomains?: boolean) {
+  return enableAppPreviewDomains && !isWorkspaceRuntimeId(appId)
+    ? getAppPreviewHostname(appId)
+    : "localhost";
+}
 
 export function formatCloudSandboxError(error: unknown) {
   if (!(error instanceof CloudSandboxApiError)) {
@@ -177,6 +198,7 @@ function getNpmInstallCommand(): string {
 }
 
 interface AppRuntimeCommand {
+  installMarker?: string;
   command: string;
   isCustom: boolean;
   packageManager: PackageManager | null;
@@ -262,8 +284,19 @@ async function getCommand({
 }): Promise<AppRuntimeCommand> {
   const hasCustomCommands = !!installCommand?.trim() && !!startCommand?.trim();
   if (hasCustomCommands) {
+    // Keep the shell session (cwd and environment) intact, but distinguish a
+    // failed install from an exited server, even if both print pnpm errors.
+    const installMarker =
+      runtimeMode === "host" && isWorkspaceRuntimeId(appId)
+        ? `dyad-install-complete-${randomUUID()}`
+        : undefined;
     return {
-      command: `${installCommand!.trim()} && ${startCommand!.trim()}`,
+      installMarker,
+      command: [
+        installCommand!.trim(),
+        ...(installMarker ? [`echo ${installMarker}`] : []),
+        startCommand!.trim(),
+      ].join(" && "),
       isCustom: true,
       packageManager: null,
     };
@@ -396,9 +429,7 @@ export async function executeApp({
 }): Promise<void> {
   const settings = readSettings();
   const previewAuthOptions: PreviewAuthOptions = {
-    hostname: settings.enableAppPreviewDomains
-      ? getAppPreviewHostname(appId)
-      : "localhost",
+    hostname: previewHostnameFor(appId, settings.enableAppPreviewDomains),
     isNeon,
     neonAuthTarget,
     signal: previewAbortSignal,
@@ -418,6 +449,12 @@ export async function executeApp({
       previewAuthOptions,
     });
   } else if (runtimeMode === "cloud") {
+    if (isWorkspaceRuntimeId(appId)) {
+      throw new DyadError(
+        "Previews of isolated chat workspaces run on this computer. Switch the runtime to Host to preview this chat's workspace, or open a chat that works in the app's main folder.",
+        DyadErrorKind.Precondition,
+      );
+    }
     await executeAppInCloud({
       appPath,
       appId,
@@ -663,15 +700,10 @@ async function registerPreviewOrigin(
     })
     .catch((error) => {
       if (!current()) return;
-      // Provider errors may contain credentials or private data. Only publish
-      // fixed, actionable copy to the renderer.
       appInfo.previewAuth = {
         provider: target.provider,
         state: "error",
-        message:
-          target.provider === "neon"
-            ? "Neon could not register this app's preview address. OAuth sign-in and authentication redirects may not work. Restart and retry."
-            : "Supabase could not register this app's preview redirect URLs. Authentication redirects may not work. Check your Supabase connection, then restart and retry.",
+        message: previewAuthErrorMessage(target.provider, error),
       };
       logger.warn(
         `${target.provider} preview registration failed for app ${appId}`,
@@ -724,10 +756,10 @@ export async function ensureProxyForRunningApp({
         !sameInvocationRef(appInfo.invocationRef, invocationRef)))
   )
     return;
-  const hostname = (appInfo.previewHostname ??= readSettings()
-    .enableAppPreviewDomains
-    ? getAppPreviewHostname(appId)
-    : "localhost");
+  const hostname = (appInfo.previewHostname ??= previewHostnameFor(
+    appId,
+    readSettings().enableAppPreviewDomains,
+  ));
   const cookieIsolationEnabled = isPreviewCookieIsolationEnabled();
   // Install the promise before the first asynchronous boundary: dev servers
   // can print their URL more than once before the proxy has bound.
@@ -890,7 +922,7 @@ async function executeAppLocalNode({
   installCommand,
   startCommand,
   invocationRef,
-  ignoredBuildsSelfHealAttempted = false,
+  retryOf,
 }: {
   previewAuthOptions: PreviewAuthOptions;
   appPath: string;
@@ -900,7 +932,7 @@ async function executeAppLocalNode({
   installCommand?: string | null;
   startCommand?: string | null;
   invocationRef?: AppRunInvocationRef;
-  ignoredBuildsSelfHealAttempted?: boolean;
+  retryOf?: RunningAppInfo;
 }): Promise<void> {
   const command = await getCommand({
     runtimeMode: "host",
@@ -916,15 +948,26 @@ async function executeAppLocalNode({
     env = getPackageManagerCommandEnv();
   }
 
-  const spawnedProcess = spawn(command.command, [], {
-    cwd: appPath,
-    env,
-    shell: true,
-    stdio: "pipe",
-    detached: false,
-  });
+  retryOf?.proxyAbortController?.signal.throwIfAborted();
+  const customPreview = command.installMarker
+    ? { ports: new Set<number>(), settle: markPreviewPending(appId) }
+    : undefined;
+  let spawnedProcess: ChildProcess;
+  try {
+    spawnedProcess = spawn(command.command, [], {
+      cwd: appPath,
+      env,
+      shell: true,
+      stdio: "pipe",
+      detached: false,
+    });
+  } catch (error) {
+    customPreview?.settle();
+    throw error;
+  }
 
   if (!spawnedProcess.pid) {
+    customPreview?.settle();
     let errorOutput = "";
     let spawnErr: any | null = null;
     spawnedProcess.stderr?.on(
@@ -972,6 +1015,7 @@ Details: ${details || "n/a"}
     previewAbortSignal: previewAuthOptions.signal,
     previewHostname: previewAuthOptions.hostname,
     process: spawnedProcess,
+    customPreview,
     processId: currentProcessId,
     invocationRef,
     mode: "host",
@@ -982,20 +1026,26 @@ Details: ${details || "n/a"}
 
   listenToProcess({
     process: spawnedProcess,
+    customPreview,
+    installMarker: command.installMarker,
     appId,
     appPath,
     isNeon,
     output,
     invocationRef,
     onPnpmIgnoredBuildsFailure:
-      command.isCustom && !ignoredBuildsSelfHealAttempted
+      command.isCustom && !retryOf
         ? async (processOutput) => {
             const healed = await selfHealDeniedPnpmBuilds({
               appPath,
               output: processOutput,
               telemetrySource: "self-heal",
             });
-            if (!healed) {
+            if (
+              !healed ||
+              appInfo.proxyAbortController?.signal.aborted ||
+              runningApps.get(appId) !== appInfo
+            ) {
               return false;
             }
 
@@ -1016,7 +1066,7 @@ Details: ${details || "n/a"}
               installCommand,
               startCommand,
               invocationRef,
-              ignoredBuildsSelfHealAttempted: true,
+              retryOf: appInfo,
               previewAuthOptions,
             });
             return true;
@@ -1113,6 +1163,8 @@ async function recordIgnoredBuildsAfterInstall(appPath: string): Promise<void> {
 
 function listenToProcess({
   process: spawnedProcess,
+  customPreview,
+  installMarker,
   appId,
   appPath,
   isNeon,
@@ -1121,6 +1173,8 @@ function listenToProcess({
   onPnpmIgnoredBuildsFailure,
 }: {
   process: ChildProcess;
+  customPreview?: RunningAppInfo["customPreview"];
+  installMarker?: string;
   appId: number;
   appPath?: string;
   isNeon: boolean;
@@ -1128,15 +1182,16 @@ function listenToProcess({
   invocationRef?: AppRunInvocationRef;
   onPnpmIgnoredBuildsFailure?: (output: string) => Promise<boolean>;
 }) {
-  // Rolling tail, kept only while a self-heal callback could still use it:
+  // Keep the retry output too, so a second failed install can settle its launch.
   // dev servers run for hours and unbounded accumulation would leak memory.
   // The ERR_PNPM_IGNORED_BUILDS marker appears at the end of a failed
   // install, so a bounded tail is sufficient for the close-handler check.
   const MAX_PROCESS_OUTPUT_TAIL_LENGTH = 64 * 1024;
   let processOutput = "";
+  let installCompleted = false;
   let ignoredBuildsRecordedAfterInstall = false;
   const appendProcessOutput = (message: string) => {
-    if (!onPnpmIgnoredBuildsFailure) {
+    if (installCompleted || (!onPnpmIgnoredBuildsFailure && !installMarker)) {
       return;
     }
     processOutput = (processOutput + message).slice(
@@ -1161,9 +1216,15 @@ function listenToProcess({
       logger.error(`${logPrefix} stderr: ${admitted.message}`);
     }
   };
-  spawnedProcess.stdout?.on("data", async (data) => {
-    const message = util.stripVTControlCharacters(data.toString());
+  const trackStdout = workspacePreviewOutput(appId, customPreview?.ports);
+  const trackStderr = workspacePreviewOutput(appId, customPreview?.ports);
+  const trackInstall = installMarker
+    ? workspacePreviewOutput(appId)
+    : undefined;
+  const handleStdout = async (message: string, installing: boolean) => {
     appendProcessOutput(message);
+    if (installing) trackInstall?.(message);
+    else trackStdout(message);
     logOutput("stdout", message);
 
     addLog({
@@ -1196,6 +1257,7 @@ function listenToProcess({
         appId,
       });
 
+      if (installing) return;
       const urlMatch = message.match(/(https?:\/\/localhost:\d+\/?)/);
       if (urlMatch) {
         const originalUrl = urlMatch[1];
@@ -1216,11 +1278,45 @@ function listenToProcess({
         });
       }
     }
+  };
+
+  // The shell marker may span pipe chunks. Hold only a potential prefix,
+  // so it never appears in the user's logs or joins two unrelated URLs.
+  let markerTail = "";
+  spawnedProcess.stdout?.on("data", (data) => {
+    const message = markerTail + util.stripVTControlCharacters(data.toString());
+    markerTail = "";
+    if (!installMarker || installCompleted) return handleStdout(message, false);
+    const boundary = message.indexOf(installMarker);
+    if (boundary !== -1) {
+      if (boundary) void handleStdout(message.slice(0, boundary), true);
+      trackInstall?.("\n");
+      processOutput = "";
+      installCompleted = true;
+      const after = message
+        .slice(boundary + installMarker.length)
+        .replace(/^[ \t]*\r?\n/, "");
+      if (after) return handleStdout(after, false);
+      return;
+    }
+    for (
+      let n = Math.min(installMarker.length - 1, message.length);
+      n > 0;
+      --n
+    ) {
+      if (message.endsWith(installMarker.slice(0, n))) {
+        markerTail = message.slice(-n);
+        break;
+      }
+    }
+    const before = message.slice(0, message.length - markerTail.length);
+    if (before) return handleStdout(before, true);
   });
 
   spawnedProcess.stderr?.on("data", async (data) => {
     const message = util.stripVTControlCharacters(data.toString());
     appendProcessOutput(message);
+    trackStderr(message);
     logOutput("stderr", message);
 
     addLog({
@@ -1241,6 +1337,15 @@ function listenToProcess({
   spawnedProcess.on("close", (code, signal) => {
     void (async () => {
       try {
+        if (markerTail) void handleStdout(markerTail, true);
+        trackInstall?.("\n");
+        trackStdout("\n");
+        trackStderr("\n");
+        // A shell that closed before the marker never reached the start
+        // command (`install && echo marker && start`), whatever made the
+        // install fail. A pnpm retry owns a separate pending launch, even
+        // across application restarts.
+        if (installMarker && !installCompleted) customPreview?.settle();
         const suppressedNote = outputLogLimiter.takeSuppressedNote();
         if (suppressedNote) {
           logger.warn(`${logPrefix} ${suppressedNote}`);
@@ -1257,12 +1362,16 @@ function listenToProcess({
 
         if (
           code !== 0 &&
+          !installCompleted &&
+          !currentAppInfo.proxyAbortController?.signal.aborted &&
           onPnpmIgnoredBuildsFailure &&
           isPnpmIgnoredBuildsError(processOutput)
         ) {
           let retried = false;
           try {
-            retried = await onPnpmIgnoredBuildsFailure(processOutput);
+            currentAppInfo.installRetry =
+              onPnpmIgnoredBuildsFailure(processOutput);
+            retried = await currentAppInfo.installRetry;
           } catch (error) {
             logger.warn(
               `Failed to self-heal pnpm ignored builds for app ${appId}:`,
@@ -1300,7 +1409,9 @@ function listenToProcess({
     logger.error(
       `Error in app ${appId} (PID: ${spawnedProcess.pid}) process: ${err.message}`,
     );
-    removeAppIfCurrentProcess(appId, spawnedProcess);
+    // An error can mean a failed signal. Only close confirms exit.
+    if (!isWorkspaceRuntimeId(appId) || !spawnedProcess.pid)
+      removeAppIfCurrentProcess(appId, spawnedProcess);
   });
 }
 
@@ -1351,7 +1462,7 @@ async function executeAppInDocker({
   installCommand,
   startCommand,
   invocationRef,
-  ignoredBuildsSelfHealAttempted = false,
+  retryOf,
 }: {
   previewAuthOptions: PreviewAuthOptions;
   appPath: string;
@@ -1361,7 +1472,7 @@ async function executeAppInDocker({
   installCommand?: string | null;
   startCommand?: string | null;
   invocationRef?: AppRunInvocationRef;
-  ignoredBuildsSelfHealAttempted?: boolean;
+  retryOf?: RunningAppInfo;
 }): Promise<void> {
   const containerName = `dyad-app-${appId}`;
 
@@ -1452,6 +1563,16 @@ RUN npm install -g pnpm
   });
 
   const port = getAppPort(appId);
+  const command = await getCommand({
+    runtimeMode: "docker",
+    appId,
+    appPath,
+    installCommand,
+    startCommand,
+    onPnpmMinimumReleaseAgeWarning: (message) =>
+      emitPnpmMinimumReleaseAgeWarning({ appId, output, message }),
+  });
+  retryOf?.proxyAbortController?.signal.throwIfAborted();
   const process = spawn(
     "docker",
     [
@@ -1472,17 +1593,7 @@ RUN npm install -g pnpm
       `dyad-app-${appId}`,
       "sh",
       "-c",
-      (
-        await getCommand({
-          runtimeMode: "docker",
-          appId,
-          appPath,
-          installCommand,
-          startCommand,
-          onPnpmMinimumReleaseAgeWarning: (message) =>
-            emitPnpmMinimumReleaseAgeWarning({ appId, output, message }),
-        })
-      ).command,
+      command.command,
     ],
     {
       stdio: "pipe",
@@ -1556,7 +1667,7 @@ ${errorOutput || "(empty)"}`,
     output,
     invocationRef,
     onPnpmIgnoredBuildsFailure:
-      hasCustomCommands && !ignoredBuildsSelfHealAttempted
+      hasCustomCommands && !retryOf
         ? async (processOutput) => {
             const healed = await selfHealDeniedPnpmBuilds({
               appPath,
@@ -1564,7 +1675,11 @@ ${errorOutput || "(empty)"}`,
               telemetrySource: "self-heal",
               removeNodeModules: false,
             });
-            if (!healed) {
+            if (
+              !healed ||
+              appInfo.proxyAbortController?.signal.aborted ||
+              runningApps.get(appId) !== appInfo
+            ) {
               return false;
             }
 
@@ -1583,7 +1698,7 @@ ${errorOutput || "(empty)"}`,
               installCommand,
               startCommand,
               invocationRef,
-              ignoredBuildsSelfHealAttempted: true,
+              retryOf: appInfo,
               previewAuthOptions,
             });
             return true;
@@ -1895,7 +2010,6 @@ export interface AppRuntimeServiceDependencies {
     invocationRef?: AppRunInvocationRef;
   }): Promise<void>;
   stopProcess(appId: number, appInfo: RunningAppInfo): Promise<void>;
-  removeCurrentProcess(appId: number, process: ChildProcess): void;
   cleanPort(port: number): Promise<void>;
   restartSandbox(sandboxId: string): Promise<{
     previewUrl: string;
@@ -1981,7 +2095,7 @@ export interface ExternalAppRuntimeClaim {
   output: AppRuntimeOutput;
 }
 
-const DEFAULT_APP_READY_TIMEOUT_MS = 2 * 60 * 1_000;
+const DEFAULT_APP_READY_TIMEOUT_MS = 5 * 60 * 1_000;
 const APP_READY_POLL_MS = 100;
 const MAX_RUNTIME_CANCELLATION_TOMBSTONES = 1_000;
 
@@ -2049,7 +2163,7 @@ export class AppRuntimeService {
         await this.dependencies.waitForReady(appId, options.readyTimeoutMs);
       } catch (error) {
         logger.error(`Error running app ${appId}:`, error);
-        if (!processStarted) {
+        if (!processStarted && !isWorkspaceRuntimeId(appId)) {
           const latest = this.dependencies.getRunningApp(appId);
           if (
             latest &&
@@ -2058,9 +2172,13 @@ export class AppRuntimeService {
             this.dependencies.deleteRunningApp(appId);
           }
         }
+        // Keep an already-classified DyadError's kind (rules/dyad-errors.md):
+        // an expected refusal, such as a workspace preview on the cloud
+        // runtime, is not an outage. Unclassified failures stay External.
         throw new DyadError(
           `Failed to run app ${appId}: ${errorMessage(error)}`,
-          DyadErrorKind.External,
+          error instanceof DyadError ? error.kind : DyadErrorKind.External,
+          { cause: error },
         );
       }
     });
@@ -2147,33 +2265,19 @@ export class AppRuntimeService {
         return;
       }
 
-      const { process, processId } = appInfo;
-      if (
-        process &&
-        (process.exitCode !== null || process.signalCode !== null)
-      ) {
-        this.dependencies.deleteRunningApp(appId);
-        return;
-      }
-
+      // The process manager alone decides when a runtime is safe to
+      // unregister. An exited shell can still have live descendants.
       try {
         await this.dependencies.stopProcess(appId, appInfo);
-        if (process) {
-          this.dependencies.removeCurrentProcess(appId, process);
-        }
       } catch (error) {
         logger.error(
-          `Error stopping app ${appId} (processId ${processId}):`,
+          `Error stopping app ${appId} (processId ${appInfo.processId}):`,
           error,
         );
-        if (process) {
-          this.dependencies.removeCurrentProcess(appId, process);
-        } else if (appInfo.mode !== "cloud") {
-          this.dependencies.deleteRunningApp(appId);
-        }
         throw new DyadError(
           `Failed to stop app ${appId}: ${errorMessage(error)}`,
-          DyadErrorKind.External,
+          error instanceof DyadError ? error.kind : DyadErrorKind.External,
+          { cause: error },
         );
       } finally {
         appInfo.stopRequested = false;
@@ -2358,9 +2462,10 @@ export class AppRuntimeService {
     invocationRef?: AppRunInvocationRef;
     appInfo: RunningAppInfo;
   }): Promise<void> {
-    const hostname = readSettings().enableAppPreviewDomains
-      ? getAppPreviewHostname(input.appId)
-      : "localhost";
+    const hostname = previewHostnameFor(
+      input.appId,
+      readSettings().enableAppPreviewDomains,
+    );
     input.appInfo.previewHostname = hostname;
     if (hostname === "localhost") {
       input.appInfo.previewAuthRegistration?.controller.abort();
@@ -2480,20 +2585,89 @@ async function waitForAppReady(
   );
 }
 
-export const appRuntimeService = new AppRuntimeService({
-  runSerialized: (appId, lifecycle, operation) =>
-    appOperationCoordinator.run(
-      {
-        appId,
-        operation: `app-runtime:${lifecycle}`,
-        resources: getAppRuntimeOperationResources(lifecycle),
-      },
+/**
+ * Resolves the app a runtime runs. An isolated workspace's runtime id runs
+ * the owning app's commands from the workspace's copy of the app.
+ */
+async function findRuntimeApp(
+  runtimeId: number,
+): Promise<RuntimeAppRecord | undefined> {
+  const workspaceId = workspaceIdFromRuntimeId(runtimeId);
+  if (workspaceId === null) {
+    return db.query.apps.findFirst({ where: eq(apps.id, runtimeId) });
+  }
+  const workspace = getWorkspaceById(workspaceId);
+  if (!workspace || workspace.status !== "active") return undefined;
+  const app = await db.query.apps.findFirst({
+    where: eq(apps.id, workspace.appId),
+  });
+  if (!app) return undefined;
+  return { ...app, path: getWorkspaceAppPath(workspace) };
+}
+
+/**
+ * Runs a runtime lifecycle step under its claims. A workspace preview's
+ * process and ports are its own (claimed on the workspace key), but its app's
+ * path and runtime configuration are shared, so those claims stay on the app:
+ * app deletion, moves, and configuration swaps then fence workspace previews
+ * like the app's own.
+ */
+function runRuntimeLifecycle<T>(
+  runtimeId: number,
+  lifecycle: AppRuntimeLifecycle,
+  operation: () => Promise<T>,
+): Promise<T> {
+  const resources = getAppRuntimeOperationResources(lifecycle);
+  const workspaceId = workspaceIdFromRuntimeId(runtimeId);
+  const workspace =
+    workspaceId === null ? undefined : getWorkspaceById(workspaceId);
+  if (!workspace) {
+    return appOperationCoordinator.run(
+      { appId: runtimeId, operation: `app-runtime:${lifecycle}`, resources },
       operation,
-    ),
-  findApp: (appId) =>
-    db.query.apps.findFirst({
-      where: eq(apps.id, appId),
-    }),
+    );
+  }
+  return runWorkspaceScopedOperation(
+    {
+      appId: workspace.appId,
+      workspaceKey: runtimeId,
+      operation: `app-runtime:${lifecycle}`,
+      appResources: resources.filter((resource) => resource !== "runtime"),
+      workspaceResources: resources.filter(
+        (resource) => resource === "runtime",
+      ),
+    },
+    async () => {
+      if (lifecycle !== "stop") {
+        // Cleanup may have won admission while this start was queued.
+        // Never let environment sync recreate part of a dormant checkout.
+        if (getWorkspaceById(workspace.id)?.status !== "active") {
+          throw new DyadError(
+            "Workspace preview is unavailable",
+            DyadErrorKind.Precondition,
+          );
+        }
+        // Under the app's runtime-config claim: the preview starts with the
+        // app's current environment, not the one copied when it was created.
+        const app = await db.query.apps.findFirst({
+          columns: { path: true },
+          where: eq(apps.id, workspace.appId),
+        });
+        if (app) {
+          await syncEnvironmentFiles(
+            getDyadAppPath(app.path),
+            getWorkspaceAppPath(workspace),
+          );
+        }
+      }
+      return operation();
+    },
+  );
+}
+
+export const appRuntimeService = new AppRuntimeService({
+  runSerialized: runRuntimeLifecycle,
+  findApp: findRuntimeApp,
   resolveAppPath: getDyadAppPath,
   assertAppFolderExists,
   getRunningApp: (appId) => runningApps.get(appId),
@@ -2503,7 +2677,6 @@ export const appRuntimeService = new AppRuntimeService({
   getProcessCounter: () => processCounter.value,
   startProcess: executeApp,
   stopProcess: stopAppByInfo,
-  removeCurrentProcess: removeAppIfCurrentProcess,
   cleanPort: cleanUpPort,
   restartSandbox: restartCloudSandbox,
   ensureProxy: ensureProxyForRunningApp,
